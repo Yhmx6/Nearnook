@@ -1,0 +1,94 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Runtime.Serialization.Json;
+using System.Threading.Tasks;
+using WhaleChat;
+public static class ProfileCases
+{
+    static List<string> log;
+    static void Check(bool ok,string text){if(!ok)throw new Exception("FAIL: "+text);log.Add("PASS: "+text);}
+    static bool Reject(Action action){try{action();return false;}catch(InvalidDataException){return true;}catch(InvalidOperationException){return true;}catch(IOException){return true;}}
+    static void Write<T>(string path,T value){using(var stream=File.Create(path))new DataContractJsonSerializer(typeof(T)).WriteObject(stream,value);}
+    public static string[] Run(string root) {
+        Directory.CreateDirectory(root);log=new List<string>();string path=Path.Combine(root,"persona.json");
+        var initial=CompanionProfiles.Read(path);
+        Check(!File.Exists(path) && initial.Deep.Age==null && initial.Deep.Appearance=="" && initial.Deep.Name=="","reading absent profile does not create a file or invent identity fields");
+        Check(initial.ProfileRevisionId==CompanionProfiles.Read(path).ProfileRevisionId && initial.ProfileHistory.Count==1,"initial identity is stable across read-only loads");
+        Check(CompanionProfiles.DefaultUserGender=="male" && !initial.Deep.Learning.Enabled,"male is a product default and growth is disabled");
+        Check(initial.Deep.Learning.LockedDimensions.Length==4,"all four growth dimensions initially remain locked");
+        var draft=CompanionProfiles.Copy(initial);draft.Deep.Name="鲸鱼娘";draft.Deep.Age=24;draft.Deep.Appearance="银灰色长发";draft.Deep.Values="坦率与尊重";
+        var saved=CompanionProfiles.SaveUser(path,draft,initial.ProfileRevisionId,"save-1");
+        Check(saved.ProfileVersion==1 && saved.ProfileHistory.Count==2 && saved.ProfileHistory.Last().Actor=="user","one user save commits the full snapshot and revision together");
+        Check(saved.ProfileHistory.Last().ParentId==initial.ProfileRevisionId && saved.ProfileHistory[0].Snapshot.Deep.Age==null,"revision chain retains the unmodified initial baseline");
+        var loaded=CompanionProfiles.Read(path);Check(loaded.Deep.Age==24 && loaded.Deep.Appearance=="银灰色长发" && loaded.Deep.Values=="坦率与尊重","new fields survive restart");
+        string bytes=File.ReadAllText(path);var again=CompanionProfiles.SaveUser(path,draft,initial.ProfileRevisionId,"save-1");
+        Check(bytes==File.ReadAllText(path) && again.ProfileRevisionId==saved.ProfileRevisionId,"retrying the same request does not create another revision or write");
+        draft.Deep.Age=25;Check(Reject(()=>CompanionProfiles.SaveUser(path,draft,initial.ProfileRevisionId,"save-1")),"reusing a request ID for different content is rejected");
+        Check(Reject(()=>CompanionProfiles.SaveUser(path,draft,initial.ProfileRevisionId,"save-stale")),"stale form cannot overwrite a newer profile");
+        Check(bytes==File.ReadAllText(path),"rejected requests preserve exact durable bytes");
+        foreach(string field in CompanionProfiles.ProtectedFields)Check(Reject(()=>CompanionProfiles.RequestAutomaticChange(field)),"automatic change is denied for "+field);
+        Check(Reject(()=>CompanionProfiles.RequestAutomaticChange("initiative")),"G1 cannot enable automatic changes even for a future growth dimension");
+        draft=CompanionProfiles.Copy(loaded);draft.Deep.Learning.Enabled=true;
+        string optInPath=Path.Combine(root,"explicit-opt-in.json");
+        var optIn=CompanionProfiles.Read(optInPath);optIn.Deep.Learning.Enabled=true;
+        var opted=CompanionProfiles.SaveUser(optInPath,optIn,optIn.ProfileRevisionId,"enable");
+        Check(opted.Deep.Learning.Enabled && opted.Deep.Learning.LockedDimensions.Length==4,"explicit user opt-in preserves all field locks");
+        draft=CompanionProfiles.Copy(loaded);draft.Deep.Learning.SingleStep=double.NaN;
+        Check(Reject(()=>CompanionProfiles.SaveUser(path,draft,loaded.ProfileRevisionId,"nan")),"invalid numeric policy is rejected");
+        draft=CompanionProfiles.Copy(loaded);draft.Deep.Learning.LockedDimensions=new[]{"unknown"};
+        Check(Reject(()=>CompanionProfiles.SaveUser(path,draft,loaded.ProfileRevisionId,"bad-lock")),"unknown growth fields are rejected");
+        draft=CompanionProfiles.Copy(loaded);draft.Deep.Age=-1;
+        Check(Reject(()=>CompanionProfiles.SaveUser(path,draft,loaded.ProfileRevisionId,"bad-age")),"invalid age cannot replace the saved profile");
+        draft=CompanionProfiles.Copy(loaded);draft.Deep.Age=26;
+        using(var locked=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read))Check(Reject(()=>CompanionProfiles.SaveUser(path,draft,loaded.ProfileRevisionId,"disk-failure")),"failed atomic write leaves the old profile current");
+        Check(CompanionProfiles.Read(path).Deep.Age==24 && CompanionProfiles.Read(path).ProfileVersion==1,"save failure publishes neither new age nor revision");
+        var retry=CompanionProfiles.SaveUser(path,draft,loaded.ProfileRevisionId,"disk-failure");
+        Check(retry.Deep.Age==26 && retry.ProfileVersion==2,"the failed request may retry once storage recovers");
+        Check(Reject(()=>CompanionProfiles.SaveUser(path,initial,initial.ProfileRevisionId,"old-new-request")),"a stale new request remains rejected after another commit");
+        var original=CompanionProfiles.Copy(initial);original.Deep.Name="鲸鱼娘";original.Deep.Age=24;original.Deep.Appearance="银灰色长发";original.Deep.Values="坦率与尊重";
+        var oldRetry=CompanionProfiles.SaveUser(path,original,initial.ProfileRevisionId,"save-1");
+        Check(oldRetry.Deep.Age==26 && oldRetry.ProfileVersion==2,"retry of an earlier successful request returns current state without rollback");
+        oldRetry.ProfileHistory[0].Snapshot.Deep.Name="changed";
+        Check(CompanionProfiles.Read(path).ProfileHistory[0].Snapshot.Deep.Name=="","returned snapshots are isolated from durable history");
+        int wins=0,conflicts=0;
+        Parallel.For(0,2,i=>{var c=CompanionProfiles.Copy(retry);c.Deep.Name="并发"+i;try{CompanionProfiles.SaveUser(path,c,retry.ProfileRevisionId,"parallel-"+i);System.Threading.Interlocked.Increment(ref wins);}catch(InvalidOperationException){System.Threading.Interlocked.Increment(ref conflicts);}});
+        Check(wins==1 && conflicts==1 && CompanionProfiles.Read(path).ProfileVersion==3,"concurrent stale writers produce exactly one commit");
+        var concurrent=CompanionProfiles.Read(path);wins=0;
+        Parallel.For(0,2,i=>{CompanionProfiles.SaveUser(path,concurrent,concurrent.ProfileRevisionId,"same-parallel");System.Threading.Interlocked.Increment(ref wins);});
+        Check(wins==2 && CompanionProfiles.Read(path).ProfileVersion==4,"concurrent identical retries commit exactly once");
+        string legacy=Path.Combine(root,"legacy.json"),copy=Path.Combine(root,"copy.json");
+        var old=new PersonaCard{Identity=" 旧身份 ",Nature=" 温和 ",Self=" 留白 ",Voice=" 慢慢来 ",Interests=" 阅读摄影 "};Write(legacy,old);
+        string legacyBytes=File.ReadAllText(legacy);var migrated=CompanionProfiles.Read(legacy);
+        Check(migrated.Identity==old.Identity && migrated.Nature==old.Nature && migrated.Self==old.Self && migrated.Voice==old.Voice && migrated.Interests==old.Interests,"legacy five fields retain exact text including whitespace");
+        Check(File.ReadAllText(legacy)==legacyBytes && migrated.ProfileRevisionId==CompanionProfiles.Read(legacy).ProfileRevisionId,"legacy preview is read-only and assigns a repeatable baseline");
+        Check(migrated.Deep.Name=="" && migrated.Deep.Age==null && migrated.Deep.Appearance=="" && migrated.ProfileHistory[0].Actor=="migration","legacy migration invents neither new identity values nor growth");
+        var copied=CompanionProfiles.MigrateCopy(legacy,copy);string copyBytes=File.ReadAllText(copy);
+        CompanionProfiles.MigrateCopy(legacy,copy);
+        Check(File.ReadAllText(copy)==copyBytes && copied.ProfileHistory.Count==1 && File.ReadAllText(legacy)==legacyBytes,"copy migration is repeatable without writing source or extra revisions");
+        Check(Reject(()=>CompanionProfiles.MigrateCopy(legacy,legacy)),"migration refuses to overwrite source");
+        Check(Reject(()=>CompanionProfiles.MigrateCopy(path,copy)) && File.ReadAllText(copy)==copyBytes,"migration refuses to overwrite a different destination");
+        var corrupt=CompanionProfiles.Read(path);corrupt.Deep.Age=99;string corruptPath=Path.Combine(root,"corrupt.json");Write(corruptPath,corrupt);string corruptBytes=File.ReadAllText(corruptPath);
+        Check(Reject(()=>CompanionProfiles.Read(corruptPath)) && corruptBytes==File.ReadAllText(corruptPath),"snapshot mismatch fails closed without resetting the file");
+        corrupt=CompanionProfiles.Read(path);corrupt.ProfileSchema=99;Write(corruptPath,corrupt);
+        Check(Reject(()=>CompanionProfiles.Read(corruptPath)),"unknown schema is not downgraded");
+        var scopes=new List<Message>{new Message(true,"测试")};scopes[0].Scope=null;
+        Check(MessageScope.Effective(scopes[0])=="legacy-unscoped" && !MessageScope.EligibleForNewGrowth(scopes[0]),"unscoped old messages are not new growth evidence");
+        var scopeStore=new ChatStore(Path.Combine(root,"scopes","conversation.json"));scopeStore.Save(scopes);
+        var restored=scopeStore.Load();restored[0].Scope="companion";
+        Check(Reject(()=>scopeStore.Save(restored)),"persisted message scope cannot be relabeled in place");
+        var rp=new Message(true,"演绎内容");rp.Scope="roleplay";
+        Check(Reject(()=>new ChatStore(Path.Combine(root,"invalid-scope.json")).Save(new List<Message>{rp})),"roleplay scope requires a session source");
+        rp.RoleplaySessionId="rp-test";
+        Check(!MessageScope.EligibleForNewGrowth(rp),"roleplay is not eligible for new growth");
+        var mixed=new Message(true,"伴侣与演绎");mixed.ScopeSpans=new[]{new ScopeSpan{Start=3,Length=2,Scope="roleplay",RoleplaySessionId="rp-test"}};
+        Check(!MessageScope.EligibleForNewGrowth(mixed),"mixed roleplay text is conservatively excluded from new growth");
+        mixed.ScopeSpans[0].Length=99;
+        Check(Reject(()=>new ChatStore(Path.Combine(root,"bad-span.json")).Save(new List<Message>{mixed})),"out-of-bounds scope span is rejected");
+        Check(MessageScope.EligibleForNewGrowth(new Message(true,"新的真实交流")),"new ordinary message explicitly belongs to companion scope");
+        var fields=CompanionProfiles.ProtectedFields;fields[0]="changed";var dimensions=LearningPolicy.Dimensions;dimensions[0]="changed";
+        Check(CompanionProfiles.ProtectedFields[0]=="ai-identity" && LearningPolicy.Dimensions[0]=="initiative","callers cannot mutate the permission catalog");
+        return log.ToArray();
+    }
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>WhaleChat · 和你，慢慢聊</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="titlebar"><div class="wordmark"><span data-icon="whale"></span>WhaleChat</div><span class="prototype">交互样稿 · 演示数据</span><button class="icon-btn" data-action="about" aria-label="样稿说明" title="样稿说明"><span data-icon="info"></span></button></header>
+    <div class="workspace">
+      <nav class="rail" aria-label="主导航">
+        <div class="rail-top"><button class="brand" data-page="chat" aria-label="WhaleChat 首页"><span data-icon="whale"></span></button></div>
+        <div class="nav-items">
+          <button class="nav-item" data-page="chat" aria-current="page"><span data-icon="chat"></span><span>聊天</span></button>
+          <button class="nav-item" data-page="journal"><span data-icon="book"></span><span>手记</span></button>
+          <button class="nav-item" data-page="growth"><span data-icon="growth"></span><span>成长</span></button>
+        </div>
+        <button class="nav-item console-nav" data-page="console"><span data-icon="settings"></span><span>控制台</span></button>
+      </nav>
+      <aside class="index" aria-label="会话与记录">
+        <div class="index-heading"><h1 id="indexTitle">聊天</h1><button class="icon-btn compact-only" data-action="close-list" aria-label="返回正文"><span data-icon="chevron"></span></button></div>
+        <label class="searchbox"><span data-icon="search"></span><input id="indexQuery" type="search" placeholder="搜索聊天与记录" aria-label="搜索聊天与记录"><kbd>/</kbd></label>
+        <div class="record-list" id="records"></div>
+        <div class="index-foot"><span data-icon="lock"></span><span>本地交互预览</span></div>
+      </aside>
+      <main class="main">
+        <header class="page-head">
+          <button class="icon-btn compact-only" data-action="open-list" aria-label="打开记录列表"><span data-icon="sidebar"></span></button>
+          <button class="identity" id="identity" data-action="profile"><span class="avatar"><span data-icon="whale"></span></span><span><strong id="mainTitle">鲸鱼娘</strong><small id="mainSubtitle">AI 伴侣</small></span></button>
+          <div class="head-actions"><button class="icon-btn" data-action="search-chat" aria-label="查找聊天原话" title="查找聊天原话"><span data-icon="search"></span></button><button class="quiet-btn near-btn" data-action="profile"><span data-icon="panel"></span>她的近况</button></div>
+        </header>
+        <div class="content-row">
+          <div class="content-column">
+            <section id="content" class="content" aria-label="当前页面"></section>
+            <div class="composer-wrap" id="composerWrap">
+              <div class="status" id="requestStatus" role="status" aria-live="polite"></div>
+              <form id="composer" class="composer">
+                <div id="attachments" class="attachments" hidden></div>
+                <label for="draft" class="sr-only">发送给鲸鱼娘的消息</label>
+                <textarea id="draft" rows="2" placeholder="和鲸鱼娘说些什么…" maxlength="6000"></textarea>
+                <div class="composer-bottom"><div class="composer-tools"><button type="button" class="icon-btn" id="attachButton" data-action="attachments" aria-label="添加照片" aria-expanded="false"><span data-icon="plus"></span></button><button type="button" class="icon-btn" data-page="journal" aria-label="打开相册与手记" title="相册与手记"><span data-icon="image"></span></button><span class="photo-limit">最多 2 张照片</span></div><div class="send-group"><span class="keyboard-hint">Enter 发送 · Shift + Enter 换行</span><button type="submit" class="send-btn" id="send" aria-label="发送消息" disabled><span data-icon="arrow-up"></span></button></div></div>
+                <div class="attach-menu" id="attachMenu" hidden><p>添加照片</p><button type="button" data-attach="snow"><img src="assets/snow.jpg" alt="雪山示例"><span>雪山示例</span></button><button type="button" data-attach="train"><img src="assets/train.jpg" alt="列车示例"><span>列车示例</span></button><button type="button" data-action="upload"><span data-icon="upload"></span><span>从电脑选择…</span></button></div>
+              </form>
+              <div class="composer-note">回复为交互演示，未连接模型</div>
+            </div>
+          </div>
+          <aside id="detail" class="detail" aria-label="详情面板" hidden><div class="detail-head"><h2 id="detailTitle"></h2><button class="icon-btn" data-action="close-detail" aria-label="关闭详情"><span data-icon="close"></span></button></div><div class="detail-body" id="detailBody"></div></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+  <dialog id="modal" aria-labelledby="modalTitle"><div class="modal-head"><h2 id="modalTitle"></h2><button class="icon-btn" data-action="close-modal" aria-label="关闭弹窗"><span data-icon="close"></span></button></div><div id="modalBody"></div></dialog>
+  <input type="file" id="photoInput" accept="image/jpeg,image/png" multiple hidden>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

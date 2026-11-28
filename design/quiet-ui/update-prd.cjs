@@ -1,0 +1,12 @@
+const fs=require('fs'),path=require('path');
+const file=path.resolve(__dirname,'../../WhaleChat-PRD.html'),html=fs.readFileSync(file,'utf8');
+const re=/(<script id="project-data" type="application\/json">)([\s\S]*?)(<\/script>)/;
+const match=html.match(re);if(!match)throw Error('PRD data not found');
+const db=JSON.parse(match[2]);const node=db.phases.flatMap(p=>p[3]).find(n=>n[0]==='ui-redesign-concepts');if(!node)throw Error('UI node missing');
+const evidence=' 2026-11-25：按用户确认交付独立、可点击的极简设计样稿 WhaleChat-极简UI样稿.html（源码 design/quiet-ui/）。覆盖聊天、手记、日记、阅读、成长来源、更正、近况及控制台演示；雾白与浅薄荷，参照 Apple 的克制层级。最终单文件通过59项浏览器检查，宽度320—1440，实际预览753px；报告 design/quiet-ui/review/checks.json，截图见同目录。独立视觉评审提出的手记→依据入口已修复并复核。此项仅为HTML样稿技术与交互验证，视觉待用户审阅；没有更改正式WPF、模型连接、存档或配置。';
+if(!node[5].includes('WhaleChat-极简UI样稿.html'))node[5]+=evidence;
+node[6]='先由用户审阅 WhaleChat-极简UI样稿.html 的视觉与交互，再决定是否将该方向映射至正式WPF；原有正式端行为校验继续按交接文档单独进行。';
+db.date='2026-11-25';
+if(!db.log.some(e=>e[1]==='极简 UI 可点击样稿已交付'))db.log.push(['2026-11-25','极简 UI 可点击样稿已交付','用户选择先看完整交互样稿。新增离线单文件及设计源码、宽窄截图和59项检查记录；视觉待用户反馈，未修改正式程序。','ui-redesign-concepts']);
+fs.writeFileSync(file,html.replace(re,()=>match[1]+'\n'+JSON.stringify(db,null,2)+'\n'+match[3]));
+console.log('Updated ui-redesign-concepts evidence and log; stable node IDs and desktop version preserved.');

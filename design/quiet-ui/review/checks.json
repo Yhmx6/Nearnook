@@ -1,0 +1,243 @@
+{
+  "date": "2026-11-25",
+  "checks": [
+    {
+      "name": "初始化与两张照片加载",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 1440",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 1440",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 1060",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 1060",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 820",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 820",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 819",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 819",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 768",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 768",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 640",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 640",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 639",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 639",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 440",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 440",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 390",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 390",
+      "pass": true
+    },
+    {
+      "name": "无页面横向溢出 320",
+      "pass": true
+    },
+    {
+      "name": "发送框可见 320",
+      "pass": true
+    },
+    {
+      "name": "两张附件按顺序",
+      "pass": true
+    },
+    {
+      "name": "第三张附件被限制",
+      "pass": true
+    },
+    {
+      "name": "切页保留草稿与附件",
+      "pass": true
+    },
+    {
+      "name": "搜索空态",
+      "pass": true
+    },
+    {
+      "name": "原话按消息 ID 搜索",
+      "pass": true
+    },
+    {
+      "name": "定位保留草稿并返回正文",
+      "pass": true
+    },
+    {
+      "name": "紧凑详情位置",
+      "pass": true
+    },
+    {
+      "name": "桌面详情并排",
+      "pass": true
+    },
+    {
+      "name": "纠正空值提示",
+      "pass": true
+    },
+    {
+      "name": "纠正版本与历程",
+      "pass": true
+    },
+    {
+      "name": "来源定位稳定 ID",
+      "pass": true
+    },
+    {
+      "name": "完整原图弹窗",
+      "pass": true
+    },
+    {
+      "name": "照片进入对应手记",
+      "pass": true
+    },
+    {
+      "name": "照片手记提供依据入口",
+      "pass": true
+    },
+    {
+      "name": "手记直达正确成长依据",
+      "pass": true
+    },
+    {
+      "name": "手记依据到原话闭环",
+      "pass": true
+    },
+    {
+      "name": "阅读筛选",
+      "pass": true
+    },
+    {
+      "name": "阅读详情",
+      "pass": true
+    },
+    {
+      "name": "按日期日记",
+      "pass": true
+    },
+    {
+      "name": "无虚构成长数据",
+      "pass": true
+    },
+    {
+      "name": "密钥切页清空",
+      "pass": true
+    },
+    {
+      "name": "测试状态不冒充在线连接",
+      "pass": true
+    },
+    {
+      "name": "安静开关联动",
+      "pass": true
+    },
+    {
+      "name": "遗忘有确认",
+      "pass": true
+    },
+    {
+      "name": "取消未移除",
+      "pass": true
+    },
+    {
+      "name": "只遗忘演示记忆",
+      "pass": true
+    },
+    {
+      "name": "双击发送只产生一次",
+      "pass": true
+    },
+    {
+      "name": "取消后无晚到回复",
+      "pass": true
+    },
+    {
+      "name": "失败反馈及重试",
+      "pass": true
+    },
+    {
+      "name": "重试不重复用户消息",
+      "pass": true
+    },
+    {
+      "name": "输入法候选确认不发送",
+      "pass": true
+    },
+    {
+      "name": "换行组合键不发送",
+      "pass": true
+    },
+    {
+      "name": "长按重复键不发送",
+      "pass": true
+    },
+    {
+      "name": "减少动态效果",
+      "pass": true
+    },
+    {
+      "name": "journal 窄窗无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "growth 窄窗无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "console 窄窗无横向溢出",
+      "pass": true
+    },
+    {
+      "name": "零运行时异常",
+      "pass": true
+    }
+  ],
+  "runtimeErrors": [],
+  "scope": "HTML prototype only; no WPF or online model validation"
+}

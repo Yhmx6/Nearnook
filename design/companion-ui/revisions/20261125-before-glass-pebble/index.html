@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WhaleChat · 陪伴优先 UI 提案</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="demo-banner">WhaleChat 交互设计提案 <span>示例数据 · 不连接模型或个人存档</span><button id="guide">原型说明</button></div>
+<div class="app" id="app">
+<nav class="rail" aria-label="主导航"><a class="brand" href="#chat" aria-label="WhaleChat 首页">W<span></span></a><div id="primary-nav"></div><div class="rail-bottom" id="secondary-nav"></div></nav>
+<aside class="index" id="index" aria-label="页面目录"></aside>
+<main id="main"></main>
+</div>
+<dialog id="detail" class="detail"><header><h2 id="detail-title"></h2><button class="icon-button" id="close-detail" aria-label="关闭详情"></button></header><div id="detail-body"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="photo-input" accept="image/jpeg,image/png" multiple hidden>
+<script src="app.js"></script>
+</body></html>

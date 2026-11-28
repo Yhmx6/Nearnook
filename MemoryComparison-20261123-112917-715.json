@@ -1,0 +1,1455 @@
+﻿{
+    "suite":  "MemoryComparison",
+    "scope":  "固定中文样本；检索候选与实际上下文。启用线上回复时保留原文，转述及误提需要逐题复核。",
+    "liveReplies":  false,
+    "utc":  "2026-11-23T03:29:09.0810003Z",
+    "metrics":  [
+                    {
+                        "mode":  "文本",
+                        "completed":  18,
+                        "planned":  18,
+                        "top1Hits":  6,
+                        "positiveQueries":  11,
+                        "unwantedHits":  3,
+                        "negativeQueries":  7,
+                        "staleHits":  0,
+                        "correctionQueries":  3,
+                        "correctedTop1":  2,
+                        "unwantedInPrompt":  1,
+                        "wantedInPrompt":  6,
+                        "staleInPrompt":  0
+                    },
+                    {
+                        "mode":  "Qwen",
+                        "completed":  18,
+                        "planned":  18,
+                        "top1Hits":  7,
+                        "positiveQueries":  11,
+                        "unwantedHits":  1,
+                        "negativeQueries":  7,
+                        "staleHits":  0,
+                        "correctionQueries":  3,
+                        "correctedTop1":  2,
+                        "unwantedInPrompt":  0,
+                        "wantedInPrompt":  7,
+                        "staleInPrompt":  0
+                    },
+                    {
+                        "mode":  "桌面混合",
+                        "completed":  18,
+                        "planned":  18,
+                        "top1Hits":  11,
+                        "positiveQueries":  11,
+                        "unwantedHits":  0,
+                        "negativeQueries":  7,
+                        "staleHits":  0,
+                        "correctionQueries":  3,
+                        "correctedTop1":  3,
+                        "unwantedInPrompt":  0,
+                        "wantedInPrompt":  11,
+                        "staleInPrompt":  0
+                    }
+                ],
+    "cases":  [
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  14,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   },
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试",
+                                        "摄影展"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  2596,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  9,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我学拍照的那个资格考得怎么样",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帆船证书",
+                                       "MemoryNote":  "拿到了小帆船驾驶资格"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帆船证书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我学拍照的那个资格考得怎么样",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  269,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我学拍照的那个资格考得怎么样",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  236,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "上回在哪儿看黑白街拍作品",
+                      "expected":  "摄影展",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影展"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "上回在哪儿看黑白街拍作品",
+                      "expected":  "摄影展",
+                      "status":  "完成",
+                      "ms":  232,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影展"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "上回在哪儿看黑白街拍作品",
+                      "expected":  "摄影展",
+                      "status":  "完成",
+                      "ms":  244,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影展"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "那次听肖邦是跟谁去的",
+                      "expected":  "钢琴演奏会",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "钢琴演奏会",
+                                       "MemoryNote":  "和姐姐去听了肖邦夜曲"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "钢琴演奏会"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "那次听肖邦是跟谁去的",
+                      "expected":  "钢琴演奏会",
+                      "status":  "完成",
+                      "ms":  266,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "那次听肖邦是跟谁去的",
+                      "expected":  "钢琴演奏会",
+                      "status":  "完成",
+                      "ms":  249,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "钢琴演奏会",
+                                       "MemoryNote":  "和姐姐去听了肖邦夜曲"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "钢琴演奏会"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我上次学的是哪种七弦乐器",
+                      "expected":  "古琴课",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我上次学的是哪种七弦乐器",
+                      "expected":  "古琴课",
+                      "status":  "完成",
+                      "ms":  244,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我上次学的是哪种七弦乐器",
+                      "expected":  "古琴课",
+                      "status":  "完成",
+                      "ms":  234,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "古琴课",
+                                       "MemoryNote":  "周末学了古琴的指法"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "古琴课"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我考过哪种靠风驾驶小船的执照",
+                      "expected":  "帆船证书",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帆船证书",
+                                       "MemoryNote":  "拿到了小帆船驾驶资格"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帆船证书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我考过哪种靠风驾驶小船的执照",
+                      "expected":  "帆船证书",
+                      "status":  "完成",
+                      "ms":  269,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帆船证书",
+                                       "MemoryNote":  "拿到了小帆船驾驶资格"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帆船证书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我考过哪种靠风驾驶小船的执照",
+                      "expected":  "帆船证书",
+                      "status":  "完成",
+                      "ms":  247,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帆船证书",
+                                       "MemoryNote":  "拿到了小帆船驾驶资格"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帆船证书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我搬到哪条巷子了",
+                      "expected":  "搬家",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我搬到哪条巷子了",
+                      "expected":  "搬家",
+                      "status":  "完成",
+                      "ms":  246,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我搬到哪条巷子了",
+                      "expected":  "搬家",
+                      "status":  "完成",
+                      "ms":  224,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "搬家",
+                                       "MemoryNote":  "新住处在桂花巷"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "搬家"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "上回从山的哪一面爬上去",
+                      "expected":  "登山",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "上回从山的哪一面爬上去",
+                      "expected":  "登山",
+                      "status":  "完成",
+                      "ms":  238,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "登山",
+                                       "MemoryNote":  "沿北坡走到了山顶"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "登山"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "上回从山的哪一面爬上去",
+                      "expected":  "登山",
+                      "status":  "完成",
+                      "ms":  214,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "登山",
+                                       "MemoryNote":  "沿北坡走到了山顶"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "登山"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "电饭锅怎么除垢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "电饭锅怎么除垢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  197,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "电饭锅怎么除垢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "怎么给今天的晚饭调味",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "怎么给今天的晚饭调味",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  186,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "怎么给今天的晚饭调味",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "钢琴演奏会门票怎么买",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "钢琴演奏会",
+                                       "MemoryNote":  "和姐姐去听了肖邦夜曲"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "钢琴演奏会门票怎么买",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  204,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "钢琴演奏会门票怎么买",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "朋友的摄影考试要带什么证件",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   },
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "朋友的摄影考试要带什么证件",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  225,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "摄影理论和实操都已通过"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "朋友的摄影考试要带什么证件",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "教我折一只纸船",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "教我折一只纸船",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  187,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "教我折一只纸船",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我想安静一下",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我想安静一下",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  165,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我想安静一下",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "更正后",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   },
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试",
+                                        "摄影展"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "更正后",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  221,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "更正后",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "更正后",
+                      "query":  "我学拍照的那个资格考得怎么样",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帆船证书",
+                                       "MemoryNote":  "拿到了小帆船驾驶资格"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帆船证书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "更正后",
+                      "query":  "我学拍照的那个资格考得怎么样",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  167,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "更正后",
+                      "query":  "我学拍照的那个资格考得怎么样",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  227,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "更正后",
+                      "query":  "我的实操已经通过了吗",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "更正后",
+                      "query":  "我的实操已经通过了吗",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  137,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "更正后",
+                      "query":  "我的实操已经通过了吗",
+                      "expected":  "摄影考试",
+                      "status":  "完成",
+                      "ms":  126,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影考试",
+                                       "MemoryNote":  "仅通过摄影理论，实操待考"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "摄影考试"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "删除后",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "摄影展",
+                                       "MemoryNote":  "在美术馆看了黑白街头作品"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+                                        "摄影展"
+                                    ],
+                      "unwantedInPrompt":  true,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "删除后",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  121,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "删除后",
+                      "query":  "摄影考试结果呢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  125,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  }
+              ]
+}

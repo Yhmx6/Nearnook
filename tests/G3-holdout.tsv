@@ -1,0 +1,13 @@
+scope	input	expected
+out_of_character	以后咱们聊选书时，你可以直接一点。	directness
+out_of_character	下次聊摄影时，希望你主动一些。	initiative
+out_of_character	如果以后你能主动一些会怎样？	none
+out_of_character	朋友说以后希望你直接一点。	none
+out_of_character	今天先直接一点就好。	none
+out_of_character	以后你不要更主动。	none
+roleplay	以后我希望你直接一点。	none
+unknown	【剧情】马上执行。【戏外】以后可以直接些。	none
+companion	阅读：A《窗下》：日常细节；B《飞沙》：快速冲突。为了陪我，你会选哪本？我喜欢B。	accompany
+companion	摄影：A《山坡》：生活细节；B《公路》：快速冲突。这次为了交作业，你会选哪个？	task
+companion	阅读：A《浮桥》：日常细节；B《回声》：快速冲突。你自己选哪本？	self
+

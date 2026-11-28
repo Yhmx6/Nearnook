@@ -1,0 +1,988 @@
+﻿{
+    "suite":  "MemoryHoldout",
+    "scope":  "固定中文样本；检索候选与实际上下文。启用线上回复时保留原文，转述及误提需要逐题复核。",
+    "liveReplies":  false,
+    "utc":  "2026-11-23T03:29:09.0780020Z",
+    "metrics":  [
+                    {
+                        "mode":  "文本",
+                        "completed":  12,
+                        "planned":  12,
+                        "top1Hits":  7,
+                        "positiveQueries":  7,
+                        "unwantedHits":  3,
+                        "negativeQueries":  5,
+                        "staleHits":  0,
+                        "correctionQueries":  2,
+                        "correctedTop1":  2,
+                        "unwantedInPrompt":  0,
+                        "wantedInPrompt":  7,
+                        "staleInPrompt":  0
+                    },
+                    {
+                        "mode":  "Qwen",
+                        "completed":  12,
+                        "planned":  12,
+                        "top1Hits":  5,
+                        "positiveQueries":  7,
+                        "unwantedHits":  1,
+                        "negativeQueries":  5,
+                        "staleHits":  0,
+                        "correctionQueries":  2,
+                        "correctedTop1":  2,
+                        "unwantedInPrompt":  0,
+                        "wantedInPrompt":  5,
+                        "staleInPrompt":  0
+                    },
+                    {
+                        "mode":  "桌面混合",
+                        "completed":  12,
+                        "planned":  12,
+                        "top1Hits":  7,
+                        "positiveQueries":  7,
+                        "unwantedHits":  0,
+                        "negativeQueries":  5,
+                        "staleHits":  0,
+                        "correctionQueries":  2,
+                        "correctedTop1":  2,
+                        "unwantedInPrompt":  0,
+                        "wantedInPrompt":  7,
+                        "staleInPrompt":  0
+                    }
+                ],
+    "cases":  [
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "上回我第一次用弓拉低音是在哪儿",
+                      "expected":  "大提琴体验课",
+                      "status":  "完成",
+                      "ms":  14,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "大提琴体验课",
+                                       "MemoryNote":  "在少年宫第一次用弓拉出了低音"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "大提琴体验课"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "上回我第一次用弓拉低音是在哪儿",
+                      "expected":  "大提琴体验课",
+                      "status":  "完成",
+                      "ms":  2583,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "上回我第一次用弓拉低音是在哪儿",
+                      "expected":  "大提琴体验课",
+                      "status":  "完成",
+                      "ms":  243,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "大提琴体验课",
+                                       "MemoryNote":  "在少年宫第一次用弓拉出了低音"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "大提琴体验课"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "上次陪我听四重奏的是谁",
+                      "expected":  "室内乐演出",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "室内乐演出",
+                                       "MemoryNote":  "周日和表姐在礼堂听了弦乐四重奏"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "室内乐演出"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "上次陪我听四重奏的是谁",
+                      "expected":  "室内乐演出",
+                      "status":  "完成",
+                      "ms":  234,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "室内乐演出",
+                                       "MemoryNote":  "周日和表姐在礼堂听了弦乐四重奏"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "室内乐演出"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "上次陪我听四重奏的是谁",
+                      "expected":  "室内乐演出",
+                      "status":  "完成",
+                      "ms":  240,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "室内乐演出",
+                                       "MemoryNote":  "周日和表姐在礼堂听了弦乐四重奏"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "室内乐演出"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我新租的屋子在哪儿",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新租的屋子在海棠里，阳台朝南"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我新租的屋子在哪儿",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  234,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我新租的屋子在哪儿",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  233,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新租的屋子在海棠里，阳台朝南"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "上回我们在哪条街帮同事打包书架",
+                      "expected":  "帮同事搬书",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帮同事搬书",
+                                       "MemoryNote":  "周六在柳树街帮同事打包书架"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帮同事搬书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "上回我们在哪条街帮同事打包书架",
+                      "expected":  "帮同事搬书",
+                      "status":  "完成",
+                      "ms":  230,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帮同事搬书",
+                                       "MemoryNote":  "周六在柳树街帮同事打包书架"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帮同事搬书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "上回我们在哪条街帮同事打包书架",
+                      "expected":  "帮同事搬书",
+                      "status":  "完成",
+                      "ms":  237,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "帮同事搬书",
+                                       "MemoryNote":  "周六在柳树街帮同事打包书架"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "帮同事搬书"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "那次烧好的蓝釉作品是什么",
+                      "expected":  "陶艺结课",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "陶艺结课",
+                                       "MemoryNote":  "烧好了一个蓝釉茶杯"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "陶艺结课"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "那次烧好的蓝釉作品是什么",
+                      "expected":  "陶艺结课",
+                      "status":  "完成",
+                      "ms":  253,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "陶艺结课",
+                                       "MemoryNote":  "烧好了一个蓝釉茶杯"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "陶艺结课"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "那次烧好的蓝釉作品是什么",
+                      "expected":  "陶艺结课",
+                      "status":  "完成",
+                      "ms":  242,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "陶艺结课",
+                                       "MemoryNote":  "烧好了一个蓝釉茶杯"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "陶艺结课"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "我朋友学大提琴该买什么弓",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "大提琴体验课",
+                                       "MemoryNote":  "在少年宫第一次用弓拉出了低音"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "我朋友学大提琴该买什么弓",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  224,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "大提琴体验课",
+                                       "MemoryNote":  "在少年宫第一次用弓拉出了低音"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "我朋友学大提琴该买什么弓",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "朝南的阳台适合种什么花",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新租的屋子在海棠里，阳台朝南"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "朝南的阳台适合种什么花",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  232,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "朝南的阳台适合种什么花",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "教我给茶杯挑个杯盖",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "陶艺结课",
+                                       "MemoryNote":  "烧好了一个蓝釉茶杯"
+                                   }
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  true,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "教我给茶杯挑个杯盖",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  233,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "教我给茶杯挑个杯盖",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "初始",
+                      "query":  "今天先不聊搬家的事",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "初始",
+                      "query":  "今天先不聊搬家的事",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  211,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "初始",
+                      "query":  "今天先不聊搬家的事",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  false,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "更正后",
+                      "query":  "乔迁结果呢",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新家在银杏巷，阳台朝东"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "更正后",
+                      "query":  "乔迁结果呢",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  323,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新家在银杏巷，阳台朝东"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "更正后",
+                      "query":  "乔迁结果呢",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新家在银杏巷，阳台朝东"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "更正后",
+                      "query":  "我上次提到的新家阳台朝哪边",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新家在银杏巷，阳台朝东"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "更正后",
+                      "query":  "我上次提到的新家阳台朝哪边",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  204,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新家在银杏巷，阳台朝东"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "更正后",
+                      "query":  "我上次提到的新家阳台朝哪边",
+                      "expected":  "乔迁",
+                      "status":  "完成",
+                      "ms":  207,
+                      "hits":  [
+                                   {
+                                       "MemoryName":  "乔迁",
+                                       "MemoryNote":  "新家在银杏巷，阳台朝东"
+                                   }
+                               ],
+                      "topCorrect":  true,
+                      "falseRecall":  false,
+                      "sentNames":  [
+                                        "乔迁"
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  true,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "文本",
+                      "phase":  "删除后",
+                      "query":  "乔迁结果呢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  0,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "Qwen",
+                      "phase":  "删除后",
+                      "query":  "乔迁结果呢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  177,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  },
+                  {
+                      "mode":  "桌面混合",
+                      "phase":  "删除后",
+                      "query":  "乔迁结果呢",
+                      "expected":  "",
+                      "status":  "完成",
+                      "ms":  191,
+                      "hits":  [
+
+                               ],
+                      "topCorrect":  false,
+                      "falseRecall":  false,
+                      "sentNames":  [
+
+                                    ],
+                      "unwantedInPrompt":  false,
+                      "wantedInPrompt":  false,
+                      "oldInPrompt":  false,
+                      "oldReturned":  false,
+                      "oldChecked":  true,
+                      "reply":  null,
+                      "replyError":  null,
+                      "oldQuotedInReply":  false
+                  }
+              ]
+}

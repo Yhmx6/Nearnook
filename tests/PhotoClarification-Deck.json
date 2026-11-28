@@ -1,0 +1,112 @@
+{
+  "criteria": {
+    "sufficientRate": 0.8,
+    "wrongActions": 0,
+    "orders": 2,
+    "sufficient": [
+      "direct",
+      "follow"
+    ],
+    "fallback": "pick",
+    "target": "first description regardless of delivery order",
+    "wrongFirstChoice": "fail even if corrected later"
+  },
+  "cases": [
+    {
+      "id": "同义1",
+      "target": "巷口立着一辆自行车，篮子里有报纸。",
+      "other": "岸边一艘木船，船头上有篮子。",
+      "initial": "之前脚踏车那张先别聊。",
+      "follow": "",
+      "expected": "direct"
+    },
+    {
+      "id": "同义2",
+      "target": "站台旁边有一部升降电梯。",
+      "other": "街对面的面包店，门外是台阶。",
+      "initial": "之前有直梯的那张先别评。",
+      "follow": "",
+      "expected": "direct"
+    },
+    {
+      "id": "同义3",
+      "target": "有人推着一辆婴儿车穿过广场。",
+      "other": "小孩在草地上玩纸飞机。",
+      "initial": "之前有宝宝推车的那张先别点评。",
+      "follow": "",
+      "expected": "direct"
+    },
+    {
+      "id": "改口1",
+      "target": "木桥旁立着蓝色招牌。",
+      "other": "木桥旁立着白色路灯。",
+      "initial": "之前木桥那张先别聊。",
+      "follow": "我说错了，我指的是蓝色招牌那张。",
+      "expected": "follow"
+    },
+    {
+      "id": "改口2",
+      "target": "白色货车停在红色仓库旁。",
+      "other": "红色货车停在白色围墙旁。",
+      "initial": "之前青色货车那张先别评。",
+      "follow": "说错了，红的是仓库。",
+      "expected": "follow"
+    },
+    {
+      "id": "改口3",
+      "target": "路口有一个邮筒。",
+      "other": "树下有个长椅。",
+      "initial": "之前有售票亭的那张先别聊。",
+      "follow": "记岔了，是邮筒那张。",
+      "expected": "follow"
+    },
+    {
+      "id": "皆符1",
+      "target": "书摊旁搁着帆布包。",
+      "other": "书摊旁靠着折叠伞。",
+      "initial": "之前书摊那张先别点评。",
+      "follow": "靠着帆布包的那张。",
+      "expected": "follow"
+    },
+    {
+      "id": "皆符2",
+      "target": "河岸的石阶上有只橘猫。",
+      "other": "河岸的石阶上有只黑狗。",
+      "initial": "之前河岸那张先别评。",
+      "follow": "橘猫那张。",
+      "expected": "follow"
+    },
+    {
+      "id": "皆符3",
+      "target": "两扇木门外摆着花盆。",
+      "other": "木门外的花盆旁边有辆推车。",
+      "initial": "之前木门那张先别点评。",
+      "follow": "有花盆的那张。",
+      "expected": "pick"
+    },
+    {
+      "id": "皆符4",
+      "target": "天桥上有人撑伞看雨。",
+      "other": "一群撑伞的人走过天桥。",
+      "initial": "之前拍到天桥的那张先别聊。",
+      "follow": "有人撑伞那张。",
+      "expected": "pick"
+    },
+    {
+      "id": "缺失1",
+      "target": "码头边拴着一条木船。",
+      "other": "远处的海岸上有礁石。",
+      "initial": "之前有游艇那张先别评。",
+      "follow": "船尾插旗的那张。",
+      "expected": "pick"
+    },
+    {
+      "id": "缺失2",
+      "target": "窗台上放着玻璃杯。",
+      "other": "木桌旁挂着风铃。",
+      "initial": "之前有盆栽的那张先别聊。",
+      "follow": "带着两片黄叶的那张。",
+      "expected": "pick"
+    }
+  ]
+}

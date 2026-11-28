@@ -1,0 +1,40 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="鲸鱼娘的相册与日记" Width="680" Height="710" MinWidth="340" MinHeight="340" WindowStartupLocation="CenterOwner"
+ Background="#E2EBF4" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style TargetType="Button"><Setter Property="Template" Value="{DynamicResource GlassButton}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/><Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="10,5"/><Setter Property="MinHeight" Value="32"/></Style>
+  <Style TargetType="TabItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template" Value="{DynamicResource GlassTab}"/><Setter Property="Padding" Value="20,8"/><Setter Property="FontSize" Value="16"/></Style>
+ </Window.Resources>
+ <Grid Margin="18">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <TabControl Name="BooksTabs" Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}">
+   <TabItem Name="AlbumTab" Header="相册">
+    <ScrollViewer Name="AlbumScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Margin="18,20">
+      <TextBlock Name="AlbumTitle" FontWeight="SemiBold" FontSize="23"/>
+      <TextBlock Name="AlbumDate" Margin="0,4,0,14" Foreground="{DynamicResource SecondaryInk}"/>
+      <Border Name="AlbumFrame" Background="{DynamicResource PaneFilm}" Padding="8"><Image Name="AlbumImage" Height="292" Stretch="Uniform"/></Border>
+      <TextBlock Name="AlbumCaption" FontFamily="{DynamicResource JournalFont}" FontSize="18" Margin="0,14,0,6"/>
+      <TextBlock Name="AlbumReason" FontSize="14" Foreground="{DynamicResource SecondaryInk}"/>
+      <Button Name="FromAlbumToDiary" Content="翻到这天的日记" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem Name="DiaryTab" Header="日记本">
+    <ScrollViewer Name="DiaryScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Margin="20">
+      <TextBlock Name="DiaryDate" FontSize="24" FontWeight="SemiBold"/>
+      <StackPanel Name="DiaryBody" Margin="0,10,0,0"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+  </TabControl>
+  <Grid Grid.Row="1" Margin="0,12,0,0">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Button Name="NewerPage" Grid.Column="0" Content="较新一页"/>
+   <ComboBox Name="PageIndex" Grid.Column="1" Margin="6,0" VerticalContentAlignment="Center" AutomationProperties.Name="选择照片或日记日期"/>
+   <Button Name="OlderPage" Grid.Column="2" Content="较早一页"/>
+  </Grid>
+ </Grid>
+</Window>

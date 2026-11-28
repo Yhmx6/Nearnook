@@ -1,0 +1,46 @@
+{
+  "train.jpg": {
+    "origin": "D:/WhaleChat/design/quiet-ui/assets/train.jpg",
+    "upstream": "Existing demo asset; original provenance labels COCO image 71. Not a personal photo."
+  },
+  "avatar-0.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 0",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-1.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 1",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-2.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 2",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-3.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 3",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-4.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 4",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-5.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 5",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-6.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 6",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-7.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 7",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "avatar-8.png": {
+    "origin": "Extracted unchanged from D:/WhaleChat/design/glass/index.html, character avatar index 8",
+    "use": "Existing project character artwork reused for local design review; no new licensing assertion."
+  },
+  "mountain.jpg": {
+    "origin": "D:/WhaleChat/design/glass/index.html ASSETS.mountain",
+    "use": "Existing project wallpaper reused unchanged, no personal data."
+  }
+}

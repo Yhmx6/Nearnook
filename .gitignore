@@ -1,0 +1,10 @@
+# Ignore large build outputs, local runtime caches, and backup folders
+build/
+界面版本/
+鐣岄潰鐗堟湰/
+vendor - 副本/
+vendor - 副本 - 副本/
+*.bak
+*.tmp
+WhaleChat.exe
+WhaleChat.pdb
