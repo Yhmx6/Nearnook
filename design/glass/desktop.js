@@ -264,6 +264,82 @@
     maximizeButton.setAttribute("aria-label",maximizeButton.title);
     maximizeButton.querySelector("path").setAttribute("d",maximized ? restorePath : maximizePath);
   }
+  const byId=id=>document.getElementById(id);
+  const quick=byId("quickCompanionPopover"), quickButton=byId("quickCompanionBtn"), banner=byId("roleplayBanner");
+  let companion={}, thought="", thoughtStatus="", recalling=false, previousControls="";
+  function setQuick(open){
+    if(open)toggleChoices(false);
+    quick.hidden=!open; quickButton.setAttribute("aria-expanded",String(open));
+    alignOverlays();
+  }
+  quickButton.onclick=()=>setQuick(quick.hidden);
+  attachmentButton.addEventListener("click",()=>setQuick(false),true);
+  document.addEventListener("pointerdown",e=>{if(!quick.hidden && !quick.contains(e.target) && !quickButton.contains(e.target))setQuick(false);});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape" && !quick.hidden){setQuick(false);quickButton.focus();}});
+  function shortcut(action,value,expected){
+    channel.postMessage({action,value,expected:String(expected)});
+  }
+  function control(parent,label,fn,pressed){
+    const btn=document.createElement("button");btn.type="button";btn.className="bare-control";btn.textContent=label;
+    btn.disabled=busy||submitting;if(pressed!=null)btn.setAttribute("aria-pressed",String(pressed));
+    btn.onclick=fn;parent.append(btn);
+  }
+  function roleControls(parent){
+    const active=companion.roleplayStatus==="active";
+    control(parent,"戏外交流",()=>shortcut("quickOutsideRole",String(!companion.outsideRole),companion.token),companion.outsideRole);
+    control(parent,active?"暂停":"继续",()=>shortcut("quickRoleplay",active?"pause":"resume",companion.token));
+    control(parent,"退出角色",()=>shortcut("quickRoleplay","end",companion.token));
+  }
+  function showCompanionControls(){
+    const live=activeThread===whale;
+    const inRole=["active","paused"].includes(companion.roleplayStatus);
+    const key=JSON.stringify([live,companion,busy,submitting]);
+    if(key===previousControls)return;previousControls=key;
+    quickButton.disabled=!live;
+    if(!live)setQuick(false);
+    banner.hidden=!live||!inRole;
+    const actions=banner.querySelector(".quick-actions");actions.replaceChildren();
+    if(!banner.hidden){
+      banner.querySelector("strong").textContent=(companion.roleplayStatus==="active"?"正在扮演 · ":"已暂停扮演 · ")+companion.roleplayName+(companion.roleplayStatus==="paused"?"（当前为伴侣本体）":"");
+      roleControls(actions);
+    }
+    const body=quick.querySelector(".popover-body");body.replaceChildren();
+    function section(title){
+      const row=el("div","quick-section");row.append(el("strong","",title));const group=el("div","quick-actions");row.append(group);body.append(row);return group;
+    }
+    control(section("相处方式"),"安静模式",()=>shortcut("quickQuiet","toggle",companion.quiet),!!companion.quiet);
+    const follow=section(companion.followUp||"暂无回访约定");
+    if(companion.hasFollowUp)control(follow,"取消约定",()=>shortcut("quickCancelFollowUp","",companion.followId));
+    control(follow,"回访设置 →",()=>{setQuick(false);post("manage","behavior");});
+    const stage=section(inRole?companion.roleplayName:"临时角色");
+    if(inRole)roleControls(stage);
+    else control(stage,"进入深海食堂剧场",()=>shortcut("quickRoleplay","diner",companion.token));
+    control(stage,"自定义角色 →",()=>{setQuick(false);post("handoff",whale.draftText);shortcut("quickRoleplay","open",companion.token);});
+  }
+  const busyLabel=()=>thought?"正在深入思考…":recalling?"正在翻看往事记录…":"正在认真组织回应…";
+  function showHeader(){
+    const live=activeThread===whale;
+    byId("chatHeaderName").textContent=activeThread.person.name;
+    byId("chatHeaderBadge").textContent=!live?activeThread.person.badge:companion.roleplayStatus==="active"?"剧场 · "+companion.roleplayName:companion.quiet?"安静陪伴":companion.readingTitle?"共读中":"深层伴侣";
+    byId("chatHeaderSub").textContent=!live?"预览中 · 尚未接入会话":busy?busyLabel():companion.followUp||companion.readingTitle||whale.presence.thought||"此刻，在这里陪你。";
+    const pill=byId("headerModelPill");pill.textContent=model.startsWith("在线")?model:"本机陪伴";pill.classList.toggle("online",model.startsWith("在线"));pill.disabled=!live||busy;
+  }
+  byId("headerModelPill").onclick=()=>post("manage","api");
+  byId("chatPresenceBar").addEventListener("click",()=>{if(activeThread===whale)post("profile");});
+  function showTyping(){
+    let row=messageList.querySelector(".typing-row");
+    if(!busy||activeThread!==whale){row?.remove();return;}
+    const follow=messageList.scrollHeight-messageList.scrollTop-messageList.clientHeight<60;
+    if(!row){
+      row=el("div","msg-row bot typing-row");const avatar=el("img","msg-avatar");avatar.src=whale.person.avatar;avatar.alt="";
+      const body=el("div","typing-body");const waves=el("span","water-drops");waves.setAttribute("aria-hidden","true");waves.append(el("i",""),el("i",""),el("i",""));
+      body.append(waves,el("span","typing-label"));const details=el("details","thinking-stream");details.append(el("summary","","查看思考流"),el("blockquote",""));body.append(details);row.append(avatar,body);messageList.append(row);
+    }
+    row.querySelector(".typing-label").textContent=busyLabel();const detail=row.querySelector("details");
+    detail.hidden=!thought;detail.querySelector("summary").title=thoughtStatus;
+    const quote=detail.querySelector("blockquote");quote.textContent=thought;quote.scrollTop=quote.scrollHeight;
+    if(follow)messageList.scrollTop=messageList.scrollHeight;
+  }
   function updateEditor() {
     const live = activeThread === whale;
     draftInput.disabled = !live;
@@ -272,7 +348,8 @@
     attachmentButton.disabled = !live || busy || submitting;
     draftInput.placeholder = live ? "和鲸鱼娘说点什么…" : "角色预览 · 会话尚未接入";
     whale.inFlight = busy;
-    whale.status = notice || model;
+    whale.status = notice || "";
+    showHeader();showCompanionControls();showTyping();
     renderSendState();
     if (live && retry && notice) {
       const button = document.createElement("button");
@@ -283,7 +360,7 @@
   const originalSelect = selectThread;
   selectThread = id => { originalSelect(id); updateEditor(); };
   document.title = "WhaleChat · 会话";
-  let album = [], diary = [], moments = [], facts = [];
+  let reading=[], bookFilter="全部", photoMonth="", album = [], diary = [], moments = [], facts = [];
   const el = (tag, style, text = "") => {
     const node = document.createElement(tag); node.className = style; node.textContent = text; return node;
   };
@@ -310,7 +387,7 @@
       sheet = el("div","archive-sheet");
       sheet.dataset.collection = route;
       rows = el("div","collection-rows");
-      sheet.append(rows);
+      const directory=el("nav","archive-directory");directory.setAttribute("aria-label","手帐目录");sheet.append(directory,rows);
       parent.replaceChildren(sheet);
       manage(parent,label,route);
     } else {
@@ -321,16 +398,33 @@
     rows.className = "collection-rows "+layout;
     return rows;
   }
+  function directory(rows,title,options,selected,choose){
+    const nav=rows.parentElement.querySelector(".archive-directory");
+    nav.replaceChildren(el("strong","",title));
+    for(const label of options){
+      const btn=el("button","bare-control",label);btn.type="button";btn.setAttribute("aria-pressed",String(label===selected));
+      btn.onclick=()=>choose(label);nav.append(btn);
+    }
+  }
+  function emptyPage(rows,message){
+    const empty=el("div","empty-state journal-empty");
+    const mark=el("span","paper-mark");mark.setAttribute("aria-hidden","true");empty.append(mark,el("p","",message));rows.append(empty);
+  }
   renderBooks = () => {
     const photos = state.booksTab === "photos";
     const sheet=collection(booksContent,photos?"photo-grid":"diary-stack","整理手记","books");
-    if(photos) for(const p of album) {
-      const button = el("button","photo-card"); button.type = "button";
+    if(photos){
+      const months=[...new Set(album.map(p=>p.date.slice(0,7)))].sort().reverse();
+      if(!months.includes(photoMonth))photoMonth="";
+      directory(sheet,"入册 · "+album.length+" 张",["全部",...months],photoMonth||"全部",v=>{photoMonth=v==="全部"?"":v;renderBooks();});
+    }else directory(sheet,"日记与阅读",["全部","日记短笺","共读摘录"],bookFilter,v=>{bookFilter=v;renderBooks();});
+    if(photos) for(const p of album.filter(p=>!photoMonth||p.date.startsWith(photoMonth))) {
+      const button = el("button","photo-card polaroid-card"); button.type = "button";
       const image = el("img",""); image.src=p.src; image.alt=p.title;
       const media=el("div","photo-card-media"); media.append(image); button.append(media);
       const body = el("div","photo-card-body");
       body.append(el("div","photo-card-title",p.title),el("div","photo-card-caption entry-prose",p.caption),el("div","photo-card-foot",p.date));
-      button.append(body);
+      body.append(el("small","album-stamp","已入册"));button.append(body);
       button.onclick=()=>{
         openRawImageModal(p.title,p.src);
         const content=modalSheet.querySelector(".sheet-body");
@@ -338,13 +432,24 @@
         sourceButton(content,p.source);
       };
       sheet.append(button);
-    } else for(const d of diary) sourceButton(tile(sheet,"diary-card",d.title,d.summary,d.day),d.source);
-    if (!sheet.childElementCount) sheet.append(el("div","empty-state",photos ? "还没有入册的照片" : "日记本还是空的"));
+    } else {
+      const entries=[...(bookFilter==="日记短笺"?[]:reading),...(bookFilter==="共读摘录"?[]:diary)].sort((a,b)=>(b.day||"").localeCompare(a.day||""));
+      for(const d of entries){
+        if(!d.chapter){sourceButton(tile(sheet,"diary-card",d.title,d.summary,d.day),d.source);continue;}
+        const row=tile(sheet,"reading-card",d.title,d.chapter,d.day);
+        row.append(el("blockquote","reading-quote",d.quote),el("small","","她的短笺"),el("p","entry-prose",d.feeling));
+        if(d.comment)row.append(el("p","reading-comment","你的批注 · "+d.comment));
+        if(d.chatSource)sourceButton(row,d.chatSource);
+        else {const source=el("button","msg-source bare-control","定位原话");source.disabled=true;source.title="这段阅读尚未在聊天中分享";row.append(source);}
+      }
+    }
+    if(!sheet.childElementCount)emptyPage(sheet,photos?"还没有入册的照片。下次聊天时，可以分享一张你喜欢的风景。":"这里会收着她写下的日记和读过的篇章。");
   };
   renderGrowth = () => {
     const persona = state.growthTab === "persona";
     const sheet = collection(growthContent,persona?"persona-grid":"timeline-list","查看依据与修订","growth");
-    if(persona) facts.forEach((f,i)=>tile(sheet,"persona-card",["她自己","她眼中的你","双方关系"][i],f));
+    directory(sheet,"成长手帐",["人格卡","成长历程"],persona?"人格卡":"成长历程",v=>document.querySelector('[data-growth-tab="'+(v==="人格卡"?"persona":"timeline")+'"]').click());
+    if(persona) facts.forEach((f,i)=>tile(sheet,"persona-card",["她自己 · 本体底色","她眼中的你 · 相处印象","双方关系 · 共同脉络"][i],f));
     else for (const moment of moments) {
       // The desktop bridge sends profile revisions as a title and an actor identifier.
       const revision = /^人格设定 · Rev (\d+)$/.exec(moment.title);
@@ -355,14 +460,15 @@
         else if (detail === "initial") detail = "使用默认设定。";
         else if (detail === "migration") detail = "沿用原有人格卡的设定。";
       }
-      tile(sheet,"timeline-item",title,detail,moment.date === "0001-01-01" ? "" : moment.date);
+      const entry=tile(sheet,"timeline-item",title,detail,moment.date === "0001-01-01" ? "" : moment.date);
+      entry.prepend(el("small","growth-kind",moment.kind));
     }
-    if(!sheet.childElementCount)sheet.append(el("div","empty-state","暂无成长记录"));
+    if(!sheet.childElementCount)sheet.append(el("div","empty-state journal-empty","相处中出现的变化，会按时间留在这里。"));
   };
   const deskSections=el("nav","desk-sections");
   deskSections.setAttribute("aria-label","控制台分区");
   const deskTitle=el("strong","desk-heading","控制台");
-  const deskTabs=el("div","seg-group desk-tabs");
+  const deskTabs=el("div","desk-tabs");
   const deskVersion=el("span","desk-version");
   const sectionLabels={memory:"记忆",role:"角色",behavior:"互动",api:"模型"};
   let activeDeskSection="memory",sentWallpaper,openProfileAfterDesk=false;
@@ -423,12 +529,13 @@
     const native = document.documentElement.matches(".desktop-alpha:not([data-photo])");
     const sheet = native && (sheets.find(el=>el.open) || (modalBackdrop.classList.contains("open") && modalSheet));
     cutUnderlay(appBody,sheet);
-    cutUnderlay(messageList,native && !choices.hidden && choices);
+    cutUnderlay(messageList,native && (!quick.hidden?quick:!choices.hidden && choices));
   }
   const overlayLayout = new ResizeObserver(alignOverlays);
-  for (const el of [appBody,messageList,choices,...sheets]) overlayLayout.observe(el);
+  for (const el of [appBody,messageList,choices,quick,...sheets]) overlayLayout.observe(el);
   const overlayState = new MutationObserver(alignOverlays);
   for (const el of sheets.slice(0,2)) overlayState.observe(el,{attributes:true,attributeFilter:["open"]});
+  overlayState.observe(quick,{attributes:true,attributeFilter:["hidden"]});
   overlayState.observe(choices,{attributes:true,attributeFilter:["hidden"]});
   overlayState.observe(modalBackdrop,{attributes:true,attributeFilter:["class"]});
   overlayState.observe(document.documentElement,{attributes:true,attributeFilter:["class","data-photo"]});
@@ -437,11 +544,12 @@
   switchNav = nav => {
     if (!["chat","books","desk","growth"].includes(nav)) return;
     if(nav==="desk" && state.activeNav!=="desk" && !busy)post("handoff",whale.draftText);
-    originalNav(nav); post("page", nav);
+    setQuick(false); originalNav(nav); post("page", nav);
   };
   const originalMessages = renderMessages;
   renderMessages = (scroll, animateArrival) => {
     originalMessages(scroll, animateArrival);
+    showTyping();
     if (activeThread !== whale || !hasOlder) return;
     const button = document.createElement("button");
     button.type = "button"; button.className = "desktop-text-action desktop-history-more";
@@ -510,6 +618,8 @@
         earlierHeight = 0; renderIndex(); firstSnapshot = false; break;
       }
       case "editor": {
+        companion=data.companion||{};recalling=data.recalling;
+        if(!data.busy){thought="";thoughtStatus="";}
         busy = data.busy; model = data.model; notice = data.notice; retry = data.retry;
         const hasSubmitted = submitting || sentDraft !== "";
         if (hasSubmitted || data.draft !== lastHostDraft) {
@@ -522,9 +632,10 @@
         if(activeThread === whale) renderAttachments();
         updateEditor(); document.querySelector(".stage-root").classList.add("connected"); break;
       }
+      case "thinking": thought=data.text;thoughtStatus=data.status;showHeader();showTyping();break;
       case "profile":
         whale.person.facts = data.facts; whale.presence = {mood:data.mood,thought:data.thought};
-        if(profileDialog.open && activeThread === whale) renderAvatarPresence();
+        showHeader();if(profileDialog.open && activeThread === whale) renderAvatarPresence();
         break;
       case "locate": locateMessage(data.id); break;
       case "windowState":
@@ -546,7 +657,7 @@
         break;
       case "bookStart": album=[]; diary=[]; break;
       case "album": album.push(data); break;
-      case "diary": diary=data.items; if(state.activeNav==="books")renderBooks(); break;
+      case "diary": diary=data.items;reading=data.reading||[]; if(state.activeNav==="books")renderBooks(); break;
       case "growth": moments=data.moments; facts=data.facts; if(state.activeNav==="growth")renderGrowth(); break;
       case "viewportInset":
         document.documentElement.style.setProperty("--host-right",data.right+"px");

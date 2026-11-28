@@ -34,6 +34,7 @@ static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        if(args.Length==3 && args[0]=="--glass26" && args[1]=="--data-dir"){GlassStreamWindow.Run(args[2]);return;}
         string root=args[0], report=args[1];
         var store=new ChatStore(Path.Combine(root,"conversation.json"));
         var settings=ModelSettings.Load(store.ModelSettingsPath);

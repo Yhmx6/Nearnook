@@ -2120,10 +2120,12 @@
           <section class="view-panel active" id="view-chat" aria-label="对话区域">
             <header class="chat-header">
               <div class="chat-header-left">
-                <button class="compact-back-btn" id="compactToggleIndexBtn">← 会话</button>
+                <button id="indexCollapseBtn" type="button" class="bare-control" aria-label="收起会话侧栏" title="收起会话侧栏" aria-expanded="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9 5v14m7-10-3 3 3 3"/></svg></button><button class="compact-back-btn" id="compactToggleIndexBtn">← 会话</button>
                 <button type="button" class="compact-presence icon-action-btn bare-control" id="compactProfileBtn" aria-haspopup="dialog" aria-controls="avatarProfileDialog" aria-label="查看鲸鱼娘近况"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg></button>
+                <button type="button" class="bare-control" id="chatPresenceBar" aria-label="鲸鱼娘当前状态"><span><strong id="chatHeaderName">鲸鱼娘</strong><small id="chatHeaderBadge">深层伴侣</small></span><span id="chatHeaderSub">此刻，在这里陪你。</span></button>
               </div>
               <div class="chat-header-actions">
+                <button type="button" class="bare-control" id="headerModelPill" aria-label="连接状态，打开模型设置">本机陪伴</button>
                 <button type="button" id="wallpaperOpen" class="icon-action-btn bare-control" aria-haspopup="dialog" aria-controls="wallpaperDialog" aria-label="聊天背景" title="聊天背景"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="8.5" cy="9" r="1.3"/><path d="m4 16 4.4-4 3.5 3 3.7-4.1 4.7 4.3"/></svg></button>
                 <button class="icon-action-btn bare-control" id="chatFilterToggleBtn" aria-label="搜索当前对话" aria-expanded="false" aria-controls="chatFilterBar" title="搜索当前对话 (Ctrl+F)">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.9 10.2a6.7 6.7 0 1 1-13.4 0 6.7 6.7 0 1 1 13.4 0ZM16.1 16.1l4.6 4.6" /></svg>
@@ -2132,6 +2134,7 @@
             </header>
 
             <!-- In-Chat Body Filter (Ctrl+F) -->
+            <div id="roleplayBanner" hidden><strong></strong><div class="quick-actions"></div></div>
             <div class="chat-filter-bar" id="chatFilterBar">
               <input type="text" id="chatFilterInput" placeholder="搜索当前对话…" aria-label="搜索当前对话正文" />
               <span id="chatFilterCount" style="color:var(--ink-tertiary);font-variant-numeric:tabular-nums;"></span>
@@ -2144,14 +2147,15 @@
 
                 <!-- Composer -->
                 <div class="composer-wrap">
+                  <section id="quickCompanionPopover" aria-label="陪伴快捷设置面板" hidden><div class="popover-body"></div></section>
                   <div id="attachmentChoices" role="group" aria-label="附件类型" hidden><button type="button" data-pick="image"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15V6.2A2.2 2.2 0 0 1 6.2 4H16" opacity=".55"/><rect x="6.5" y="6.5" width="14.3" height="13.8" rx="3" fill="currentColor" fill-opacity=".06"/><circle cx="11" cy="10.8" r="1.25" fill="currentColor" stroke="none"/><path d="m7.2 17.4 3.3-3.2a1 1 0 0 1 1.4 0l1.7 1.5 2.6-3a1.1 1.1 0 0 1 1.6 0l2.6 2.8"/></svg><span>图片</span></button><button type="button" data-pick="file"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h5.7l5 5.1v9.5a2.4 2.4 0 0 1-2.4 2.4H8a2.4 2.4 0 0 1-2.4-2.4V5.9A2.4 2.4 0 0 1 8 3.5Z" fill="currentColor" fill-opacity=".06"/><path d="M13.4 3.7v3.1a2 2 0 0 0 2 2h3" fill="currentColor" fill-opacity=".16"/><path d="M9.1 12.8h6M9.1 16h4.2"/></svg><span>文件</span></button><button type="button" data-pick="music"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16.9V6.7l10-2.3v10.3"/><path d="M9 6.7l10-2.3v3.1L9 9.8Z" fill="currentColor" fill-opacity=".23"/><g fill="currentColor" stroke="none"><ellipse cx="6.7" cy="17.7" rx="3" ry="2.3" transform="rotate(-18 6.7 17.7)"/><ellipse cx="16.7" cy="15.5" rx="3" ry="2.3" transform="rotate(-18 16.7 15.5)"/></g></svg><span>音乐</span></button></div>
                   <div class="composer-card">
                     
                     <div class="attachment-tray" id="attachmentTray"></div>
-                    <textarea class="composer-input" id="draftInput" rows="2" placeholder="和鲸鱼娘说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+                    <textarea class="composer-input" id="draftInput" rows="2" placeholder="和鲸鱼娘说点什么…"></textarea>
                     <div class="composer-toolbar">
                       <div class="composer-tools-left">
-                        <button type="button" id="addAttachmentBtn" aria-label="添加附件" title="添加附件" aria-expanded="false" aria-controls="attachmentChoices"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <button type="button" id="addAttachmentBtn" aria-label="添加附件" title="添加附件" aria-expanded="false" aria-controls="attachmentChoices"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" id="quickCompanionBtn" class="bare-control" aria-label="陪伴快捷设置" title="陪伴快捷设置" aria-expanded="false" aria-controls="quickCompanionPopover"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.3 6.6L21 12l-6.7 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/></svg></button>
                         <input id="attachmentPicker" type="file" hidden multiple>
                       </div>
                       <div class="composer-tools-right">
@@ -2251,6 +2255,7 @@
             <button type="button" class="wall-option" data-wall="flow" title="雾蓝色带沿曲线缓慢流动"><span class="wall-sample"></span><span>雾蓝流纹</span></button>
           </div>
         </section>
+        <div id="coastPhasePicker" role="group" aria-label="海岸时段"><button class="bare-control" type="button" data-phase="auto">自动</button><button class="bare-control" type="button" data-phase="dawn">晨雾</button><button class="bare-control" type="button" data-phase="day">晴昼</button><button class="bare-control" type="button" data-phase="dusk">晚霞</button><button class="bare-control" type="button" data-phase="night">夜航</button></div>
         <div class="glass-adjustments" id="glassAdjustments" hidden>
         </div>
         <details id="lensSettings" hidden>
@@ -2315,6 +2320,7 @@
     };
 
     const state = {
+      futurePartnersOpen:false,
       activeNav: "chat",
       booksTab: "photos",
       growthTab: "timeline",
@@ -2899,8 +2905,7 @@ const whaleNavMotion = (() => {
       const q = state.indexQuery.trim().toLowerCase();
       indexClearBtn.classList.toggle("visible", !!q);
       const matches = Object.values(threads).filter(({person}) => (person.name + " " + person.alias).toLowerCase().includes(q));
-      threadRows.innerHTML = '<div class="index-section-title"><span>会话对象</span><span>' + matches.length + '</span></div>' +
-        matches.map(({id, person, messages}) => {
+      const card = ({id, person, messages}) => {
           const last = messages[messages.length - 1];
           const current = id === activeThread.id;
           return `<button type="button" class="index-card${current ? ' active' : ''}" data-thread="${id}" aria-current="${current}">
@@ -2908,7 +2913,14 @@ const whaleNavMotion = (() => {
             <span class="index-meta"><span class="index-row-top"><span class="index-title">${person.name}</span>
             <span class="index-time">${last?.time || ''}</span></span><span class="index-excerpt">${document.documentElement.classList.contains("desktop-live") && id !== "whale" ? "预览中 · 尚未接入会话" : escapeHtml(last?.text || (id === 'whale' ? '开始对话' : '角色预览'))}</span></span>
           </button>`;
-        }).join("") + (matches.length ? "" : '<div class="empty-state">没有找到这位会话对象</div>');
+        };
+      if(activeThread.id!=="whale")state.futurePartnersOpen=true;
+      const other=matches.filter(t=>t.id!=="whale");
+      threadRows.innerHTML=q ? matches.map(card).join("") || '<div class="empty-state">没有找到这位会话对象</div>' :
+        card(threads.whale)+'<button type="button" class="bare-control" id="futurePartnersToggle" aria-expanded="'+state.futurePartnersOpen+'">未来伙伴 · '+other.length+'<span aria-hidden="true">⌄</span></button>'+
+        (state.futurePartnersOpen?other.map(card).join(""):"");
+      const toggle=document.getElementById("futurePartnersToggle");
+      if(toggle)toggle.onclick=()=>{state.futurePartnersOpen=!state.futurePartnersOpen;renderIndex(false);document.getElementById("futurePartnersToggle").focus();};
       alignThreadSelection(glide);
     }
 
@@ -2926,6 +2938,12 @@ const whaleNavMotion = (() => {
       const bottom = messageList.scrollHeight - messageList.clientHeight - messageList.scrollTop;
       threadReading.set(activeThread, bottom < 32 ? null : messageList.scrollTop);
     }
+    document.getElementById("chatPresenceBar").addEventListener("click",openAvatarProfile);
+    document.getElementById("indexCollapseBtn").onclick=event=>{
+      const collapsed=appWindow.classList.toggle("index-collapsed");
+      const btn=event.currentTarget;btn.title=collapsed?"展开会话侧栏":"收起会话侧栏";btn.setAttribute("aria-label",btn.title);btn.setAttribute("aria-expanded",String(!collapsed));
+      requestAnimationFrame(()=>alignThreadSelection(false));
+    };
     function selectThread(id) {
       const switching = activeThread.id !== id;
       if (switching) rememberReading();
@@ -2940,6 +2958,11 @@ const whaleNavMotion = (() => {
         btn.title = "查看" + person.name + "近况";
       }
       draftInput.placeholder = "和" + person.name + "说点什么…";
+      if(!document.documentElement.classList.contains("desktop-live")){
+        document.getElementById("chatHeaderName").textContent=person.name;
+        document.getElementById("chatHeaderBadge").textContent=person.badge;
+        document.getElementById("chatHeaderSub").textContent=activeThread.presence?.thought||"此刻，在这里陪你。";
+      }
       draftInput.value = activeThread.draftText;
       syncFilterVisibility();
       chatFilterInput.value = activeThread.chatFilterQuery;
@@ -5067,7 +5090,10 @@ injectStyles(); return {Surface,createSpring,createGlass,renderLensMap,
 
       let lastDay = "";
       let html = "";
-      for (const m of filtered) {
+      for (const [i,m] of filtered.entries()) {
+        const adjacent=other=>other && other.day===m.day && other.sender===m.sender && other.scope===m.scope;
+        const before=adjacent(filtered[i-1]), after=adjacent(filtered[i+1]);
+        const group=before?(after?"middle":"last"):(after?"first":"single");
         if (m.day !== lastDay) {
           html += `<div class="date-divider">${escapeHtml(m.day)}</div>`;
           lastDay = m.day;
@@ -5092,7 +5118,7 @@ injectStyles(); return {Surface,createSpring,createGlass,renderLensMap,
         ` : "";
 
         html += `
-          <div class="msg-row ${m.sender}${newArrival && m===tail ? ' msg-arrived' : ''}" id="row-${escapeHtml(m.id)}" data-msg-id="${escapeHtml(m.id)}">
+          <div class="msg-row ${m.sender} group-${group}${newArrival && m===tail ? ' msg-arrived' : ''}" id="row-${escapeHtml(m.id)}" data-msg-id="${escapeHtml(m.id)}">
             ${m.sender === "bot" ? `<img class="msg-avatar" src="${activeThread.person.avatar}" alt="${activeThread.person.name}" />` : ""}
             <div class="msg-content-col">
               <div class="msg-meta">
@@ -5158,7 +5184,7 @@ injectStyles(); return {Surface,createSpring,createGlass,renderLensMap,
         if (!el) return;
         el.scrollIntoView({ behavior: noMotion() ? "instant" : "smooth", block: "center" });
         el.classList.add("located");
-        showToast(`已定位原话 (${msgId})`);
+        showToast("已定位到这条原话");
         setTimeout(() => el.classList.remove("located"), 2200);
       });
     }
@@ -5840,16 +5866,35 @@ function paint(){
  custom.hidden=!customImage;
  for(const tile of panel.querySelectorAll('[data-wall]')){const id=tile.dataset.wall,src=id==='custom'?customImage:presets[id];tile.setAttribute('aria-pressed',String(selection===id));if(src)tile.firstElementChild.style.backgroundImage=`url("${src}")`;}
  motion?.select(selection);
+ for(const button of panel.querySelectorAll("[data-phase]")){
+   button.disabled=selection!=="coast";
+   button.setAttribute("aria-pressed",String(button.dataset.phase===window.WhaleScenery.choice));
+ }
 }
+document.getElementById("coastPhasePicker").onclick=e=>{
+ const btn=e.target.closest("[data-phase]");if(!btn||btn.disabled)return;
+ window.WhaleScenery.choose(btn.dataset.phase);paint();
+};
+document.addEventListener("whale-coast-phase",()=>{presets.coast=motion.poster("coast");paint();});
 function saveAndPaint(id){selection=id;paint();try{localStorage.setItem(key,JSON.stringify({selection,customImage}));}catch{showToast('背景已应用，本次未能保存到浏览器');}}
 try{const saved=JSON.parse(localStorage.getItem(key)||'{}');if(typeof saved.customImage==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(saved.customImage))customImage=saved.customImage;if(Object.hasOwn(presets,saved.selection)||(saved.selection==='custom'&&customImage))selection=saved.selection;}catch{}
 paint();
-document.getElementById('wallpaperOpen').onclick = () => {
+const wallpaperOpener=document.getElementById('wallpaperOpen');
+let keyboardReturn=false;
+wallpaperOpener.addEventListener('blur',()=>wallpaperOpener.removeAttribute('data-quiet-focus'));
+panel.addEventListener('keydown',event=>{if(event.isTrusted)keyboardReturn=true;});
+panel.addEventListener('pointerdown',()=>{keyboardReturn=false;});
+wallpaperOpener.onclick = event => {
+  keyboardReturn=event.isTrusted && event.detail===0;
   panel.showModal();
   panel.querySelector('.dialog-foreground').scrollTop = 0;
 };
 panel.querySelector('.close-btn').onclick=()=>panel.close();
-panel.addEventListener('close',()=>{uploadId++;document.getElementById('wallpaperOpen').focus({preventScroll:true});});
+panel.addEventListener('close',()=>{
+  uploadId++;
+  wallpaperOpener.toggleAttribute('data-quiet-focus',!keyboardReturn);
+  wallpaperOpener.focus({preventScroll:true});
+});
 panel.addEventListener('click',e=>{const tile=e.target.closest('[data-wall]');if(tile){saveAndPaint(tile.dataset.wall);panel.close();}});
 document.getElementById('wallpaperUpload').onclick=()=>fileInput.click();
 fileInput.addEventListener('change',async()=>{const file=fileInput.files[0];fileInput.value='';if(!file)return;const current=++uploadId;const url=URL.createObjectURL(file);
@@ -5866,7 +5911,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
     chatScene.id = 'chatScene';
     chatScene.dataset.wcScene = 'chat';
     const groups = '.seg-group,.compact-nav-tabs,.nav-rail,.desk-sidebar';
-    const panels = '.proto-bar,.app-window,.archive-sheet,.icon-segments,.composer-card,.msg-bubble,#attachmentChoices,.profile-dialog,.modal-sheet,.toast,.glass-marker';
+    const panels = '.proto-bar,.app-window,.archive-sheet,.icon-segments,.composer-card,.msg-bubble,#attachmentChoices,#quickCompanionPopover,.profile-dialog,.modal-sheet,.toast,.glass-marker';
     const settingsPanels = '.desk-content .settings-group';
     const targets = 'button,' + panels + (document.documentElement.classList.contains('desktop-live') ? ','+settingsPanels : '');
     const reduced = matchMedia('(prefers-reduced-transparency: reduce)');
@@ -5934,7 +5979,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
       const box = el.getBoundingClientRect();
       if (!box.width || !box.height) return;
       const isButton = el.tagName === 'BUTTON';
-      const liveBackdrop = isButton || el.matches('.composer-card,.icon-segments,.glass-marker,#attachmentChoices');
+      const liveBackdrop = isButton || el.matches('.composer-card,.icon-segments,.glass-marker,#attachmentChoices,#quickCompanionPopover');
       const floatingInput = el.matches('.composer-card') && document.documentElement.classList.contains('desktop-live');
       el.setAttribute('backdrop', floatingInput || (liveBackdrop && !document.documentElement.classList.contains('desktop-alpha')) ? 'none' : '#shellScene');
       const radius = el.matches('.msg-bubble') ? 22 : parseFloat(getComputedStyle(el).borderRadius) || 0;

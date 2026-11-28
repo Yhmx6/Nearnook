@@ -45,7 +45,21 @@ async function run() {
     await wait("document.documentElement?.classList.contains('desktop-live') && !!document.querySelector('.window-controls')","第 25 版桌面控件");
     await evaluate("if(!window.glassTestErrors){window.glassTestErrors=[];document.addEventListener('securitypolicyviolation',e=>glassTestErrors.push(e.violatedDirective+' '+e.blockedURI));window.addEventListener('error',e=>glassTestErrors.push(e.message));}");
     const media = "https://media.whalechat.test/";
-    if(phase==="pick"){
+    if(phase==="v26-stream"){
+      await wait("headerModelPill.textContent.includes('local-stream-probe')","隔离思考窗口就绪");
+      await evaluate("draftInput.value='路过海堤的时候听见一阵汽笛';draftInput.dispatchEvent(new Event('input',{bubbles:true}))");
+      await click("#sendBtn");
+      await wait("document.querySelector('.typing-row blockquote')?.textContent.endsWith('灯塔')","流式增量到达真实等待气泡");
+      await click(".thinking-stream summary");
+      assert.equal(await evaluate("document.querySelector('.thinking-stream blockquote').textContent.length"),600);
+      assert.equal(await evaluate("chatHeaderSub.textContent"),"正在深入思考…");
+      assert((await evaluate("headerModelPill.textContent")).includes("local-stream-probe"));
+      fs.writeFileSync(path.join(archive,"finish"),"ok");
+      await wait("!document.querySelector('.typing-row') && messageList.innerText.includes('听见海风了')","回执替换等待气泡");
+      assert(!fs.readFileSync(path.join(archive,"conversation.json"),"utf8").includes("潮潮潮潮"));
+    }else if(phase==="v26"){
+      await require("./Glass26-Scenes.cjs")({click,wait,evaluate,call,evidence,archive});
+    }else if(phase==="pick"){
       assert(await evaluate("Object.values(threads).filter(t=>t!==threads.whale).every(t=>t.messages.length===0) && Array.from(document.querySelectorAll('.index-card:not([data-thread=whale])')).every(row=>row.querySelector('.index-excerpt').textContent==='预览中 · 尚未接入会话' && !row.querySelector('.index-time').textContent)"));
       assert(await evaluate("['desktop.js','desktop.css','motion-wallpapers.js'].every(f=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/'+f)))"));
       await click("#addAttachmentBtn"); await click('[data-pick="image"]');

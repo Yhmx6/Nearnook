@@ -174,7 +174,7 @@ namespace WhaleChat
                 var source=(Brush)theme[key];
                 if(source==null)continue;
                 var brush=source.Clone();
-                brush.Opacity=1-.58*material.Transparency/100.0;
+                brush.Opacity=1-(key=="SheetFilm"?.10:.58)*material.Transparency/100.0;
                 window.Resources[key]=brush;
             }
         }

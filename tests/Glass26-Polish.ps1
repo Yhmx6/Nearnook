@@ -1,0 +1,91 @@
+﻿$ErrorActionPreference='Stop'
+$root=Split-Path $PSScriptRoot -Parent
+$evidence=Join-Path $root 'build/v26-polish'
+$archive=Join-Path ([IO.Path]::GetTempPath()) ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
+[void][IO.Directory]::CreateDirectory($archive)
+[void][IO.Directory]::CreateDirectory($evidence)
+Add-Type -AssemblyName PresentationFramework,UIAutomationClient,UIAutomationTypes,System.Drawing
+if(!(Test-Path (Join-Path $root 'build/WhaleChat.Fixture.dll'))){& (Join-Path $root 'Build.cmd') --fixture-keys;if($LASTEXITCODE){throw '夹具构建失败'}}
+. (Join-Path $PSScriptRoot 'G4Cases.ps1') -HelpersOnly
+$dir=$archive
+Setup 'session'
+Seed 0 'directness' 1
+$archive=Split-Path $path -Parent
+$rows=$store.Load()
+$clock=[datetime]::UtcNow.AddMinutes(-32)
+function Row([bool]$mine,[string]$words){
+ $script:clock=$clock.AddSeconds(38)
+ $m=[WhaleChat.Message]::new($mine,$words);$m.When=$clock;$rows.Add($m);return $m
+}
+foreach($pair in @(@('train','海岸线旁的列车','等到车厢从桥上经过，海面才像有了刻度。'),@('mountain','远山的轮廓','隔着一层雾，还能分清三重山脊。'))){
+ $source=Row $true $pair[1]
+ $base64=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root ('design/companion-ui/assets/'+$pair[0]+'.jpg'))))
+ $source.PhotoPreviews=[string[]]@($base64)
+ $leaf=Row $false ''; $leaf.ConsoleEvent=$true
+ $leaf.Journal=[WhaleChat.JournalPage]::new();$page=$leaf.Journal
+ $page.Id='journal_'+$source.MessageId;$page.SourceId=$source.MessageId;$page.PhotoId=[WhaleChat.PhotoJournal]::PhotoId($base64)
+ $page.Created=$clock;$page.Saved=$clock;$page.State='saved';$page.Title=$pair[1];$page.Caption=$pair[2];$page.Reason='从我们分享的照片中选入相册。'
+}
+$m=Row $true '记进日记：傍晚我们沿着海堤散步，一起等桥上的末班列车。'
+$m.DiaryDay=$m.When.ToLocalTime().ToString('yyyy-MM-dd')
+$m=Row $false '今天读到芭蕉启程。他写时间先上路，我读到这里停了一会儿。'
+$m.Reading=[WhaleChat.ReadingPage]::new();$m.Reading.Book='world-basho-departure-v1';$m.Reading.Part=0;$m.Reading.Feeling='还没看见他走一步，我先感觉到时间已经走过去了。'
+
+$null=Row $true '我还是喜欢海面亮一点的时候。'
+$null=Row $false '我倒想再等一会儿。快入夜的时候，桥上第一扇亮起来的窗特别清楚。'
+$null=Row $false '这样的光，我想在手记里留一页。'
+$m=Row $true ''; $m.ConsoleEvent=$true;$m.FollowUpDue=[datetime]::UtcNow.AddHours(3);$m.FollowUpState='pending';$m.FollowUpTopic='海堤上的晚班列车'
+$store.Save($rows)
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class Glass26Window {
+ [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr window, IntPtr dc, uint flags);
+ [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr hwnd,int x,int y,int w,int h,bool repaint);
+}
+'@
+$old=$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+$listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start();$port=$listener.LocalEndpoint.Port;$listener.Stop()
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
+try{
+ $app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru
+ for($i=0;$i -lt 60 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 125}
+ if(!$app.MainWindowHandle){throw '隔离窗口未启动'}
+ [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,1190,818,$true)
+ & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v26 $archive $evidence
+ if($LASTEXITCODE){throw "WebView 场景验收失败，隔离目录 $archive"}
+ $uia=[Windows.Automation.AutomationElement];$window=$uia::FromHandle($app.MainWindowHandle)
+ $condition=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'OverviewMood')
+ for($i=0;$i -lt 70;$i++){
+   $mood=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,$condition)
+   if($mood -and !$mood.Current.IsOffscreen){break};Start-Sleep -Milliseconds 150
+ }
+ if(!$mood -or $mood.Current.IsOffscreen){throw '控制台实时总览未显示'}
+ foreach($id in 'DeskMemoryList','DeskMemoryMap'){
+   $button=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,$id))
+   if($button -and !$button.Current.IsOffscreen){throw "角色配置页仍显示记忆导航 $id"}
+ }
+ $rect=$window.Current.BoundingRectangle
+ $bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height);$g=[Drawing.Graphics]::FromImage($bmp)
+ try{$dc=$g.GetHdc();try{$ok=[Glass26Window]::PrintWindow($app.MainWindowHandle,$dc,2)}finally{$g.ReleaseHdc($dc)}
+ if(!$ok){throw '原生控制台截图失败'}
+ $bmp.Save((Join-Path $evidence '07-console-role-decluttered.png'),[Drawing.Imaging.ImageFormat]::Png)
+ }finally{$g.Dispose();$bmp.Dispose()}
+ 'PASS 07-console-role-decluttered'
+ [void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){throw '正式窗口未退出'}
+ $sdk=Join-Path $env:USERPROFILE '.dotnet/dotnet.exe'
+ if(!(Test-Path $sdk)){$sdk='dotnet'}
+ & $sdk build (Join-Path $PSScriptRoot 'StorageChecks/WhaleChat.StorageChecks.csproj') -c Release --nologo
+ if($LASTEXITCODE){throw '隔离流式窗口构建失败'}
+ $probe=Join-Path $PSScriptRoot 'StorageChecks/bin/Release/net8.0-windows/WhaleChat.StorageChecks.exe'
+ $streamDir=Join-Path $archive 'stream'
+ [void][IO.Directory]::CreateDirectory($streamDir)
+ $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start();$port=$listener.LocalEndpoint.Port;$listener.Stop()
+ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
+ $app=Start-Process $probe -ArgumentList @('--glass26','--data-dir',('"'+$streamDir+'"')) -PassThru -WindowStyle Hidden
+ & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v26-stream $streamDir $evidence
+ if($LASTEXITCODE){throw '正式 WebView2 实时思考链路失败'}
+}finally{
+ if($app -and !$app.HasExited){[void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){$app.Kill()}}
+ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=$old
+}

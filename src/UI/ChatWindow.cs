@@ -51,12 +51,14 @@ namespace WhaleChat
             }
             UpdateThinkingControl();
         }
+        partial void NotifyGlassThinking();
         void ReceiveThinking(CancellationTokenSource owner, string delta)
         {
             View.Dispatcher.Invoke(new Action(delegate {
                 if (closed || request != owner || owner.IsCancellationRequested) return;
                 if (turnThinking.Length == 0) ThinkingState("正在接收思考输出…",false);
                 turnThinking.Append(delta);
+                NotifyGlassThinking();
                 if (near != null) near.AppendThinking(delta);
             }));
         }

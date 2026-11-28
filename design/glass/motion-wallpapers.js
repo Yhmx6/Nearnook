@@ -4,6 +4,24 @@
   const H = 820;
   const cache = new WeakMap();
   const tau = Math.PI * 2;
+  function localPhase(date=new Date()){
+    const m=date.getHours()*60+date.getMinutes();
+    return m<300||m>=1170?"night":m<540?"dawn":m<990?"day":"dusk";
+  }
+  const palettes={
+    day:["#82acc6","#a8c6d5","#d3dedc","#ece7d9","#c2d8d6","#b3d2d4","#96bdc5","#719ba7"],
+    dawn:["#aca4be","#cdbac7","#e5d2c9","#ffe2bd","#d9c8bd","#c5ccca","#9bb9be","#819da6"],
+    dusk:["#514b78","#94809c","#edaaa0","#ffd5a1","#e9b78e","#aa91a0","#746f8e","#494e72"],
+    night:["#13223e","#243658","#3e5270","#69778a","#697d92","#425976","#324965","#243953"]
+  };
+  let choice="auto";
+  try{const saved=localStorage.getItem("whalechat.coast-phase.v1");if(Object.hasOwn(palettes,saved))choice=saved;}catch{}
+  let phase=choice==="auto"?localPhase():choice;
+  function updatePhase(){
+    const next=choice==="auto"?localPhase():choice;
+    if(next!==phase){phase=next;document.dispatchEvent(new Event("whale-coast-phase"));}
+  }
+  setInterval(updatePhase,60000);
 
   function brush(c, fill, draw) {
     c.beginPath(); draw(c); c.fillStyle = fill; c.fill();
@@ -151,9 +169,10 @@
     }
   }
 
-  function baseLayer(w,density) {
+  function baseLayer(w,density,phase) {
+    const pal=palettes[phase];
     const {canvas,c}=surface(w,H,density);
-    c.fillStyle=wash(c,0,425,[[0,'#82acc6'],[.33,'#a8c6d5'],[.73,'#d3dedc'],[1,'#ece7d9']]);
+    c.fillStyle=wash(c,0,425,[[0,pal[0]],[.33,pal[1]],[.73,pal[2]],[1,pal[3]]]);
     c.fillRect(0,0,w,430);
     // Quiet veils of high cirrus sit above the main cloud layer.
     for(let i=0;i<7;i++){
@@ -163,7 +182,7 @@
         p.bezierCurveTo(x+59,y+1,x+9,y+1,x-45,y+4);
       });
     }
-    c.fillStyle=wash(c,417,H,[[0,'#c2d8d6'],[.13,'#b3d2d4'],[.40,'#96bdc5'],[.74,'#7ea9b5'],[1,'#719ba7']]);
+    c.fillStyle=wash(c,417,H,[[0,pal[4]],[.13,pal[5]],[.40,pal[6]],[1,pal[7]]]);
     c.fillRect(0,417,w,H-417);
     const glow=c.createRadialGradient(w*.28,421,0,w*.28,421,w*.54);
     glow.addColorStop(0,'rgba(255,239,204,.38)');glow.addColorStop(1,'rgba(255,242,213,0)');
@@ -175,6 +194,10 @@
       stroke(c,i%3?'rgba(238,240,221,.31)':'rgba(80,139,150,.24)',.45+d*.85,p=>{
         p.moveTo(x,y);p.quadraticCurveTo(x+length*.47,y-1.3*d,x+length,y-.3*d);
       });
+    }
+    if(phase==="night"){
+      for(let i=0;i<Math.ceil(w/9);i++)ellipse(c,rnd()*w,30+rnd()*286,.65+rnd()*.65,.9,"rgba(251,241,210,.60)");
+      ellipse(c,w*.30,100,13,13,"#f5e8ca");
     }
     coast(c,w);
     bridge(c,w);
@@ -197,6 +220,9 @@
         if(i%4===0){p.moveTo(x-4,top);p.lineTo(x-8,top-4);}
       });
     }
+    if(phase!=="day"){
+      c.fillStyle=wash(c,330,H,[[0,"transparent"],[.18,phase==="night"?"rgba(21,40,66,.67)":phase==="dusk"?"rgba(135,81,77,.27)":"rgba(252,216,217,.25)"],[1,phase==="night"?"rgba(13,29,49,.78)":phase==="dusk"?"rgba(91,58,79,.46)":"rgba(214,206,221,.18)"]]);c.fillRect(0,330,w,H-330);
+    }
     return canvas;
   }
 
@@ -216,10 +242,14 @@
     stroke(c,'#f1d4a9',1.5,p=>{p.moveTo(6,-32.5);p.lineTo(64,-32.5);});
     for(let i=0;i<6;i++) {
       const wx=5+i*10.6;
-      c.fillStyle=i===1||i===4?'#688b97':'#718e96'; c.fillRect(wx,-23.8,7.5,7.4);
+      c.fillStyle=phase==='night'?'#ffe29a':i===1||i===4?'#688b97':'#718e96'; c.fillRect(wx,-23.8,7.5,7.4);
       c.fillStyle='rgba(186,216,211,.60)';c.fillRect(wx+.7,-23.2,2.3,5.7);
     }
     if(lead) {
+      if(phase==="night"){
+        const beam=c.createLinearGradient(70,0,151,0);beam.addColorStop(0,"rgba(255,224,154,.55)");beam.addColorStop(1,"transparent");
+        silhouette(c,beam,[71,-14,151,-22,151,0,71,-11]);
+      }
       silhouette(c,'#536f7b',[66,-26,70.2,-26,71.8,-18,66,-18]);
       c.fillStyle='#fff1bb';c.fillRect(70.5,-13,2,.9);
     }
@@ -231,6 +261,7 @@
     const run=w+280;
     const x=((t*9.6+w*.73+225)%run+run)%run-225;
     c.save();c.translate(x,railHeight(x,w)-2);c.rotate(Math.atan(-42/w));
+    if(phase==="night")ellipse(c,70,113,63,2.7,"rgba(255,215,141,.22)");
     carriage(c,0,false);
     c.fillStyle='#536969';c.fillRect(69,-15,7,5);
     carriage(c,75,true);c.restore();
@@ -264,10 +295,10 @@
     const scale=height/H, w=width/scale;
     const density=Math.min(1.65,Math.max(.1,ctx.canvas.width/width*scale),2048/w);
     let layers=cache.get(ctx.canvas);
-    if(!layers || layers.w!==w || layers.density!==density) {
+    if(!layers || layers.w!==w || layers.density!==density || layers.phase!==phase) {
       const widthMain=Math.min(510,w*.55);
       const widthSmall=Math.min(350,w*.40);
-      layers={w,density,base:baseLayer(w,density),widthMain,widthSmall,
+      layers={w,density,phase,previous:layers?.w===w && layers.phase!==phase?layers.base:null,changed:performance.now(),base:baseLayer(w,density,phase),widthMain,widthSmall,
         cloudA:cloud(widthMain,155,312,density),cloudB:cloud(widthSmall,78,866,density)};
       cache.set(ctx.canvas,layers);
     }
@@ -275,9 +306,15 @@
     ctx.save();
     ctx.scale(scale,scale);
     ctx.drawImage(layers.base,0,0,w,H);
+    if(layers.previous){
+      const mix=Math.max(0,1-(performance.now()-layers.changed)/760);
+      if(mix && !matchMedia("(prefers-reduced-motion:reduce)").matches){ctx.globalAlpha=mix;ctx.drawImage(layers.previous,0,0,w,H);ctx.globalAlpha=1;}else layers.previous=null;
+    }
+    const cloudAlpha=phase==="night"?.12:phase==="dusk"?.42:phase==="dawn"?.83:1;
+    ctx.globalAlpha=cloudAlpha;
     const drift=Math.sin(t/66);
     ctx.drawImage(layers.cloudA,w*.79-layers.widthMain/2+drift*20,110,layers.widthMain,155);
-    ctx.globalAlpha=.84;
+    ctx.globalAlpha=.84*cloudAlpha;
     ctx.drawImage(layers.cloudB,w*.10-layers.widthSmall/2+drift*12,300,layers.widthSmall,78);
     ctx.globalAlpha=1;
     // Sparse moving glints keep the surface alive without shimmering under small type.
@@ -293,9 +330,19 @@
         p.moveTo(x-3.3,y-wing);p.quadraticCurveTo(x-1,y-.6,x,y+.4);p.quadraticCurveTo(x+1.2,y-1.5,x+3.2,y-wing*.8);
       });
     }
+    if(phase==="night"||phase==="dusk"){
+      const x=w*.708,y=417,glow=ctx.createRadialGradient(x,y,0,x,y,26);
+      glow.addColorStop(0,"rgba(255,223,151,.88)");glow.addColorStop(1,"transparent");
+      ctx.globalAlpha=.68+Math.sin(t*.8)*.14;
+      silhouette(ctx,"rgba(255,226,170,.13)",[x,y,x-71,y+3,x-74,y+14]);ellipse(ctx,x,y,26,26,glow);ctx.globalAlpha=1;
+      if(phase==="night")for(let i=0;i<10;i++)ellipse(ctx,(w*.13+i*93)%w,65+i*17,.95,.95,"rgba(254,248,220,"+(.4+.3*Math.sin(t*.7+i))+")");
+    }
     sail(ctx,w,t);train(ctx,w,t);poles(ctx,w);ctx.restore();
   }
-  window.WhaleScenery={paint};
+  window.WhaleScenery={paint,get phase(){return phase;},get choice(){return choice;},localPhase,
+    choose(value){if(value!=="auto"&&!Object.hasOwn(palettes,value))return;choice=value;
+      try{localStorage.setItem("whalechat.coast-phase.v1",value);}catch{}updatePhase();}
+  };
 })();
 
 
@@ -591,6 +638,7 @@
   }
   function select(id) {
     const next = Object.hasOwn(renderers, id) && renderers[id] && ctx ? id : '';
+    root.dataset.sceneTone=next==='coast'?window.WhaleScenery.phase:'neutral';
     if (next === active) return;
     active = next;
     clock = last = 0;
@@ -609,6 +657,10 @@
     run();
     document.dispatchEvent(new Event('whale-wall-motion-change'));
   }
+  document.addEventListener('whale-coast-phase',()=>{
+    delete posters.coast;
+    if(active==='coast'){root.dataset.sceneTone=window.WhaleScenery.phase;paint();}
+  });
   document.addEventListener('visibilitychange', run);
   calm.addEventListener('change', run);
   solid.addEventListener('change', run);

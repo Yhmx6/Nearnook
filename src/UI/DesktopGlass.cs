@@ -359,6 +359,14 @@ namespace WhaleChat
                             SetPhotos(photos.Length==0?null:photos);draftVision=vision;
                         }
                         break;
+                    case "quickQuiet":
+                    case "quickCancelFollowUp":
+                    case "quickRoleplay":
+                    case "quickOutsideRole":
+                        string expected;
+                        data.TryGetValue("expected",out expected);
+                        GlassShortcut(action,value,expected);
+                        break;
                     case "profile": glassProfileDirty=true; break;
                     case "locate":
                         var entries=history.Where(m=>!m.ConsoleEvent).ToList();
@@ -399,9 +407,52 @@ namespace WhaleChat
                 NotifyGlass(false);
             } catch(Exception error) {
                 System.Diagnostics.Trace.WriteLine(error);
-                PostGlass(new {kind="notice",text="操作未完成，请在当前分区重试。"});
+                PostGlass(new {kind="notice",text=error is InvalidOperationException?error.Message:"操作未完成，请在当前分区重试。"}); NotifyGlass(false);
             }
         }
+        void GlassShortcut(string action,string value,string expected)
+        {
+            if (!readable || request!=null || awaitingSave!=null || DeskOpen || glassPage!="chat")
+                throw new InvalidOperationException("请等待当前操作结束。");
+            session.RefreshConversation();
+            if(action=="quickRoleplay" && value=="open"){
+                OpenDeskSection("role");
+                if(near!=null)((TabControl)near.View.FindName("CharacterTabs")).SelectedIndex=9;
+                return;
+            }
+            if(action=="quickQuiet" || action=="quickCancelFollowUp"){
+                bool saved=ChangeData("BehaviorResult",delegate(List<Message> next,Message stamp){
+                    if(action=="quickQuiet"){
+                        bool current=FollowUps.Quiet(next);
+                        if(expected!=(current?"true":"false"))throw new InvalidOperationException("安静模式已改变，请重新选择。");
+                        stamp.QuietMode=!current;
+                    }else{
+                        var entry=FollowUps.Current(next);
+                        if(entry==null || entry.MessageId!=expected)throw new InvalidOperationException("约定已更新，请核对当前话题。");
+                        next[next.IndexOf(entry)]=entry.WithFollowUpState("cancelled");
+                    }
+                });
+                if(!saved)PostGlass(new {kind="notice",text=Get<TextBlock>("BehaviorResult").Text});
+                UpdateFollowUp();return;
+            }
+            var role=session.ReadRoleplay();
+            if(Roleplay.Token(role)!=expected)throw new InvalidOperationException("角色状态已改变，请重新选择。");
+            var outside=Get<CheckBox>("OutsideRole");
+            if(action=="quickOutsideRole"){
+                if(role!=null && (role.Status=="active" || role.Status=="paused"))outside.IsChecked=value=="true";
+            }else if(new[]{"diner","pause","resume","end"}.Contains(value)){
+                session.ChangeRoleplay(value=="diner"?"start":value,value=="diner"?WhalePersona.Diner():null,expected,Guid.NewGuid().ToString("N"));
+                outside.IsChecked=false;RoleChanged();
+            }
+        }
+
+        partial void NotifyGlassThinking()
+        {
+            if(companionUi || !glassReady || closed || request==null)return;
+            int count=Math.Min(600,turnThinking.Length);
+            PostGlass(new {kind="thinking",status=thinkingStatus,text=turnThinking.ToString(turnThinking.Length-count,count)});
+        }
+
         partial void NotifyGlass(bool historyChanged)
         {
             if(companionUi){NotifyCompanionUi(historyChanged);return;}
@@ -438,8 +489,15 @@ namespace WhaleChat
                         var s=session.ReadState(DateTime.UtcNow);
                         PostGlass(new {kind="profile",mood=s.Mood+"/10",thought=s.Thought,facts=new[]{card.Self,s.Impression,s.Relationship}});
                     }
-                    PostGlass(new { kind="editor",busy=request!=null,draft=draft.Text,notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",
-                        retry=Get<DockPanel>("Notice").Visibility==Visibility.Visible && Get<Button>("Retry").Visibility==Visibility.Visible,model=Get<TextBlock>("ModelStatus").Text,
+                    var role=session.ReadRoleplay();
+                    var mark=SlowReading.Pages(history).LastOrDefault();
+                    if(mark!=null && mark.Reading.Part+1>=SlowReading.Book(mark.Reading.Book,history).Parts.Length)mark=null;
+                    var companion=new {quiet=FollowUps.Quiet(history),hasFollowUp=pendingFollowUp!=null,
+                        followUp=pendingFollowUp==null?"":FollowUps.Describe(pendingFollowUp),followId=pendingFollowUp==null?"":pendingFollowUp.MessageId,
+                        roleplayStatus=role==null?"none":role.Status,roleplayName=role==null?"":role.Definition.Name,token=Roleplay.Token(role),
+                        outsideRole=Get<CheckBox>("OutsideRole").IsChecked==true,readingTitle=mark==null?"":SlowReading.Position(mark,history)};
+                    PostGlass(new { kind="editor",companion,recalling,busy=request!=null,draft=draft.Text,notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",
+                        retry=Get<DockPanel>("Notice").Visibility==Visibility.Visible && Get<Button>("Retry").Visibility==Visibility.Visible,model=settings.Enabled?"在线 · "+settings.Model:"本地模拟对话",
                         photos=(draftPhotos??new string[0]).Select(PhotoUrl).ToArray() });
                 } catch(Exception error) {System.Diagnostics.Trace.WriteLine(error);DisableGlass();}
             }),DispatcherPriority.Background);
@@ -455,15 +513,31 @@ namespace WhaleChat
                     PostGlass(new {kind="album",title=page.Title,caption=page.Caption,reason=page.Reason,
                         date=page.Saved.ToLocalTime().ToString("yyyy-MM-dd"),source=leaf.Source.MessageId,src=PhotoUrl(leaf.Source.PhotoPreviews[page.PhotoIndex])});
                 }
-                PostGlass(new {kind="diary",items=books.Diary.OrderByDescending(d=>d.When)
-                    .Select(d=>new {day=d.Day,title=d.Heading,summary=d.Body,source=d.SourceId}).ToArray()});
+                var reading=SlowReading.Pages(history).AsEnumerable().Reverse().Select(row=>{
+                    var page=row.Reading;var book=SlowReading.Book(page.Book,history);var part=book.Parts[page.Part];
+                    var comment=SlowReading.LastComment(history,row);
+                    var link=history.LastOrDefault(m=>!m.ConsoleEvent && !m.ContextBlocked && m.ReadingLink==row.MessageId && ScopePolicy.IsCompanion(m));
+                    return new {title=book.Label,chapter=(page.Part+1)+"/"+book.Parts.Length+" · "+part.Title,quote=part.Text,
+                        feeling=page.Feeling,comment=comment==null?"":comment.Text,day=row.When.ToLocalTime().ToString("yyyy-MM-dd"),
+                        source=row.MessageId,chatSource=row.ConsoleEvent?(link==null?null:link.MessageId):row.MessageId};
+                }).ToArray();
+                var readIds=new HashSet<string>(reading.Select(p=>p.source));
+                var albumSources=books.Album.ToDictionary(p=>p.Row.MessageId,p=>p.Source.MessageId);
+                PostGlass(new {kind="diary",reading,items=books.Diary.Where(d=>!readIds.Contains(d.SourceId))
+                    .OrderByDescending(d=>d.When).Select(d=>new {day=d.Day,title=d.Heading,summary=d.Body,
+                        source=albumSources.ContainsKey(d.SourceId)?albumSources[d.SourceId]:d.SourceId}).ToArray()});
             } else if(glassPage=="growth"){
                 var s=session.ReadState(DateTime.UtcNow);
-                var moments=history.Where(m=>m.Growth!=null).Select(m=>new {
+                var moments=history.Where(m=>m.Growth!=null && !m.ContextBlocked).Select(m=>new {
+                    kind="成长记录",
                     time=m.When,title=GrowthEngine.Label(m.Growth.Field)+" · "+NearWindow.StageLabel(m.Growth.Stage),body=m.Growth.Reason
                 }).Concat((card.ProfileHistory??new List<CompanionProfileRevision>()).Select(r=>new {
-                    time=r.When,title="人格设定 · Rev "+r.Number,body=r.Actor
-                })).OrderByDescending(m=>m.time).Select(m=>new {date=m.time.ToLocalTime().ToString("yyyy-MM-dd"),m.title,m.body});
+                    kind="人格设定",time=r.When,title="人格设定 · Rev "+r.Number,body=r.Actor
+                })).Concat(s.Branches.Where(b=>b.Sources.Count>0).Select(b=>new {
+                    kind="兴趣枝条",time=b.Sources.Last().When,title=b.Name+" · "+b.Stage,body=b.Sources.Last().Text
+                })).Concat(s.OwnTastes.Where(b=>b.Support.Count>0).Select(b=>new {
+                    kind="自主审美",time=b.Support.Last().When,title=b.Label,body=b.Direction+" · "+b.Stage
+                })).OrderByDescending(m=>m.time).Select(m=>new {date=m.time.ToLocalTime().ToString("yyyy-MM-dd"),m.kind,m.title,m.body});
                 PostGlass(new {kind="growth",moments=moments.ToArray(),facts=new[]{card.Self,s.Impression,s.Relationship}});
             } else if(glassPage=="desk" && deskDocked){
                 PostGlass(new {kind="deskSection",section=CurrentDeskSection(),revision=card.ProfileVersion});

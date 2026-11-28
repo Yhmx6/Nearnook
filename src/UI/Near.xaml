@@ -12,7 +12,7 @@
       </Border>
     </ControlTemplate>
     <ControlTemplate x:Key="RoleTabLabel" TargetType="TabItem">
-      <Border Name="Face" Background="Transparent" Padding="{TemplateBinding Padding}">
+      <Border CornerRadius="12" Name="Face" BorderThickness="1" BorderBrush="Transparent" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
         <Grid>
           <ContentPresenter Name="TabText" ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource SecondaryInk}"/>
           <Border Name="Marker" Height="2" Width="18" VerticalAlignment="Bottom" HorizontalAlignment="Center" CornerRadius="1" Background="Transparent" Margin="0,0,0,-5"/>
@@ -21,6 +21,8 @@
       <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource ControlFilm}"/></Trigger>
         <Trigger Property="IsSelected" Value="True">
+          <Setter TargetName="Face" Property="Background" Value="{DynamicResource SelectedFilm}"/>
+          <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource GlassLine}"/>
           <Setter TargetName="TabText" Property="TextElement.FontWeight" Value="SemiBold"/>
           <Setter TargetName="TabText" Property="TextElement.Foreground" Value="{DynamicResource AccentInk}"/>
           <Setter TargetName="Marker" Property="Background" Value="{DynamicResource AccentInk}"/>
@@ -57,7 +59,7 @@
     <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
     <Style TargetType="GroupBox"><Setter Property="Template" Value="{StaticResource RoleSection}"/><Setter Property="Padding" Value="0,12,0,12"/></Style>
     <Style TargetType="TextBox"><Setter Property="Template" Value="{DynamicResource GlassField}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="Padding" Value="8,5"/><Setter Property="MaxLength" Value="160"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,3,0,12"/></Style>
-    <Style TargetType="TabItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template" Value="{StaticResource RoleTabLabel}"/><Setter Property="FontSize" Value="13"/><Setter Property="Padding" Value="4,8"/></Style>
+    <Style TargetType="TabItem"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template" Value="{StaticResource RoleTabLabel}"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="5,4"/><Style.Triggers><Trigger Property="Tag" Value="primary"><Setter Property="FontSize" Value="13.5"/><Setter Property="Padding" Value="9,6"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/></Trigger></Style.Triggers></Style>
   </DockPanel.Resources>
     <DockPanel DockPanel.Dock="Top" Margin="20,14,20,8">
       <ComboBox Name="SectionPicker" DockPanel.Dock="Right" Width="140" VerticalAlignment="Center"
@@ -65,15 +67,7 @@
       <TextBlock Name="CharacterTitle" Text="角色配置" FontSize="22" FontWeight="SemiBold"/>
     </DockPanel>
     <TabControl Name="CharacterTabs" Template="{StaticResource RoleLeaf}" Background="Transparent" BorderThickness="0">
-      <TabControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <UniformGrid><UniformGrid.Style><Style TargetType="UniformGrid">
-            <Setter Property="Columns" Value="6"/>
-            <Style.Triggers><DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=TabControl}}" Value="wide"><Setter Property="Columns" Value="11"/></DataTrigger></Style.Triggers>
-          </Style></UniformGrid.Style></UniformGrid>
-        </ItemsPanelTemplate>
-      </TabControl.ItemsPanel>
-      <TabItem Header="实时总览" Name="OverviewTab">
+      <TabItem Tag="primary" Header="实时总览" Name="OverviewTab">
         <ScrollViewer Name="OverviewScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
         <DockPanel>
           <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CutLine}" BorderThickness="0,0,0,1">
@@ -82,12 +76,12 @@
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
               <StackPanel Margin="20,12,16,12">
                 <TextBlock Text="心情指数" FontSize="12" Foreground="{DynamicResource SecondaryInk}" FontWeight="SemiBold"/>
-                <TextBlock Name="OverviewMood" FontSize="34" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" Margin="0,2,0,0"/>
+                <TextBlock Name="OverviewMood" HorizontalAlignment="Stretch" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" Margin="0,2,0,0"/>
               </StackPanel>
               <Border Grid.Column="1" Background="{DynamicResource CutLine}"/>
               <StackPanel Name="LeadThought" Grid.Column="2" Margin="20,12,16,12" VerticalAlignment="Center">
                 <TextBlock Text="此刻的心声" FontSize="12" Foreground="{DynamicResource SecondaryInk}" FontWeight="SemiBold"/>
-                <TextBlock Name="OverviewThought" FontFamily="{DynamicResource JournalFont}" FontSize="16" LineHeight="24" Margin="0,4,0,0"/>
+                <TextBlock Name="OverviewThought" FontFamily="{DynamicResource JournalFont}" FontSize="16.5" LineHeight="24" Margin="0,4,0,0"/>
               </StackPanel>
             </Grid>
           </Border>
@@ -102,7 +96,7 @@
             </StackPanel></GroupBox>
             <GroupBox Header="我们之间"><TextBlock Name="OverviewRelation"/></GroupBox>
               <GroupBox Header="你们约好的事"><TextBlock Name="Appointments"/></GroupBox>
-            <GroupBox Header="DeepSeek 思考输出"><StackPanel>
+            <GroupBox Header="在线模型思考流"><StackPanel>
               <CheckBox Name="ThinkingSwitch" Content="启用思考模式" Margin="0,0,0,6"/>
               <TextBlock Name="ThinkingStatus" Foreground="{DynamicResource SecondaryInk}" FontSize="12" Margin="0,0,0,4"/>
               <TextBox Name="ThinkingOutput" IsReadOnly="True" MaxLength="0" MinHeight="58" MaxHeight="210"
@@ -149,7 +143,7 @@
         <GroupBox Header="相处印象"><StackPanel><TextBlock Name="Impression"/><TextBlock Name="ImpressionSource" Margin="0,6,0,0" Foreground="{DynamicResource SecondaryInk}"/></StackPanel></GroupBox>
         <GroupBox Header="记得的偏好"><StackPanel Name="Facts"/></GroupBox>
       </StackPanel></ScrollViewer></TabItem>
-      <TabItem Header="预设人格卡"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+      <TabItem Tag="primary" Header="预设人格卡"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
         <StackPanel.Resources>
           <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
           <Style TargetType="TextBox"><Setter Property="Template" Value="{DynamicResource GlassField}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="Padding" Value="8,5"/><Setter Property="Margin" Value="0,3,0,12"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="MaxLength" Value="160"/></Style>
@@ -185,7 +179,7 @@
       </StackPanel></ScrollViewer></TabItem>
       <TabItem Header="照片手记"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="JournalPages" Margin="20,16"/></ScrollViewer></TabItem>
       <TabItem Header="反思与关系"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="ReflectionNotes" Margin="20,16"/></ScrollViewer></TabItem>
-      <TabItem Header="临时角色" Name="RoleplayTab"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
+      <TabItem Tag="primary" Header="临时角色" Name="RoleplayTab"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
         <StackPanel.Resources>
           <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
           <Style TargetType="TextBox"><Setter Property="Template" Value="{DynamicResource GlassField}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="Padding" Value="8,5"/><Setter Property="Margin" Value="0,3,0,12"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
@@ -207,7 +201,7 @@
         <TextBlock Text="暂停后可以和伴侣本体交流；现实主动活动等到退出后恢复。重开程序会先暂停上次角色。需要用于平时相处的反馈，请单独发送并勾选聊天框上方的“戏外交流”。"/>
         <Expander Header="角色记录" Margin="0,14,0,0"><StackPanel Name="RoleplayHistory" Margin="8"/></Expander>
       </StackPanel></ScrollViewer></TabItem>
-      <TabItem Header="成长历程" Name="TimelineTab">
+      <TabItem Tag="primary" Header="成长历程" Name="TimelineTab">
         <DockPanel Margin="14,10,14,10">
           <DockPanel.Resources>
             <Style TargetType="Button"><Setter Property="Template" Value="{DynamicResource GlassButton}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/><Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="9,4"/><Setter Property="Margin" Value="0,2,6,2"/></Style>

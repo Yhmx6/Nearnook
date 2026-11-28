@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="WorkspaceFilm" Color="#65E7EFF8"/>
+  <SolidColorBrush x:Key="WorkspaceFilm" Color="#B8EAF1F8"/>
   <SolidColorBrush x:Key="DisclosureRest" Color="#30F8FBFE"/>
   <SolidColorBrush x:Key="CutLine" Color="#44455F77"/>
   <LinearGradientBrush x:Key="ConsoleFilm" StartPoint="0,0" EndPoint="0.25,1">
@@ -21,7 +21,7 @@
     <GradientStop Color="#ADF5F9FD" Offset="0"/><GradientStop Color="#72DFEAF6" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="SheetFilm" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#ACFBFDFF" Offset="0"/><GradientStop Color="#82E6EEF7" Offset="1"/>
+    <GradientStop Color="#D8FCFDFF" Offset="0"/><GradientStop Color="#B8EBF2FA" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="ControlFilm" StartPoint="0,0" EndPoint="0.5,1">
     <GradientStop Color="#A4FFFFFF" Offset="0"/><GradientStop Color="#52DFEAF6" Offset="1"/>

@@ -1,8 +1,10 @@
-﻿param([string]$Executable='WhaleChat.exe')
+﻿param([string]$Executable='WhaleChat.exe',[string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $exe=(Resolve-Path (Join-Path $root $Executable)).Path
-$evidence=Join-Path $root 'build/glass25-restore'
+$assets=Join-Path (Split-Path $exe -Parent) 'design/glass/index.html'
+$v26=Select-String -LiteralPath $assets -SimpleMatch 'id="chatPresenceBar"' -Quiet
+$evidence=if($EvidenceDirectory){[IO.Path]::GetFullPath($EvidenceDirectory)}elseif($v26){Join-Path $root 'build/v26-polish/glass25-regression'}else{Join-Path $root 'build/glass25-restore'}
 $archive=Join-Path ([IO.Path]::GetTempPath()) ('whale-glass25-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($archive)
 [void][IO.Directory]::CreateDirectory($evidence)
@@ -119,6 +121,6 @@ try{
  if(!($store.Load()|Where-Object {$_.Journal.State -eq 'saved'})){throw '活动回放未生成相册页'}
  Start-Chat
  Web album
- Copy-Item -LiteralPath (Join-Path $evidence 'glass25-desktop.png') -Destination (Join-Path $root 'build/v25-glass-restored.png') -Force
+ if(!$v26 -and !$EvidenceDirectory){Copy-Item -LiteralPath (Join-Path $evidence 'glass25-desktop.png') -Destination (Join-Path $root 'build/v25-glass-restored.png') -Force}
  Write-Output "PASS 默认正式入口、图片外置与重启相册。证据 $evidence"
 }finally{try{Stop-Chat}finally{$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=$old}}

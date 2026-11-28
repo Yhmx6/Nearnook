@@ -88,6 +88,12 @@ namespace WhaleChat
                 panel.Visibility=name==page?Visibility.Visible:Visibility.Collapsed;
                 if(entering)NativeTheme.Reveal(panel);
             }
+#if DESKTOP_GLASS
+            // Commit the dock header in the same layout pass as its native content.
+            // Closing the dock is handled by the destination navigation.
+            if (open && glassReady && !companionUi && Get<ContentControl>("GlassHost").IsVisible)
+                SyncDeskSection();
+#endif
             Get<Border>("ChatHeader").Visibility=open?Visibility.Collapsed:Visibility.Visible;
             transcript.Visibility=open?Visibility.Collapsed:Visibility.Visible;
             if (page!="ApiPanel") Get<PasswordBox>("ApiKey").Clear();

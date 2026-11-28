@@ -8,6 +8,39 @@ using System.Windows.Threading;
 
 namespace WhaleChat
 {
+    public sealed class RoleTabPanel : Panel
+    {
+        static readonly int[][] Bands={new[]{0,10,5,9},new[]{1,2,3,4,6,7,8}};
+        double Layout(double width,bool arrange)
+        {
+            double y=0;
+            foreach(var band in Bands){
+                var entries=band.Where(i=>i<InternalChildren.Count && InternalChildren[i].Visibility!=Visibility.Collapsed).ToArray();
+                if(entries.Length==0)continue;
+                double desired=0;
+                foreach(int i in entries){
+                    var child=InternalChildren[i];
+                    child.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
+                    desired=Math.Max(desired,child.DesiredSize.Width);
+                }
+                int columns=Math.Max(1,Math.Min(entries.Length,(int)Math.Floor(width/Math.Max(1,desired))));
+                double cell=width/columns;
+                for(int start=0;start<entries.Length;start+=columns){
+                    var row=entries.Skip(start).Take(columns).ToArray();
+                    double h=row.Max(i=>InternalChildren[i].DesiredSize.Height);
+                    if(arrange)for(int x=0;x<row.Length;x++)InternalChildren[row[x]].Arrange(new Rect(x*cell,y,cell,h));
+                    y+=h;
+                }
+                y+=6;
+            }
+            return y;
+        }
+        protected override Size MeasureOverride(Size space){
+            double width=double.IsInfinity(space.Width)?640:space.Width;
+            return new Size(width,Layout(width,false));
+        }
+        protected override Size ArrangeOverride(Size size){Layout(size.Width,true);return size;}
+    }
     internal sealed partial class NearWindow
     {
         internal Window View { get; private set; }
@@ -44,6 +77,7 @@ namespace WhaleChat
             NativeTheme.Attach(View,owner);
             var sections=Get<ComboBox>("SectionPicker");
             var tabs=Get<TabControl>("CharacterTabs");
+            tabs.ItemsPanel=new ItemsPanelTemplate(new FrameworkElementFactory(typeof(RoleTabPanel)));
             foreach(TabItem tab in tabs.Items)sections.Items.Add(tab.Header);
             sections.SetBinding(ComboBox.SelectedIndexProperty,new System.Windows.Data.Binding("SelectedIndex"){
                 Source=tabs,Mode=System.Windows.Data.BindingMode.TwoWay});
