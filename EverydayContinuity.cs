@@ -36,7 +36,7 @@ namespace WhaleChat
         internal List<Message> Unresolved { get; private set; }
         string unresolvedAction;
         static readonly Regex Correction=new Regex(@"说错了|记错了|更正一下|我得改口|刚才说反了|其实.{0,4}(?:还没|没弄|没有)|不是.{1,20}[，,]是");
-        static readonly Regex Status=new Regex(@"弄到哪|做到哪|修到哪|画到哪|哪一步|进展.{0,4}[？?呢]|还记得|上次.{0,6}(?:怎么|怎样)|后来怎么样|进行到哪");
+        static readonly Regex Status=new Regex(@"弄到哪|做到哪|修到哪|画到哪|哪一步|(?:放|存|收)(?:在)?哪|进展.{0,4}[？?呢]|还记得|上次.{0,6}(?:怎么|怎样)|后来怎么样|进行到哪");
         static readonly Regex BriefReference=new Regex(@"^(?:我(?:指的?是|说的是)|是指|是说)|那[张幅座件颗盏个扇]|[这那]个|^第[一二三四五六1-6]");
         static readonly Regex Declines=new Regex(@"^(?:都不是|两[个件]都不是|不是这[些个件]|是另外一件|都不对|另[一有]件事)(?:[，,。！! ].*)?$");
         static readonly Regex ReturnsToQuestion=new Regex(@"(?:刚才|之前|上次).{0,5}(?:你问|你说).{0,16}(?:我指|是)|^(?:我回来[了啦][，, ]*|回来[了啦][，, ]*|接着刚才[，, ]*|我刚才)?(?:我指|我说的是|我指的是|说的是|是指)|^(?:我)?回来[了啦][，, ]*是");
@@ -57,12 +57,12 @@ namespace WhaleChat
         static DateTime Day(Message m){return m.When.ToLocalTime().Date;}
         static IEnumerable<Episode> OnMentionedDay(IEnumerable<Episode> candidates,Message turn)
         {
-            var day=Regex.Match(turn.Text,@"前天|昨天|昨晚|昨儿");
+            var day=Regex.Match(turn.Text,@"(?<!之)前天|昨天|昨晚|昨儿");
             if(!day.Success)return candidates;
             DateTime when=Day(turn).AddDays(day.Value=="前天"?-2:-1);
             return candidates.Where(e=>e.Days.Contains(when));
         }
-        static bool UsableOpening(Message m)
+        internal static bool UsableOpening(Message m)
         {
             return m.Scope=="companion" && m.RoleplaySessionId==null && m.PhotoPreviews==null &&
                 m.PhotoChange==null && m.PreferenceKey==null && m.FollowUpTopic==null && m.DiaryTurn==null &&
@@ -73,7 +73,7 @@ namespace WhaleChat
         internal EverydayContinuity(List<Message> rows,Message user)
         {
             // Uses the same seven local dates, scope, legacy reset boundary and withdrawals as chat.
-            var recent=MemoryCycle.SelectRecent(rows,user.When,"",int.MaxValue,true,true)
+            var recent=EverydayArchive.ConversationView(rows,user.When)
                 .Where(m=>m.Mine && m.Scope=="companion" && m.RoleplaySessionId==null && m.MemoryTier!="removed").ToList();
             visible=recent.ToDictionary(m=>m.MessageId);
             var unanswered=new Dictionary<string,string[]>();
@@ -167,6 +167,14 @@ namespace WhaleChat
         }
         static List<Episode> Matches(IEnumerable<Episode> items,string query,bool allowBroad,bool distinguish=false)
         {
+            // An explicit unfamiliar name before “那…” is a constraint. A lone
+            // remaining item sharing the generic noun is not the named item.
+            var named=Regex.Match(query,@"^(?:之前|上次|上回|昨天|前天|上礼拜|上周)?(?<name>[^，,。？?]{2,12}?)(?:那[张叠场份盏盆]|的那)");
+            if(distinguish && named.Success){
+                string name=named.Groups["name"].Value;
+                if(EverydayClues.Subject(name)==null && !Regex.IsMatch(name,@"^是|我|你|这|那|起来|弄|做|修|画|试|改|说|放|收|刚才|前天|昨天|之前"))
+                    items=items.Where(item=>item.Start.Text.Contains(name));
+            }
             var ranked=items.Select(item=>new {
                 Item=item, Score=Math.Max(EverydayClues.MatchScore(query,item.Start.Text),
                     item.Start==item.Latest?0:EverydayClues.MatchScore(query,item.LatestText))
@@ -193,7 +201,7 @@ namespace WhaleChat
             var detail=question??user;
             DateTime? asOf=null;
             if(action=="recall" && !Regex.IsMatch(detail.Text,@"今天|现在|如今|目前|最新|后来")){
-                var date=Regex.Match(detail.Text,@"前天|昨天|昨晚|昨儿");
+                var date=Regex.Match(detail.Text,@"(?<!之)前天|昨天|昨晚|昨儿");
                 if(date.Success)asOf=Day(detail).AddDays(date.Value=="前天"?-2:-1);
             }
             var fact=asOf.HasValue?timeline.Detail(Input(item.Start),asOf):item.Latest;

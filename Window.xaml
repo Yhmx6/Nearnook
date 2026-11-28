@@ -146,7 +146,7 @@
             <Button Name="Send" DockPanel.Dock="Right" Content="发送" Background="{DynamicResource SelectedFilm}" Foreground="{DynamicResource Ink}"
                     FontWeight="SemiBold" VerticalAlignment="Bottom" IsEnabled="False"/>
           <Button Name="CancelRequest" DockPanel.Dock="Right" Content="取消请求" Visibility="Collapsed" VerticalAlignment="Bottom"/>
-          <Button Name="AttachPhotos" DockPanel.Dock="Left" Content="照片" ToolTip="选择一到两张照片；DeepSeek Flash 支持直接识图" Margin="0,0,6,0" VerticalAlignment="Bottom"/>
+          <Button Name="AttachPhotos" DockPanel.Dock="Left" Content="照片" ToolTip="选择一到两张照片；可在 API 设置中启用图片识图" Margin="0,0,6,0" VerticalAlignment="Bottom"/>
             <Grid Margin="0,0,10,0">
               <TextBlock Name="Hint" Text="和鲸鱼娘说点什么…" Margin="2,7" Foreground="{DynamicResource SecondaryInk}" IsHitTestVisible="False"/>
               <TextBox Name="Draft" FontSize="15" MinHeight="36" MaxHeight="100" Padding="2,6" Background="Transparent" BorderThickness="0"
@@ -307,12 +307,20 @@
         <TextBlock Text="模型连接" Style="{StaticResource DeskHeading}"/>
         <Border Style="{StaticResource DeskCut}"/>
         <CheckBox Name="ApiEnabled" Content="使用在线模型回复" Margin="0,0,0,6"/>
-        <TextBlock Text="在线时会向下方服务商发送本轮消息及相关上下文。使用 DeepSeek Flash 发送照片时，也会发送本轮所选图片。" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}"/>
+        <TextBlock Text="在线时会向所选服务商发送本轮消息及相关上下文。开启图片识图后，也会发送本轮所选图片。" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}"/>
 
         <Label Target="{Binding ElementName=ApiUrl}" Content="API 基址" Padding="0" Margin="0,12,0,3"/>
         <TextBox Name="ApiUrl" Padding="6" ToolTip="例如 https://api.deepseek.com"/>
         <Label Target="{Binding ElementName=ApiModel}" Content="模型 ID" Padding="0" Margin="0,10,0,3"/>
         <TextBox Name="ApiModel" Padding="6"/>
+        <Label Target="{Binding ElementName=ApiProtocol}" Content="接口协议" Padding="0" Margin="0,10,0,3"/>
+        <ComboBox Name="ApiProtocol" SelectedIndex="0">
+          <ComboBoxItem Content="自动识别" Tag="auto"/>
+          <ComboBoxItem Content="OpenAI 兼容" Tag="openai"/>
+          <ComboBoxItem Content="Gemini 原生" Tag="gemini"/>
+          <ComboBoxItem Content="Claude 原生" Tag="anthropic"/>
+        </ComboBox>
+        <CheckBox Name="ApiVision" Content="支持图片识图（横线表示按模型自动判断）" IsThreeState="True" Margin="0,10,0,0"/>
         <Label Target="{Binding ElementName=ApiKey}" Content="API Key" Padding="0" Margin="0,10,0,3"/>
         <PasswordBox Name="ApiKey" Padding="6" MaxLength="4096"/>
         <TextBlock Name="KeyHint" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}" Margin="0,4,0,0"/>

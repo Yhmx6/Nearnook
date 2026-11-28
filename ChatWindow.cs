@@ -33,7 +33,7 @@ namespace WhaleChat
         void UpdateThinkingControl()
         {
             if (near != null) near.SetThinkingControl(settings.ThinkingEnabled,
-                settings.Enabled && settings.SupportsFlashImages && request == null && !settingsUnreadable);
+                settings.Enabled && request == null && !settingsUnreadable);
         }
         void ChangeThinking(bool value)
         {
@@ -201,7 +201,7 @@ namespace WhaleChat
             PhotoAttachments.Show(Get<WrapPanel>("PendingPhotos"),previews,40);
             Get<Button>("RemovePhotos").Visibility = previews == null ? Visibility.Collapsed : Visibility.Visible;
             Get<TextBlock>("Hint").Text = previews == null ? "和鲸鱼娘说点什么…" :
-                settings.Enabled && settings.SupportsFlashImages ? "直接发送给 DeepSeek 识图，也可以提问…" : "本地模式可配文字；在线识图请选 DeepSeek Flash";
+                settings.Enabled && settings.SupportsFlashImages ? "发送给当前模型识图，也可以提问…" : "本地模式可配文字；在线识图请启用图片能力";
             UpdateEditor();
         }
         partial void NotifyGlass(bool historyChanged);
@@ -301,7 +301,7 @@ namespace WhaleChat
         }
         void Report(string message, Exception error, bool retryRead)
         {
-            if (request != null && settings.ThinkingEnabled && settings.SupportsFlashImages)
+            if (request != null && settings.ThinkingEnabled)
                 ThinkingState(message,false);
             if (activity.Count > 0) Step(message);
             NotifyGlass(false);
@@ -429,6 +429,8 @@ namespace WhaleChat
                 Get<Button>("InstallQwen").Visibility = semantic.Installed ? Visibility.Collapsed : Visibility.Visible;
                 Get<TextBox>("ApiUrl").Text = settings.BaseUrl;
                 Get<TextBox>("ApiModel").Text = settings.Model;
+                Get<ComboBox>("ApiProtocol").SelectedIndex=Array.IndexOf(new[]{"auto","openai","gemini","anthropic"},ModelProtocol.Normalize(settings.Protocol));
+                Get<CheckBox>("ApiVision").IsChecked=settings.VisionEnabled;
                 Get<CheckBox>("ApiEnabled").IsChecked = settings.Enabled || !settings.HasKey;
                 Get<TextBlock>("KeyHint").Text = settings.HasKey ? "已保存密钥。留空可沿用，换服务地址时需要重新输入。" : "密钥按当前 Windows 用户加密保存。";
                 Get<TextBlock>("ApiIssue").Text = settingsUnreadable ? "原模型配置无法读取，请重新填写并保存。" : "";
@@ -439,8 +441,10 @@ namespace WhaleChat
         }
         ModelSettings ReadForm(bool enabled)
         {
-            return settings.Change(Get<TextBox>("ApiUrl").Text, Get<TextBox>("ApiModel").Text,
+            var result=settings.Change(Get<TextBox>("ApiUrl").Text, Get<TextBox>("ApiModel").Text,
                 Get<PasswordBox>("ApiKey").Password, enabled);
+            result.Protocol=(string)((ComboBoxItem)Get<ComboBox>("ApiProtocol").SelectedItem).Tag;
+            result.VisionEnabled=Get<CheckBox>("ApiVision").IsChecked;return result;
         }
         static string ModelError(Exception error)
         {
@@ -455,7 +459,7 @@ namespace WhaleChat
             if (connectionTest != null) return;
             connectionTest = new CancellationTokenSource();
             var controls = new Control[] { Get<Button>("ApiTest"), Get<Button>("ApiApply"), Get<TextBox>("ApiUrl"),
-                Get<TextBox>("ApiModel"), Get<PasswordBox>("ApiKey"), Get<CheckBox>("ApiEnabled") };
+                Get<TextBox>("ApiModel"), Get<PasswordBox>("ApiKey"), Get<CheckBox>("ApiEnabled"), Get<ComboBox>("ApiProtocol"), Get<CheckBox>("ApiVision") };
             foreach (var control in controls) control.IsEnabled = false;
             var status = Get<TextBlock>("ApiIssue");
             status.Text = "正在发送独立测试消息…";
@@ -489,6 +493,7 @@ namespace WhaleChat
         }
         async void Submit(string pickedPhoto=null,string pendingPhotoRequest=null)
         {
+            var settings=this.settings.NewTurn();
             string text = draft.Text.Trim();
             if(!readable || request!=null || DeskOpen || settingsUnreadable)return;
             string diaryTurnId=displayedDiaryTurnId,appointmentId=displayedAppointmentId;
@@ -536,7 +541,7 @@ namespace WhaleChat
                 visionTurn=visionTurn && photoReply==null;
                 if (visionTurn && !settings.SupportsFlashImages)
                 {
-                    Report("这组照片需要支持识图的官方 DeepSeek Flash。请在 API 设置中切换模型。",new InvalidOperationException("当前模型未启用识图。"),false);
+                    Report("请在 API 设置中为当前模型启用图片识图。",new InvalidOperationException("当前模型未启用识图。"),false);
                     return;
                 }
                 OwnTaste.Choice ownDecision=null;
@@ -546,7 +551,7 @@ namespace WhaleChat
                 if (session.OrganizedDay != user.When.ToLocalTime().Date) MemoryCycle.Advance(next,user.When);
                 string recallQuery=boundary==null && photoReply==null?SemanticRecall.TurnQuery(next,text):null;
                 List<Message> selected=null;
-                if (!string.IsNullOrWhiteSpace(recallQuery) && semantic.Installed && next.Any(m=>m.MemoryTier=="long"))
+                if (!string.IsNullOrWhiteSpace(recallQuery) && semantic.Installed && next.Any(m=>m.MemoryTier=="long" || m.MemoryTier=="permanent"))
                 {
                     request=session.BeginRequest();
                     recalling=true;
@@ -657,7 +662,7 @@ namespace WhaleChat
                             settings.CharacterSources=settings.CharacterSources.Concat(everyday.Held().Select(IdentityLedger.Reference)).Distinct().ToArray();
                         var owner = request;
                         var service = api as ChatApi;
-                        bool stream = settings.ThinkingEnabled && settings.SupportsFlashImages && service != null;
+                        bool stream = settings.ThinkingEnabled && service != null;
                         ThinkingState(stream ? "等待服务商返回思考输出…" : "本轮使用普通回复模式",false);
                         var pending = stream
                             ? service.CompleteStreamingAsync(settings,text,next,delta => ReceiveThinking(owner,delta),owner.Token)
@@ -693,16 +698,7 @@ namespace WhaleChat
                     try { answer = provider.Reply(text, MemoryCycle.Recent(next,user.When,text).AsReadOnly()); }
                     catch (Exception error) { Report("本地回复失败，文字已留在输入框。", error, false); return; }
                 }
-                if (followResponse == null)
-                {
-                    if (visionTurn) PhotoTaste.RecordVisualChoice(user,answer);
-                    if (user.Branch == null) CharacterState.Record(user,answer);
-                    CompanionWishes.RecordShared(user,answer,next,card);
-                    if (modelReply) CompanionWishes.RecordPersonal(user,answer,next);
-                    DialogueLearning.Observe(user,answer,candidate);
-                    DialogueLearning.Learn(user, next, candidate);
-                    MemoryCycle.Record(user);
-                }
+                user=TurnPipeline.Observe(user,answer,next,card,candidate,modelReply,visionTurn);
                 var sources=diaryReply!=null ? DiaryRecall.Sources(user,next) : boundary!=null || photoReply!=null ? new List<string>() : user.LocalRecallSources!=null ? user.LocalRecallSources.ToList() : (modelReply && settings.SentContextReferences!=null ? settings.SentContextReferences :
                     MemoryCycle.Recent(next,user.When,text).Select(IdentityLedger.Reference)
                     .Concat(PreferenceMemory.Entries(next).Select(IdentityLedger.PreferenceReference))
@@ -1058,11 +1054,8 @@ namespace WhaleChat
                     ModelSettings settings = offline
                         ? new ModelSettings().Change(ModelSettings.OfficialBase,ModelSettings.Flash,"offline-self-test",true)
                         : ModelSettings.Load(config);
-                    var url=(settings.BaseUrl ?? "").TrimEnd('/');
+
                     if (!settings.HasKey || !settings.Enabled) issue="请在设置中保存密钥并启用在线模型。";
-                    else if (!String.Equals(url,ModelSettings.OfficialBase,StringComparison.OrdinalIgnoreCase)
-                        && !String.Equals(url,ModelSettings.OfficialBase+"/v1",StringComparison.OrdinalIgnoreCase))
-                        issue="线上回归需要已保存的 DeepSeek 官方 API 基址。";
                     else
                     {
                         model=settings.Model;

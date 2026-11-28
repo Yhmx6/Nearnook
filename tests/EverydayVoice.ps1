@@ -121,7 +121,7 @@ function Probe($case,$mode,$sample=$null) {
         Verify ($label+' 正常入口保存到同一件事') ($u.Text -ceq $case.now -and $u.Everyday.Action -in @('update','finish') -and $u.Everyday.Sources -contains ($rootId+'@input'))
         $body=if($api.Body){$api.Body|ConvertFrom-Json}
         $evidence=if($body.messages.Count -eq 2){$body.messages[1].content|ConvertFrom-Json}
-        Verify ($label+' 请求只含一个固定身份和选中的两段原文') ($body.messages.Count -eq 2 -and $body.messages[0].role -eq 'system' -and $body.messages[1].role -eq 'user' -and $evidence.earlier -ceq $case.old -and $evidence.current -ceq $case.now -and @($evidence.PSObject.Properties).Count -eq 2 -and $api.Body -notmatch $canary)
+        Verify ($label+' 请求只含一个固定身份和选中的两段原文') ($body.messages.Count -eq 2 -and $body.messages[0].role -eq 'system' -and $body.messages[1].role -eq 'user' -and $evidence.earlier -ceq $case.old -and $evidence.current -ceq $case.now -and @($evidence.PSObject.Properties).Count -eq 3 -and $evidence.action -ceq $u.Everyday.Action -and $api.Body -notmatch $canary)
         if($sample){
             $response=$api.Raw|ConvertFrom-Json
             $route=Wording-Route $response $answer
@@ -137,11 +137,7 @@ function Probe($case,$mode,$sample=$null) {
             $route=if($mode -eq 'error'){'local'}else{Wording-Route ($api.Raw|ConvertFrom-Json) $answer}
             $outcomes.Add([ordered]@{case=$case.name;fixture=$mode;wording=$route;reply=$answer})
             if($mode -eq 'valid'){Verify ($label+' 展示通过检查的服务商措辞') ($answer -ceq $expected)}
-            elseif($mode -eq 'invented-tail'){
-                Verify ($label+' 保留首个完整的双证据句并丢弃添写的结果') ($answer -ceq $expected)
-            }elseif($mode -in @('invented','one-anchor')){
-                Verify ($label+' 只用两个核实过的原文片段重组') ($answer -ceq ('上回你说「'+$case.before+'」。这次你说「'+$case.detail+'」。'))
-            }else{
+            else{
                 Verify ($label+' 采用原本的本地回复') ($answer -cne $expected -and $answer -cne ('上回你说「'+$case.before+'」。这次你说「'+$case.detail+'」。') -and $answer -notmatch '替你买|模拟服务商失败|已经完成了' -and $answer.Contains($case.before))
             }
         }

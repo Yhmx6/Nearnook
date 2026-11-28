@@ -12,6 +12,7 @@ using System.Security.Cryptography;
 using ProtectedData = WhaleChat.Tests.FixtureKeys;
 #endif
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
@@ -26,17 +27,18 @@ namespace WhaleChat
         [DataMember] public string BaseUrl { get; private set; }
         [DataMember] public string Model { get; private set; }
         [DataMember] public bool Enabled { get; private set; }
+        [DataMember] public string Protocol { get; set; }
+        [DataMember(EmitDefaultValue=false)] public bool? VisionEnabled { get; set; }
         [DataMember(EmitDefaultValue = false)] private string protectedKey;
         public bool HasKey { get { return !string.IsNullOrEmpty(protectedKey); } }
 
-        public ModelSettings() { BaseUrl = OfficialBase; Model = Flash; }
+        public ModelSettings() { BaseUrl = OfficialBase; Model = Flash; Protocol="auto"; }
         public static string NormalizeBase(string value)
         {
             Uri uri;
             if (!Uri.TryCreate((value ?? "").Trim(), UriKind.Absolute, out uri)
                 || uri.Scheme != Uri.UriSchemeHttps || uri.UserInfo.Length > 0
-                || uri.Query.Length > 0 || uri.Fragment.Length > 0
-                || uri.AbsolutePath.TrimEnd('/').EndsWith("/chat/completions", StringComparison.OrdinalIgnoreCase))
+                || uri.Query.Length > 0 || uri.Fragment.Length > 0)
                 throw new ArgumentException("请输入 HTTPS API 基址，例如 https://api.deepseek.com，可包含 /v1。");
             return uri.AbsoluteUri.TrimEnd('/');
         }
@@ -46,6 +48,8 @@ namespace WhaleChat
             if (result.Model.Length == 0 || result.Model.Length > 160 || result.Model.Any(char.IsControl))
                 throw new ArgumentException("请输入服务商提供的模型 ID。");
             result.ThinkingEnabled = ThinkingEnabled;
+            result.Protocol=ModelProtocol.Normalize(Protocol);
+            result.VisionEnabled=VisionEnabled;
             string secret = (newKey ?? "").Trim();
             if (secret.Length > 0)
             {
@@ -71,9 +75,14 @@ namespace WhaleChat
         internal string[] SentMemoryLabels { get; set; }
         internal bool SupportsFlashImages
         {
-            get { return string.Equals(BaseUrl.TrimEnd('/'), OfficialBase, StringComparison.OrdinalIgnoreCase)
-                      || string.Equals(BaseUrl.TrimEnd('/'), OfficialBase + "/v1", StringComparison.OrdinalIgnoreCase)
-                      ? Model == Flash || Model == "deepseek-v4-flash" || Model == "deepseek-v4-flash-vision-exp" : false; }
+            get { return VisionEnabled ?? Regex.IsMatch(Model??"",@"gpt-4o|gpt-4\.1|gpt-[56]|(?:^|[/_-])o[134](?:$|[-_])|gemini|claude-3|claude-(?:sonnet|opus|haiku)-4|deepseek-(?:flash|v4)|vl|vision|omni|pixtral",RegexOptions.IgnoreCase); }
+        }
+        internal bool OfficialDeepSeek { get { return new Uri(BaseUrl).Host=="api.deepseek.com"; } }
+        internal string ResolvedProtocol { get { return ModelProtocol.Resolve(this); } }
+        internal ModelSettings NewTurn()
+        {
+            return new ModelSettings {BaseUrl=BaseUrl,Model=Model,Enabled=Enabled,protectedKey=protectedKey,
+                Protocol=ModelProtocol.Normalize(Protocol),VisionEnabled=VisionEnabled,ThinkingEnabled=ThinkingEnabled};
         }
         internal string CharacterContext { get; set; }
         internal string GrowthInstruction;
@@ -81,8 +90,8 @@ namespace WhaleChat
         internal bool FamiliarEverydayVoice;
         internal ModelSettings ForEverydayReply(bool familiar)
         {
-            return new ModelSettings {BaseUrl=BaseUrl,Model=Model,Enabled=Enabled,protectedKey=protectedKey,
-                RequestScope="everyday-wording",FamiliarEverydayVoice=familiar};
+            var request=NewTurn();request.ThinkingEnabled=false;
+            request.RequestScope="everyday-wording";request.FamiliarEverydayVoice=familiar;return request;
         }
         internal string ReadKey()
         {
@@ -100,7 +109,8 @@ namespace WhaleChat
                     if (result == null || string.IsNullOrWhiteSpace(result.Model) || (result.Enabled && !result.HasKey))
                         throw new InvalidDataException("模型设置不完整。");
                     result.BaseUrl = NormalizeBase(result.BaseUrl);
-            return result;
+                    result.Protocol=ModelProtocol.Normalize(result.Protocol);
+                    return result;
                 }
             }
             catch (FileNotFoundException) { return new ModelSettings(); }
@@ -131,14 +141,17 @@ namespace WhaleChat
         static object Line(string role, string content) { return new { role = role, content = content }; }
         static string Payload(ModelSettings settings, string text, List<Message> history, bool streaming = false)
         {
+            return ModelProtocol.Encode(settings,CanonicalPayload(settings,text,history,streaming),streaming);
+        }
+        static string CanonicalPayload(ModelSettings settings, string text, List<Message> history, bool streaming)
+        {
             if (text.Length > 16000) throw new ArgumentException("当前消息超过 16000 字符，请分开发送。");
             settings.MissingRecallEvidence=false;
             if(settings.RequestScope=="everyday-wording"){
                 var messages=new[]{Line("system",EverydayReply.Instruction(settings.FamiliarEverydayVoice)),Line("user",text)};
                 var shortReply=new Dictionary<string,object>{{"model",settings.Model},{"messages",messages},{"stream",false},{"max_tokens",256}};
-                if(settings.SupportsFlashImages){
+                if(settings.OfficialDeepSeek){
                     shortReply["thinking"]=new {type="disabled"};
-                    shortReply["response_format"]=new {type="json_object"};
                 }
                 return new JavaScriptSerializer().Serialize(shortReply);
             }
@@ -232,7 +245,7 @@ namespace WhaleChat
             if (images == null || images.Length == 0) lines.Add(Line("user", text));
             else
             {
-                if (!settings.SupportsFlashImages) throw new InvalidOperationException("请选择支持识图的官方 DeepSeek Flash 模型。");
+                if (!settings.SupportsFlashImages) throw new InvalidOperationException("请在 API 设置中启用当前模型的图片识图能力。");
                 var content = new List<object> { new { type = "text", text = text+"\n（本轮共 "+settings.TurnImages.Length+" 张图。请按系统约定返回 JSON，每图各填一条 photo_descriptions 和一组 photo_cues。）" } };
                 foreach (var image in images)
                     content.Add(new { type = "image_url", image_url = new { url = "data:image/jpeg;base64," + image } });
@@ -241,15 +254,16 @@ namespace WhaleChat
             }
             var body = new Dictionary<string, object> { {"model", settings.Model}, {"messages", lines},
                 {"stream", false}, {"max_tokens", images!=null && images.Length>0?1400:768} };
-            if (new Uri(settings.BaseUrl).Host == "api.deepseek.com" && settings.Model == ModelSettings.Flash)
-                {
-                body["thinking"] = new { type = "disabled" };
+            if (settings.OfficialDeepSeek)
+            {
+                body["thinking"] = new { type = settings.ThinkingEnabled?"enabled":"disabled" };
+                if(settings.ThinkingEnabled)body["max_tokens"]=8192;
                 if(images!=null && images.Length>0 || !string.IsNullOrEmpty(settings.GrowthInstruction))body["response_format"]=new {type="json_object"};
             }
             if (streaming)
             {
                 body["stream"] = true;
-                body["thinking"] = new { type = "enabled" };
+                if(settings.OfficialDeepSeek)body["thinking"] = new { type = settings.ThinkingEnabled?"enabled":"disabled" };
                 body["max_tokens"] = 8192;
             }
             return json.Serialize(body);
@@ -277,114 +291,63 @@ namespace WhaleChat
                 default: return "模型服务返回 HTTP " + status + "，请稍后再试。";
             }
         }
-        internal async Task<string> CompleteStreamingAsync(ModelSettings settings, string text, List<Message> history,
+        internal Task<string> CompleteStreamingAsync(ModelSettings settings, string text, List<Message> history,
             Action<string> displayThinking, CancellationToken token)
         {
-            if (!settings.SupportsFlashImages) throw new InvalidOperationException("思考模式需要官方 DeepSeek Flash。");
-            using (var limit = CancellationTokenSource.CreateLinkedTokenSource(token))
-            using (var req = new HttpRequestMessage(HttpMethod.Post, ModelSettings.NormalizeBase(settings.BaseUrl) + "/chat/completions"))
-            {
+            return Send(settings,text,history,true,displayThinking,token);
+        }
+        public Task<string> CompleteAsync(ModelSettings settings, string text, List<Message> history, CancellationToken token)
+        {
+            return Send(settings,text,history,false,null,token);
+        }
+        static async Task<string> ReadText(HttpContent content,CancellationToken token)
+        {
+            using(var stream=await content.ReadAsStreamAsync().ConfigureAwait(false))
+            using(token.Register(stream.Dispose))
+            using(var reader=new StreamReader(stream,new UTF8Encoding(false,true))){
+                try{
+                    var result=new StringBuilder();var buffer=new char[4096];int count;
+                    while((count=await reader.ReadAsync(buffer,0,buffer.Length).ConfigureAwait(false))>0){
+                        token.ThrowIfCancellationRequested();
+                        if(result.Length+count>1024*1024)throw new InvalidDataException("模型响应过大，请重试。");
+                        result.Append(buffer,0,count);
+                    }
+                    token.ThrowIfCancellationRequested();return result.ToString();
+                }catch(Exception){token.ThrowIfCancellationRequested();throw;}
+            }
+        }
+        async Task<string> Send(ModelSettings settings,string text,List<Message> history,bool streaming,
+            Action<string> displayThinking,CancellationToken token)
+        {
+            string body=Payload(settings,text,history,streaming);
+            token.ThrowIfCancellationRequested();
+            if(settings.MissingRecallEvidence)return SemanticRecall.NoEvidenceReply;
+            using(var limit=CancellationTokenSource.CreateLinkedTokenSource(token)){
                 limit.CancelAfter(TimeSpan.FromMinutes(3));
-                string bodyText=Payload(settings,text,history,true);
-                token.ThrowIfCancellationRequested();
-                if(settings.MissingRecallEvidence)return SemanticRecall.NoEvidenceReply;
-                req.Content = new StringContent(bodyText,Encoding.UTF8,"application/json");
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer",settings.ReadKey());
-                using (var response = await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,limit.Token).ConfigureAwait(false))
-                {
-                    if (!response.IsSuccessStatusCode) throw new InvalidOperationException(Failure((int)response.StatusCode));
-                    using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
-                    using (limit.Token.Register(stream.Dispose))
-                    using (var reader = new StreamReader(stream,new UTF8Encoding(false,true)))
-                    {
-                        try { return await ReadEvents(reader,displayThinking,limit.Token).ConfigureAwait(false); }
-                        catch (Exception) { limit.Token.ThrowIfCancellationRequested(); throw; }
+                for(int attempt=0;attempt<2;attempt++){
+                    using(var req=ModelProtocol.Request(settings,body,streaming))
+                    using(var response=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,limit.Token).ConfigureAwait(false)){
+                        if(!response.IsSuccessStatusCode){
+                            string error=await ReadText(response.Content,limit.Token).ConfigureAwait(false);
+                            string fallback=attempt==0?ModelProtocol.WithoutJsonMode(body,(int)response.StatusCode,error):null;
+                            if(fallback!=null){body=fallback;continue;}
+                            throw new InvalidOperationException(Failure((int)response.StatusCode));
+                        }
+                        if(!streaming){
+                            string result=await ReadText(response.Content,limit.Token).ConfigureAwait(false);
+                            limit.Token.ThrowIfCancellationRequested();
+                            return ModelProtocol.ReadResponse(settings.ResolvedProtocol,result);
+                        }
+                        using(var stream=await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+                        using(limit.Token.Register(stream.Dispose))
+                        using(var reader=new StreamReader(stream,new UTF8Encoding(false,true))){
+                            try{return await ModelProtocol.ReadEvents(settings.ResolvedProtocol,reader,displayThinking,limit.Token).ConfigureAwait(false);}
+                            catch(Exception){limit.Token.ThrowIfCancellationRequested();throw;}
+                        }
                     }
                 }
             }
+            throw new InvalidOperationException(Failure(400));
         }
-        static async Task<string> ReadEvents(StreamReader reader, Action<string> displayThinking, CancellationToken token)
-        {
-            var json = new JavaScriptSerializer();
-            var data = new StringBuilder();
-            var reply = new StringBuilder();
-            int size = 0;
-            while (true)
-            {
-                token.ThrowIfCancellationRequested();
-                string line = await reader.ReadLineAsync().ConfigureAwait(false);
-                token.ThrowIfCancellationRequested();
-                if (line != null)
-                {
-                    size += line.Length + 1;
-                    if (size > 2*1024*1024) throw new InvalidDataException("本轮流式响应过大，请重试。");
-                }
-                if (!string.IsNullOrEmpty(line))
-                {
-                    if (line.StartsWith("data:",StringComparison.Ordinal)) data.AppendLine(line.Substring(5).TrimStart(' '));
-                    continue;
-                }
-                string item = data.ToString().Trim();
-                data.Clear();
-                if (item == "[DONE]") break;
-                if (line == null) throw new InvalidDataException("模型连接中断，本轮回复未保存。");
-                if (item.Length == 0) continue;
-                StreamChunk chunk;
-                try { chunk = json.Deserialize<StreamChunk>(item); }
-                catch (ArgumentException) { throw new InvalidDataException("无法读取模型的流式响应。"); }
-                if (chunk == null || chunk.choices == null) throw new InvalidDataException("模型未返回有效的流式响应。");
-                var choice = chunk.choices.FirstOrDefault(c => c != null && c.index == 0);
-                if (choice == null) continue;
-                if (choice.finish_reason != null && choice.finish_reason != "stop")
-                    throw new InvalidDataException("模型未生成完整回复，请重试或缩短问题。");
-                if (choice.delta == null) continue;
-                if (!string.IsNullOrEmpty(choice.delta.reasoning_content)) displayThinking(choice.delta.reasoning_content);
-                if (!string.IsNullOrEmpty(choice.delta.content)) reply.Append(choice.delta.content);
-            }
-            if (string.IsNullOrWhiteSpace(reply.ToString())) throw new InvalidDataException("服务商未返回可显示的回复。");
-            return reply.ToString().Trim();
-        }
-        public sealed class StreamChunk { public StreamChoice[] choices { get; set; } }
-        public sealed class StreamChoice
-        {
-            public int index { get; set; }
-            public string finish_reason { get; set; }
-            public StreamDelta delta { get; set; }
-        }
-        public sealed class StreamDelta
-        {
-            public string reasoning_content { get; set; }
-            public string content { get; set; }
-        }
-        public async Task<string> CompleteAsync(ModelSettings settings, string text, List<Message> history, CancellationToken token)
-        {
-            string url = ModelSettings.NormalizeBase(settings.BaseUrl) + "/chat/completions";
-            using (var req = new HttpRequestMessage(HttpMethod.Post, url))
-            {
-                string bodyText=Payload(settings,text,history);
-                token.ThrowIfCancellationRequested();
-                if(settings.MissingRecallEvidence)return SemanticRecall.NoEvidenceReply;
-                req.Content = new StringContent(bodyText,Encoding.UTF8,"application/json");
-                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.ReadKey());
-                using (var response = await http.SendAsync(req, token).ConfigureAwait(false))
-                {
-                    if (!response.IsSuccessStatusCode) throw new InvalidOperationException(Failure((int)response.StatusCode));
-                    string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                    Completion result;
-                    try { result = new JavaScriptSerializer().Deserialize<Completion>(body); }
-                    catch (ArgumentException)
-                    { throw new InvalidDataException("服务商返回了无法解析的回复。"); }
-                    catch (InvalidOperationException)
-                    { throw new InvalidDataException("服务商返回了无法解析的回复。"); }
-                    var choice = result == null || result.choices == null ? null : result.choices.FirstOrDefault();
-                    if (choice == null || choice.message == null || string.IsNullOrWhiteSpace(choice.message.content))
-                        throw new InvalidDataException("服务商未返回可显示的文本。");
-                    return choice.message.content.Trim();
-                }
-            }
-        }
-        public sealed class Completion { public Choice[] choices { get; set; } }
-        public sealed class Choice { public ReplyMessage message { get; set; } }
-        public sealed class ReplyMessage { public string content { get; set; } }
     }
 }

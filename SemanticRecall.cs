@@ -28,7 +28,7 @@ namespace WhaleChat
         }
         static bool Active(Message m, DateTime now)
         {
-            return m.MemoryTier=="long" && MemoryCycle.Recallable(m,now);
+            return (m.MemoryTier=="long" || m.MemoryTier=="permanent") && MemoryCycle.Recallable(m,now);
         }
         static string Content(Message m) { return m.MemoryName+"。"+m.MemoryNote; }
         static string Hash(string text)
@@ -199,7 +199,8 @@ namespace WhaleChat
         {
             DateTime now=DateTime.UtcNow;
             var lexical=MemoryCycle.Recall(history,query).Where(m=>m.MemoryTier=="permanent" || Active(m,now)).ToList();
-            var docs=history.Where(m=>Active(m,now)).ToList();
+            var hidden=MemoryCycle.SupersededEverydayRows(history,now);
+            var docs=history.Where(m=>Active(m,now) && !hidden.Contains(m.MessageId) && IdentityLedger.Usable(m,history)).ToList();
             if(vectorsOnly && !Installed) throw new InvalidOperationException("本地 Qwen 未就绪。");
             if(query.Length==0 || docs.Count==0) return vectorsOnly ? new List<Message>() : lexical;
             if(!Installed) return lexical;

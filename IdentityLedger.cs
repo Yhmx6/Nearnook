@@ -59,6 +59,7 @@ namespace WhaleChat
         internal static List<Message> PrepareAt(List<Message> previous,List<Message> candidate,DateTime now)
         {
             var next=candidate.Select(m=>m.Copy()).ToList(); Ensure(next); Ensure(previous);ScopePolicy.ValidateReferences(next);
+            EverydayArchive.Synchronize(next,now);Ensure(next);
             var old=previous.ToDictionary(m=>m.MessageId);
             var candidateIds=new HashSet<string>(next.Select(m=>m.MessageId));
             if(previous.Any(m=>!candidateIds.Contains(m.MessageId))){
@@ -187,6 +188,7 @@ namespace WhaleChat
             if(!(preference?Pref(source):Fact(source))) throw new InvalidOperationException("记录已移除。");
             if(!forget && string.IsNullOrWhiteSpace(value)) throw new ArgumentException("内容不能为空。");
             var revised=source.Copy();
+            if(forget && !preference)EverydayArchive.WithdrawSource(rows,source);
             if(preference) {
                 if(forget) revised=source.WithoutPreference();
                 else {revised.PreferenceValue=value; revised.Disliked=dislike; revised.Mentions=1;}

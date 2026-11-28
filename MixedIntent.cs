@@ -34,6 +34,27 @@ namespace WhaleChat
             if(AdviceLimit.IsMatch(clause) || LeaveAdvice.IsMatch(clause))return Limit.Advice;
             return PauseTopic.IsMatch(clause)?Limit.Topic:Limit.None;
         }
+        internal static string ObservationText(string text)
+        {
+            if(string.IsNullOrWhiteSpace(text))return "";
+            if(Regex.IsMatch(text,@"[「『“""]|他说|她说|朋友说|同事说|听说|假如|如果|假设|举个例|故事里"))return "";
+            // A privacy limit without an explicit change of subject covers the
+            // whole passage. Independent subjects can be observed separately.
+            var privacy=new Regex(@"保密|隐私|私密|别记|不要记|不用记|不许记|别存|不要存|当我没说|不留痕");
+            var groups=Regex.Split(text,@"(?:[，,。；;]\s*)?(?:另外|还有一件事|说起别的)[，, ]*");
+            var safe=new List<string>();
+            foreach(string group in groups){
+                if(privacy.IsMatch(group))continue;
+                foreach(string part in Regex.Split(group,@"[，,。；;]+")){
+                    string clause=part.Trim();
+                    if(Recognize(clause)!=Limit.None || MemoryCycle.Control(clause) || PreferenceMemory.IsEdit(clause) ||
+                        Regex.IsMatch(clause,@"(?:先|今天|暂时).{0,5}(?:不聊|别聊|不说)|(?:别|不要|不用).{0,5}(?:聊|谈|问|记)"))continue;
+                    safe.Add(clause);
+                }
+            }
+            string filtered=string.Join("，",safe.Where(p=>p.Length>0));
+            return !privacy.IsMatch(text) && Read(text)==null && !Regex.IsMatch(text,@"先不聊|别聊|不说了")?text:filtered;
+        }
 
         // Keep source offsets in the original UTF-16 string. Only one contiguous,
         // unambiguous feedback passage can be carried forward from a turn.

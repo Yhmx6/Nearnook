@@ -185,13 +185,13 @@ namespace WhaleChat
         }
         internal static bool Recallable(Message row,DateTime now)
         {
-            if(!ScopePolicy.IsCompanion(row) || !row.Mine || row.When>now ||
+            if(!ScopePolicy.IsCompanion(row) || !row.Mine || row.When>now || row.ContextBlocked ||
                 string.IsNullOrWhiteSpace(row.MemoryName) || string.IsNullOrWhiteSpace(row.MemoryNote))return false;
             return row.MemoryTier=="permanent" || row.MemoryTier=="long" && (Day(now)-Day(row.MemoryLastUsed??row.When)).Days<180;
         }
         internal static IEnumerable<Message> CurrentHits(IEnumerable<Message> selected,List<Message> history,DateTime now)
         {
-            var current=history.Where(m=>Recallable(m,now)).ToLookup(m=>m.MessageId);
+            var current=history.Where(m=>Recallable(m,now) && IdentityLedger.Usable(m,history)).ToLookup(m=>m.MessageId);
             foreach(var hit in selected){
                 var live=current[hit.MessageId].FirstOrDefault(m=>m.MemoryId==hit.MemoryId && m.Revision==hit.Revision &&
                     m.MemoryName==hit.MemoryName && m.MemoryNote==hit.MemoryNote && m.MemoryDate==hit.MemoryDate);
@@ -205,7 +205,8 @@ namespace WhaleChat
         static IEnumerable<Message> RecallAt(List<Message> h,string q,DateTime now)
         {
             if(q.Length>180) q=q.Substring(0,180);
-            return h.Where(m=>Recallable(m,now)).Select(m=>new {m,score=MatchScore(q,m.MemoryName)+MatchScore(q,m.MemoryNote)})
+            var hidden=SupersededEverydayRows(h,now);
+            return h.Where(m=>Recallable(m,now) && !hidden.Contains(m.MessageId) && IdentityLedger.Usable(m,h)).Select(m=>new {m,score=MatchScore(q,m.MemoryName)+MatchScore(q,m.MemoryNote)})
                 .Where(x=>x.score>0).OrderByDescending(x=>x.score).ThenByDescending(x=>x.m.When).Take(3).Select(x=>x.m);
         }
         internal static string[] Remember(List<Message> h,string query,DateTime now,List<Message> selected=null)
@@ -301,14 +302,14 @@ namespace WhaleChat
  if (user.MemoryTier==null) Capture(user); }
         public static bool Advance(List<Message> h,DateTime now)
         {
-            bool changed=false;
+            bool changed=EverydayArchive.Synchronize(h,now);
             // Backfill only after the latest context reset so earlier forgotten facts cannot reappear.
             int boundary=h.FindLastIndex(m=>m.Mine && m.ResetsModelContext==true && !m.ScopedReset);
             var keys=new HashSet<string>();
             for(int i=0;i<h.Count;i++)
             {
                 var m=h[i];
-                if((m.DiaryTurn!=null && m.MemoryTier==null) || !ScopePolicy.IsCompanion(m) || !m.Mine || m.When.ToUniversalTime()>now.ToUniversalTime()) continue;
+                if((m.DiaryTurn!=null && m.MemoryTier==null) || !ScopePolicy.IsCompanion(m) || !m.Mine || m.When.ToUniversalTime()>now.ToUniversalTime() || m.ContextBlocked) continue;
                 if(m.MemoryTier==null && !m.ContextBlocked && i>boundary && Day(m.When)<Day(now).AddDays(-6))
                 {
                     var copy=m.Copy();
@@ -342,6 +343,7 @@ namespace WhaleChat
             {
                 var m=h[i];
                 if(m.MemoryName!=name || m.MemoryTier=="removed") continue;
+                EverydayArchive.WithdrawSource(h,m);
                 var copy=m.Copy();
                 copy.MemoryTier="removed"; copy.MemoryName=copy.MemoryNote=copy.MemoryDate=null; h[i]=copy; found=true;
             }

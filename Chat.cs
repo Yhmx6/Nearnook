@@ -42,6 +42,7 @@ namespace WhaleChat
         [DataMember(EmitDefaultValue=false)] public int DiarySourceRevision;
         [DataMember(EmitDefaultValue=false)] public DiaryTurn DiaryTurn;
         [DataMember(EmitDefaultValue=false)] public EverydayTurn Everyday;
+        [DataMember(EmitDefaultValue=false)] public string EverydayArchiveRoot;
         [DataMember(EmitDefaultValue=false)] public bool DiaryEcho;
         [DataMember(EmitDefaultValue=false)] public ReadingDiscovery Discovery;
         [DataMember(EmitDefaultValue=false)] public string ReadingLink, ReadingMute, ReadingComment, ReadingFrequency;

@@ -84,7 +84,7 @@ namespace WhaleChat
 
         internal static bool PointsBack(string text)
         {
-            return Regex.IsMatch(text,@"(?:昨[天晚儿]|前天|上[次回]|之前|先前|前两天|前几天|那天).{0,26}(?:[那这]|的|卡|提过|说过|进展|到哪)|(?:昨天|前天|之前).{1,12}[，,].{0,8}(?:这次|今天|现在)|上回|上次|那件事|先前说");
+            return Regex.IsMatch(text,@"(?:昨[天晚儿]|前天|上[次回]|之前|先前|前两天|前几天|那天|刚才).{0,26}(?:[那这]|的|卡|提过|说过|进展|到哪)|(?:昨天|前天|之前).{1,12}[，,].{0,8}(?:这次|今天|现在)|上回|上次|那件事|先前说");
         }
 
         internal static bool Excluded(string text)

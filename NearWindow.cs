@@ -182,7 +182,7 @@ namespace WhaleChat
             var box = Get<CheckBox>("ThinkingSwitch");
             box.IsChecked = enabled;
             box.IsEnabled = available;
-            box.ToolTip = available ? "保存后，从下一次在线对话起生效" : "请先启用官方 DeepSeek Flash，并等待当前请求完成";
+            box.ToolTip = available ? "保存后，从下一次在线对话起生效" : "请先启用在线模型，并等待当前请求完成";
         }
         internal void SetThinking(string status, string current)
         {
