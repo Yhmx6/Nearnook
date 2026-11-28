@@ -1,0 +1,165 @@
+﻿.in-host .demo-banner {
+  display: none;
+}
+.host-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding-left: 24px;
+  app-region: drag;
+  -webkit-app-region: drag;
+  color: #213e52;
+  background: #f1f7fbbf;
+}
+.host-bar span {
+  flex: 1;
+}
+.host-bar button {
+  app-region: no-drag;
+  -webkit-app-region: no-drag;
+  padding: 4px 13px;
+  font-size: 12px;
+}
+.hosted .app {
+  height: calc(100dvh - 54px);
+  min-height: 0;
+}
+.hosted .scenery,
+.hosted .glass-backdrop:not(.composer .glass-backdrop) {
+  background-image: var(--host-wall, url("assets/mountain.jpg"));
+}
+.hosted .index,
+.hosted .rail {
+  backdrop-filter: blur(var(--host-frost, 3px));
+}
+.hosted .rail button {
+  font-weight: 600;
+}
+.hosted .page-header h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.hosted .page-header small,
+.hosted .message small {
+  color: #435a68;
+}
+.hosted .bubble {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hosted .chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.hosted #main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+}
+.hosted .page-scroll {
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.hosted .field {
+  margin-block: 12px;
+}
+.hosted .outlined {
+  margin: 3px;
+}
+.hosted [hidden] {
+  display: none !important;
+}
+.hosted #unread {
+  position: absolute;
+  right: 24px;
+  bottom: 145px;
+  background: white;
+}
+.hosted .located {
+  outline: 2px solid #488bb0;
+  border-radius: 18px;
+}
+.hosted .sky {
+  width: 100%;
+  height: 260px;
+  background: #edf6fb;
+  border-radius: 20px;
+}
+.sky line {
+  stroke: #739fae;
+  stroke-width: 0.45;
+}
+.sky circle {
+  fill: #387887;
+}
+.zoomed {
+  min-width: 160%;
+  max-width: none;
+}
+.image-viewport {
+  overflow: auto;
+}
+.hosted .mobile-index {
+  display: none;
+}
+.hosted .person small {
+  display: block;
+}
+.hosted .composer-wrap {
+  bottom: 6px;
+}
+.hosted #issue {
+  font-size: 13px;
+  color: #843f27;
+  background: #fff9;
+}
+.hosted .attachments img,
+.hosted .photo-inline img {
+  max-width: 180px;
+  max-height: 130px;
+}
+.hosted .attachments img {
+  max-height: 56px;
+}
+.hosted .scope-bar:empty {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .hosted .mobile-index {
+    display: block;
+  }
+  .hosted.show-index .index {
+    display: block;
+    position: absolute;
+    inset: 42px auto 18px 72px;
+    width: min(250px, 70vw);
+    z-index: 25;
+    overflow: auto;
+    background: #eff6fb;
+  }
+  .hosted .index {
+    display: none;
+  }
+  .hosted .app {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .hosted .app {
+    height: calc(100dvh - 118px);
+    display: flex;
+  }
+  .hosted #main {
+    flex: 1;
+  }
+  .hosted.show-index .index {
+    left: 10px;
+  }
+  .host-bar {
+    padding-left: 12px;
+  }
+}

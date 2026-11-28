@@ -3,7 +3,7 @@
 ## Platform
 web
 
-Windows 桌面伴侣应用，正式 UI 使用 WPF 宿主内的 WebView2（design/glass），原生 WPF 工作台保留管理能力。无框架 HTML/CSS/JavaScript 通过 DesktopGlass.cs 连接既有 C# 会话、存储和成长模块。
+Windows 桌面伴侣应用，正式 UI 使用 WPF 宿主内的 WebView2（design/companion-ui），原生 WPF 工作台保留管理能力。无框架 HTML/CSS/JavaScript 通过 DesktopGlass.cs 和 CompanionUiBridge.cs 连接既有 C# 会话、存储和成长模块。
 
 ## 用户与核心任务
 人与同一位鲸鱼娘长期相处。2026-11-25 用户明确选择“陪伴与聊天优先，阅读、日记等自然融入”。日常打开即继续聊天；需要时找回照片、手记、阅读片段，理解和纠正记忆与成长依据。
@@ -15,4 +15,4 @@ Windows 桌面伴侣应用，正式 UI 使用 WPF 宿主内的 WebView2（design
 只有鲸鱼娘连接真实会话；另外八位角色目前预览，用户明确要求保留，计划未来加入。新设计保留九位会话入口，清楚标记可用性。照片有现有真实管线，文件与音乐附件尚未接入。临时角色是隔离的文字演绎，不是另一位长期伴侣。在线模型、本地模型与模拟模式需要如实显示。
 
 ## 本轮交付
-design/companion-ui 为独立交互原型，所有内容为示例，刷新复原，不读取个人存档、不连接模型、不保存配置、不代替正式程序。docs/WhaleChat-UI重设计方案-20261125.md 记录全功能映射与正式接入方案。新原型的视觉规范仅在其目录内适用。
+design/companion-ui 在正式 WebView2 中读取真实会话，支持聊天、手记、她、记忆与设置。外部浏览器打开同一入口时使用独立示例。使用 --classic 或设置中的诊断入口可打开原生工作台。docs/WhaleChat-UI重设计方案-20261125.md 记录全功能映射与正式接入方案。此目录的视觉规范适用于两个入口。

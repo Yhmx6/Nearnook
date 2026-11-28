@@ -67,7 +67,7 @@ namespace WhaleChat
             if(string.IsNullOrWhiteSpace(text) || text.Length>180 || Regex.IsMatch(text,"[？?「“]|如果|假如|打算|希望|想象|台词|演[一场]|朋友说|听说|保密|私下|别留|别放|[别不莫].{0,6}(?:记|写|存)|不要|没能|差点|并没"))return false;
             return Regex.IsMatch(text,@"^(?:我)?(?:今天|刚刚|刚才|这周)(?:我|终于|总算|第一次|刚|已经).{0,45}(?:完成了|做完了|画完了|写完了|通过了|收到了|拿到了|学会了|收尾了|毕业了)");
         }
-        internal PersonalBooks(List<Message> rows,DateTime now,bool includeOmitted=false)
+        internal PersonalBooks(List<Message> rows,DateTime now,bool includeOmitted=false,bool managePhotos=false)
         {
             var ids=rows.ToDictionary(m=>m.MessageId);
             var omitted=new HashSet<string>(rows.Where(m=>m.DiaryOmit!=null && m.ConsoleEvent && m.Mine && ScopePolicy.IsCompanion(m)).Select(m=>m.DiaryOmit));
@@ -75,8 +75,9 @@ namespace WhaleChat
                 omitted.UnionWith(row.DiaryTurn.Sources);
             foreach(var m in PhotoJournal.Pages(rows).Where(m=>Available(m) && m.Journal.State=="saved" && m.Journal.Saved<=now).OrderByDescending(m=>m.Journal.Saved)){
                 var p=m.Journal;var src=ids[p.SourceId];
-                if(p.Saved==default(DateTime) || PhotoJournal.Held(rows,p,now) || !PhotoJournal.ImageValid(src.PhotoPreviews[p.PhotoIndex]))continue;
+                if(p.Saved==default(DateTime) || (!managePhotos && PhotoJournal.Held(rows,p,now)) || !PhotoJournal.ImageValid(src.PhotoPreviews[p.PhotoIndex]))continue;
                 Album.Add(new AlbumLeaf{Row=m,Source=src});
+                if(managePhotos && PhotoJournal.Held(rows,p,now))continue;
                 Diary.Add(new DiaryPassage{SourceId=m.MessageId,When=p.Saved,Day=m.DiaryDay??Day(p.Saved),Heading=m.DiaryDay==null?"旧照片手记":"留下的一张照片",
                     Topic=p.Title+" "+p.Caption+(src.PhotoDescriptions!=null && p.PhotoIndex<src.PhotoDescriptions.Length?" "+src.PhotoDescriptions[p.PhotoIndex]:""),Body="我把《"+p.Title+"》放进了相册。给它留下的题注是「"+p.Caption+"」",AlbumId=p.Id});
             }
@@ -119,6 +120,7 @@ namespace WhaleChat
                 rows.Add(new Message(true,""){ConsoleEvent=true,DiaryOmit=sourceId});Commit(rows);
             }
         }
+        internal PersonalBooks ManageBooks(){return new PersonalBooks(store.Load(),DateTime.UtcNow,false,true);}
         internal long BooksChangedAt {get{return store.BookWriteTime;}}
     }
 }

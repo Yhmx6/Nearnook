@@ -282,7 +282,11 @@ namespace WhaleChat
         AttentionSnapshot Attention(bool chatActive)
         {
             return new AttentionSnapshot{Closed=closed,Loaded=View.IsLoaded,Readable=readable,Foreground=chatActive,
-                ChatVisible=!ApiOpen && !MemoryOpen && !DeskOpen,Searching=Searching || indexExpanded || Get<TextBox>("IndexQuery").IsKeyboardFocusWithin,Composing=composing,
+                ChatVisible=!ApiOpen && !MemoryOpen && !DeskOpen
+#if DESKTOP_GLASS
+                    && (!glassReady || glassPageVisible)
+#endif
+                    ,Searching=Searching || indexExpanded || Get<TextBox>("IndexQuery").IsKeyboardFocusWithin,Composing=composing,
                 HasDraft=draft.Text.Length>0,HasPhotos=draftPhotos!=null,RequestActive=request!=null,
                 ConnectionActive=connectionTest!=null,SavePending=awaitingSave!=null};
         }
@@ -491,7 +495,8 @@ namespace WhaleChat
             catch (ArgumentException error) { Get<TextBlock>("ApiIssue").Text = error.Message; }
             catch (Exception) { Get<TextBlock>("ApiIssue").Text = "设置未保存，请检查当前 Windows 用户的加密服务和数据目录的写权限。"; }
         }
-        async void Submit(string pickedPhoto=null,string pendingPhotoRequest=null)
+        async void Submit(string pickedPhoto=null,string pendingPhotoRequest=null) { await SubmitTurn(pickedPhoto,pendingPhotoRequest); }
+        async System.Threading.Tasks.Task SubmitTurn(string pickedPhoto=null,string pendingPhotoRequest=null)
         {
             var settings=this.settings.NewTurn();
             string text = draft.Text.Trim();

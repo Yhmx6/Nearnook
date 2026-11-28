@@ -60,7 +60,7 @@
  addEventListener('scroll',schedule,true);addEventListener('resize',()=>{for(const [el,item]of entries)item.glass.update({radius:parseFloat(getComputedStyle(el).borderTopLeftRadius)||26});schedule()});
  function updateOptics(){for(const {glass}of entries.values())glass.update({refraction:opticsOn&&!reducedGlass.matches?bend:0});document.body.classList.toggle('glass-off',!opticsOn||reducedGlass.matches);document.documentElement.style.setProperty('--glass-tint',String(tint/100));}
  reducedGlass.addEventListener('change',updateOptics);
- document.querySelector('#glass-settings').addEventListener('click',()=>{
+ document.querySelector('#glass-settings')?.addEventListener('click',()=>{
   openDetail('玻璃与鹅卵石',`<p class="glass-settings-intro">让山色透进来，也让每一句话读得清楚。</p><label class="field"><span>玻璃雾度 <output id="tint-value">${tint}%</output></span><input id="glass-tint" type="range" min="64" max="90" value="${tint}"><small>向右更柔和，文字底层更稳定。</small></label><label class="field"><span>边缘折射 <output id="bend-value">${bend}</output></span><input id="glass-bend" type="range" min="0" max="30" value="${bend}"><small>只弯折背景，文字保持平直。</small></label><div class="line-row"><div><h3>玻璃折射</h3><p>关闭可直接对比边缘变化。</p></div><button id="optics-switch" class="switch" role="switch" aria-label="玻璃折射" aria-checked="${opticsOn}"></button></div><label class="field-inline"><input id="readability" type="checkbox" ${document.body.classList.contains('high-readability')?'checked':''}>增强文字可读性</label><div class="actions"><button id="reset-glass" class="outlined">恢复默认材质</button></div><p class="glass-note">当前调整仅用于原型，刷新恢复默认。系统减少透明度或动态效果的偏好会优先保留。</p>`);
   document.querySelector('#glass-tint').addEventListener('input',e=>{tint=Number(e.target.value);document.querySelector('#tint-value').textContent=tint+'%';updateOptics()});
   document.querySelector('#glass-bend').addEventListener('input',e=>{bend=Number(e.target.value);document.querySelector('#bend-value').textContent=bend;updateOptics()});
@@ -71,5 +71,5 @@
  // Settings page retains its existing route; bring the current material controls into that flow.
  document.addEventListener('click',e=>{if(e.target.closest('[data-action="appearance"]')){document.querySelector('#glass-settings').click()}if(e.target.closest('[data-action="appearance-reset"]')){tint=70;bend=20;opticsOn=true;document.body.classList.remove('high-readability');updateOptics()}});
  addEventListener('pagehide',()=>{observer.disconnect();resizeObserver.disconnect();for(const v of entries.values()){v.glass.destroy();v.spring?.stop()}entries.clear()},{once:true});
- scan();updateOptics();
+ addEventListener("whale-optics",e=>{bend=e.detail.bend;tint=e.detail.tint;wallpaper.src=e.detail.wall;updateOptics();schedule()});scan();updateOptics();
 })();
