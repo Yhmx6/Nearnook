@@ -1,4 +1,4 @@
-/* 晴海琉璃 · Sea-Glass & Tide. Components are opt-in; importing the
+/* 潮汐极光 · Boreal Tide & Mist. Components are opt-in; importing the
    palette does not restyle existing pages, controls or the document body. */
 @font-face { font-family:"Whale Sarasa"; src:url("fonts/SarasaUiSC-Regular.ttf") format("truetype"); font-weight:400; font-display:swap }
 @font-face { font-family:"Whale Sarasa"; src:url("fonts/SarasaUiSC-SemiBold.ttf") format("truetype"); font-weight:600 800; font-display:swap }
@@ -11,37 +11,40 @@
   --wc-font-num:"Whale Lora","Whale Sarasa",sans-serif;
   --wc-r-sheet:28px; --wc-r-card:22px; --wc-r-inlay:14px; --wc-r-control:14px;
   --wc-r-seg-thumb:999px; --wc-r-bubble-grouped:8px; --wc-r-pill:999px;
-  --wc-accent:#3B668C; --wc-accent-hover:#315678; --wc-accent-ink:#24435F;
+  --wc-cerulean:#4E9EE2; --wc-glacier:#7AD7F0; --wc-iris:#8E9AF6;
+  --wc-peach:#F5B695; --wc-rose:#F0A6BA;
+  --wc-accent:#4A8FD4; --wc-accent-hover:#3B7EC2; --wc-accent-ink:#245282;
   --wc-accent-soft:rgba(59,102,140,.12);
-  --wc-accent-surface:linear-gradient(165deg,rgba(221,235,249,.92),rgba(203,223,244,.84));
+  --wc-accent-surface:linear-gradient(138deg,rgba(158,220,255,.48),rgba(156,192,252,.40) 54%,rgba(182,176,252,.36));
   --wc-focus-ring:0 0 0 3px rgba(59,102,140,.24);
   --wc-amber:#C4884A; --wc-amber-ink:#7A4F22; --wc-amber-soft:rgba(196,136,74,.13); --wc-amber-line:rgba(196,136,74,.62);
   --wc-online:#3A887E; --wc-danger:#B8545A; --wc-danger-soft:rgba(184,84,90,.11);
-  --wc-ink-1:#1D2B3A; --wc-ink-2:#183044; --wc-ink-3:#74889C;
+  --wc-ink-1:#16263B; --wc-ink-2:#445B73; --wc-ink-3:#6E859E;
   --wc-rim-top:rgba(255,255,255,.88); --wc-border:rgba(62,93,124,.14); --wc-border-strong:rgba(59,102,140,.26);
-  --wc-stage:linear-gradient(145deg,rgba(255,255,255,.34),rgba(232,244,255,.16) 55%,rgba(214,232,248,.24));
-  --wc-island:linear-gradient(150deg,rgba(255,255,255,.56),rgba(240,248,255,.32) 52%,rgba(225,239,252,.44));
+  --wc-stage:radial-gradient(480px 280px at 8% 0%,rgba(246,186,150,.14),transparent 70%),radial-gradient(520px 320px at 95% 100%,rgba(146,193,210,.08),transparent 72%),linear-gradient(145deg,rgba(255,255,255,.24),rgba(232,245,255,.13) 54%,rgba(224,228,255,.18));
+  --wc-island:linear-gradient(145deg,rgba(255,255,255,.46),rgba(236,247,255,.28) 54%,rgba(228,234,255,.34));
   --wc-crystal:linear-gradient(150deg,rgba(255,255,255,.72),rgba(223,239,252,.61));
-  --wc-note-film:radial-gradient(240px 160px at 0 0,rgba(218,162,98,.16),transparent 72%),linear-gradient(145deg,rgba(255,253,248,.74),rgba(247,251,255,.52) 52%,rgba(226,240,252,.34));
-  --wc-media-film:linear-gradient(151deg,rgba(245,251,255,.43) 18%,rgba(252,251,247,.65) 68%,rgba(226,240,252,.33));
+  --wc-note-film:radial-gradient(280px 180px at 0 0,rgba(246,182,149,.22),transparent 72%),radial-gradient(260px 180px at 100% 100%,rgba(146,193,210,.09),transparent 72%),linear-gradient(145deg,rgba(255,252,249,.46),rgba(240,248,255,.30) 55%,rgba(230,234,255,.26));
+  --wc-media-film:radial-gradient(240px 160px at 100% 0,rgba(142,154,246,.18),transparent 70%),linear-gradient(150deg,rgba(255,255,255,.45) 12%,rgba(234,246,255,.28) 62%,rgba(224,237,244,.18));
   --wc-quote-film:linear-gradient(95deg,rgba(255,255,255,.56),rgba(244,249,255,.24) 68%,rgba(244,249,255,.06));
-  --wc-nav-film:linear-gradient(90deg,rgba(255,255,255,.66),rgba(212,231,248,.34) 65%,rgba(212,231,248,.06));
+  --wc-nav-film:linear-gradient(105deg,rgba(255,255,255,.64),rgba(206,232,255,.42) 56%,rgba(212,208,255,.24));
   --wc-accent-pill-film:linear-gradient(155deg,rgba(238,247,255,.88),rgba(213,233,249,.78) 55%,rgba(190,216,239,.65));
   --wc-amber-pill-film:linear-gradient(155deg,rgba(255,247,229,.90),rgba(248,230,205,.81) 58%,rgba(239,217,185,.72));
   --wc-mist-rim:rgba(255,255,255,.65); --wc-nav-rim:rgba(255,255,255,.78);
-  --wc-primary-fill:linear-gradient(165deg,#5282AC 0%,#3B668C 52%,#2F5475 100%);
-  --wc-rim:linear-gradient(135deg,rgba(255,255,255,.71),rgba(255,255,255,.32) 30%,rgba(120,165,205,.08) 52%,rgba(168,208,240,.48) 82%,rgba(255,255,255,.54));
+  --wc-primary-fill:linear-gradient(135deg,rgba(74,168,228,.90),rgba(88,134,218,.88) 52%,rgba(122,120,228,.90));
+  --wc-rim:linear-gradient(135deg,rgba(255,255,255,.78),rgba(140,180,230,.08) 54%,rgba(162,210,250,.42));
   --wc-shoulder:inset 0 2.5px 5px -1px rgba(255,255,255,.52),inset 2px 0 5px -2px rgba(255,255,255,.28),inset 0 -3px 7px -2px rgba(28,64,100,.14);
   --wc-ambient:0 12px 32px -10px rgba(18,42,68,.18),0 2px 6px rgba(18,42,68,.06);
   --wc-shadow:var(--wc-shoulder),var(--wc-ambient);
-  --wc-track:rgba(221,238,251,.48); --wc-bead:linear-gradient(165deg,rgba(255,255,255,.78),rgba(206,228,248,.46));
+  --wc-track:rgba(221,238,251,.48); --wc-bead:linear-gradient(145deg,rgba(255,255,255,.82),rgba(218,238,255,.62) 55%,rgba(224,222,255,.58));
   --wc-control-base:rgba(243,249,255,.54); --wc-danger-ink:#792F37;
   --wc-scene-text:#152E44; --wc-scene-shadow:0 1px 3px rgb(255 255 255 / .9);
   --wc-feedback:140ms cubic-bezier(.22,1,.36,1);
 }
 :is([data-scene-tone="night"],[data-scene-tone="dusk"]) {
-  --wc-stage:linear-gradient(150deg,rgba(22,38,62,.46),rgba(14,26,46,.34) 60%,rgba(24,44,70,.42));
-  --wc-island:linear-gradient(155deg,rgba(34,56,86,.56),rgba(20,36,58,.44) 58%,rgba(30,50,78,.52));
+  --wc-midnight:#152238; --wc-cyan:#64D2FF; --wc-lavender:#9D8DF7; --wc-lighthouse:#F7C582;
+  --wc-stage:radial-gradient(460px 260px at 12% 0,rgba(247,197,130,.12),transparent 70%),radial-gradient(480px 300px at 92% 100%,rgba(100,210,255,.12),transparent 72%),linear-gradient(150deg,rgba(20,34,58,.42),rgba(14,24,44,.28) 58%,rgba(28,34,64,.36));
+  --wc-island:linear-gradient(150deg,rgba(32,52,82,.50),rgba(20,34,58,.38) 58%,rgba(34,42,74,.44));
   --wc-crystal:linear-gradient(150deg,rgba(44,68,102,.72),rgba(26,44,70,.64));
   --wc-note-film:radial-gradient(240px 160px at 0 0,rgba(236,178,108,.15),transparent 72%),linear-gradient(148deg,rgba(38,60,92,.66),rgba(22,38,62,.48) 58%,rgba(16,30,50,.40));
   --wc-media-film:linear-gradient(151deg,rgba(38,60,92,.54),rgba(36,50,68,.68) 68%,rgba(20,39,62,.48));
@@ -55,8 +58,8 @@
   --wc-ambient:0 10px 24px -12px rgba(0,8,20,.42);
   --wc-shadow:var(--wc-shoulder),var(--wc-ambient);
   --wc-shadow:var(--wc-shoulder),var(--wc-ambient);
-  --wc-ink-1:#F0F6FC; --wc-ink-2:#B8CBE0; --wc-ink-3:#869FB8; --wc-accent-ink:#D8ECFF;
-  --wc-accent-soft:rgba(46,75,103,.78); --wc-accent-surface:linear-gradient(145deg,rgba(36,69,106,.85),rgba(31,63,94,.67));
+  --wc-ink-1:#F2F6FC; --wc-ink-2:#C2D4E8; --wc-ink-3:#869FB8; --wc-accent-ink:#BCE4FF;
+  --wc-accent-soft:rgba(46,75,103,.78); --wc-accent-surface:linear-gradient(145deg,rgba(56,108,162,.56),rgba(64,88,158,.48) 58%,rgba(84,78,156,.44));
   --wc-track:rgba(15,35,56,.62); --wc-bead:linear-gradient(165deg,rgba(80,116,149,.76),rgba(39,67,96,.66));
   --wc-control-base:rgba(21,38,59,.64); --wc-border:rgba(193,224,250,.2); --wc-border-strong:rgba(193,224,250,.32);
   --wc-amber-ink:#FFE2B7; --wc-amber-soft:rgba(82,56,34,.80); --wc-danger-ink:#FFD4D8; --wc-danger-soft:rgba(99,40,52,.72);
@@ -64,7 +67,7 @@
 }
 .wc-stage-sheet,.wc-card,.wc-control-surface,.wc-popover-surface,.wc-popover,.wc-composer,.wc-bubble,.wc-topbar {
   box-sizing:border-box; color:var(--wc-ink-1); font-family:var(--wc-font-ui);
-  border:1px solid var(--wc-border); box-shadow:var(--wc-shadow);
+  border:1px solid transparent; box-shadow:var(--wc-shadow);
 }
 .wc-stage-sheet,.wc-topbar { background:var(--wc-stage); backdrop-filter:blur(24px) saturate(145%); border-radius:var(--wc-r-sheet) }
 .wc-card,.wc-composer,.wc-bubble { background:var(--wc-island); border-radius:var(--wc-r-card) }
@@ -138,7 +141,7 @@ textarea.wc-field { resize:vertical }
 select.wc-field { appearance:none; padding-right:30px; background:linear-gradient(45deg,transparent 50%,var(--wc-accent) 50%) calc(100% - 15px) 50% / 5px 5px no-repeat,linear-gradient(135deg,var(--wc-accent) 50%,transparent 50%) calc(100% - 10px) 50% / 5px 5px no-repeat,var(--wc-crystal) }
 .wc-switch {
   box-sizing:border-box; appearance:none; position:relative; flex:none; margin:0; width:42px; height:24px; border-radius:var(--wc-r-pill);
-  border:1px solid var(--wc-border-strong); background:#B7C9D9; cursor:pointer; vertical-align:middle;
+  border:1px solid var(--wc-border-strong); background:rgba(176,198,222,.38); backdrop-filter:blur(8px); cursor:pointer; vertical-align:middle;
 }
 .wc-switch::after { content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:linear-gradient(white,#F1F6FB); box-shadow:0 1px 3px rgb(29 43 58 / .30); transition:transform 200ms cubic-bezier(.22,1.24,.36,1) }
 .wc-switch:checked { background:var(--wc-accent) }
@@ -213,7 +216,8 @@ select.wc-field { appearance:none; padding-right:30px; background:linear-gradien
 }
 /* The URL variable must not inherit a parent's differently-sized map. */
 [data-wc-glass] { --wc-optics:initial; --wc-glint:0 }
-.wc-btn--primary,.wc-btn--danger { box-shadow:var(--wc-shoulder) }
+.wc-btn--primary { box-shadow:inset 0 1px 0 #ffffff75,0 8px 20px -6px #4e88da6b }
+.wc-btn--danger { box-shadow:var(--wc-shoulder) }
 .wc-btn--secondary,.wc-pill { position:relative; box-shadow:var(--wc-shoulder) }
 .wc-btn--secondary { background:var(--wc-crystal) }
 :is(.wc-stage-sheet,.wc-topbar,.wc-card,.wc-bubble,.wc-composer,.wc-popover,.wc-btn--secondary,.wc-pill,[data-wc-specimen])::after {
@@ -228,7 +232,7 @@ select.wc-field { appearance:none; padding-right:30px; background:linear-gradien
 .wc-btn--secondary,.wc-pill,.wc-control-surface { backdrop-filter:var(--wc-optics,blur(3px) saturate(1.46)) }
 .wc-field { background-color:var(--wc-control-base) }
 .wc-pill--status,.wc-btn--secondary { color:var(--wc-accent-ink) }
-.wc-btn--primary { text-shadow:0 1px 2px rgb(0 20 40 / .26) }
+.wc-btn--primary { color:#101F34; text-shadow:0 1px 2px rgb(255 255 255 / .32) }
 .wc-btn--danger { color:var(--wc-danger-ink) }
 .wc-btn:not(.wc-btn--secondary):hover { background-image:radial-gradient(80px at var(--wc-light-x,50%) var(--wc-light-y,50%),rgb(255 255 255 / .14),transparent),var(--wc-button-fill,linear-gradient(transparent,transparent)) }
 :is([data-scene-tone=night],[data-scene-tone=dusk]) .wc-section-number { color:var(--wc-accent-ink) }

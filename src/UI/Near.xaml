@@ -70,15 +70,17 @@
       <TabItem Tag="primary" Header="实时总览" Name="OverviewTab">
         <ScrollViewer Name="OverviewScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
         <DockPanel>
-          <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource CutLine}" BorderThickness="0,0,0,1">
+          <Border DockPanel.Dock="Top">
             <Grid Name="OverviewLead" Margin="0,4,0,0">
               <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <Border CornerRadius="18" Margin="8,2,4,4" Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1"/>
               <StackPanel Margin="20,12,16,12">
                 <TextBlock Text="心情指数" FontSize="12" Foreground="{DynamicResource SecondaryInk}" FontWeight="SemiBold"/>
                 <TextBlock Name="OverviewMood" HorizontalAlignment="Stretch" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" Margin="0,2,0,0"/>
               </StackPanel>
-              <Border Grid.Column="1" Background="{DynamicResource CutLine}"/>
+              <Border Grid.Column="1" Opacity="0"/>
+              <Border Grid.Row="{Binding (Grid.Row),ElementName=LeadThought}" Grid.Column="{Binding (Grid.Column),ElementName=LeadThought}" CornerRadius="18" Margin="4,2,8,4" Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1"/>
               <StackPanel Name="LeadThought" Grid.Column="2" Margin="20,12,16,12" VerticalAlignment="Center">
                 <TextBlock Text="此刻的心声" FontSize="12" Foreground="{DynamicResource SecondaryInk}" FontWeight="SemiBold"/>
                 <TextBlock Name="OverviewThought" FontFamily="{DynamicResource JournalFont}" FontSize="16.5" LineHeight="24" Margin="0,4,0,0"/>
@@ -88,7 +90,7 @@
         <Grid Name="OverviewLayout">
           <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
           <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="1"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
-          <Border Grid.Column="1" Background="{DynamicResource CutLine}"/>
+          <Border Grid.Column="1" Opacity="0"/>
           <ScrollViewer Name="SummaryScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="20,0,12,8">
             <GroupBox Header="想做的事"><TextBlock Name="OverviewWish"/></GroupBox>
               <GroupBox Header="她自己的心愿"><StackPanel>
@@ -104,6 +106,7 @@
             </StackPanel></GroupBox>
             <GroupBox Header="本轮活动"><StackPanel Name="Activity"/></GroupBox>
           </StackPanel></ScrollViewer>
+          <Border Grid.Row="{Binding (Grid.Row),ElementName=GraphDock}" Grid.Column="{Binding (Grid.Column),ElementName=GraphDock}" Margin="4,4,6,6" CornerRadius="18" Background="{DynamicResource SheetFilm}"/>
           <DockPanel Name="GraphDock" Grid.Column="2" Margin="16,12,12,8">
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" VerticalAlignment="Center">
               <TextBlock Text="人格树" FontWeight="SemiBold" FontSize="18" Margin="0,0,12,0"/>

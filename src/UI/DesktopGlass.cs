@@ -238,6 +238,8 @@ namespace WhaleChat
             Get<Button>("DeskMemoryList").FontWeight=section=="memory"?FontWeights.SemiBold:FontWeights.Normal;
             Get<Button>("DeskMemoryMap").FontWeight=section=="sky"?FontWeights.SemiBold:FontWeights.Normal;
             if(section!=shownSection){
+                string panel=section=="role"?"RolePage":section=="api"?"ApiPanel":section=="behavior"?"BehaviorPage":section=="sky"?"SkyPage":"MemoryPanel";
+                NativeTheme.Reveal(Get<FrameworkElement>(panel));
                 shownSection=section;glassPage="desk";
                 PostGlass(new {kind="deskSection",section=section,revision=card.ProfileVersion});
             }
@@ -337,8 +339,8 @@ namespace WhaleChat
                             frostLevel=level;
                             NativeTheme.SetMaterial(View,amount,frostLevel);
                             var wallpaper=Get<Image>("DeskWallpaper");
-                            wallpaper.Opacity=1-.55*amount/100.0;
-                            wallpaper.Effect=frostLevel==0?null:new System.Windows.Media.Effects.BlurEffect{Radius=frostLevel==1?6:frostLevel==2?10:14};
+                            wallpaper.Opacity=1-.22*amount/100.0;
+                            wallpaper.Effect=frostLevel==0?null:new System.Windows.Media.Effects.BlurEffect{Radius=frostLevel==1?18:frostLevel==2?24:32};
                             if(frostChanged && desktopBackdrop)NativeTheme.Apply(View,true,true);
                         }
                         return;

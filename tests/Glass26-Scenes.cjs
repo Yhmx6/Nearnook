@@ -1,14 +1,31 @@
 const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
-module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,seaGlass}){
+module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,seaGlass,boreal}){
   const names={"01-chat-day":"01-chat-day-living-coast","02-chat-night-coast":"02-chat-night-lighthouse","03-quick-popover-and-roleplay":"03-wallpaper-and-quick-popover","04-books-photos-polaroid":"04-books-photos-seaglass","05-books-diary-reading":"05-books-diary-reading-mist","06-growth-editorial":"06-growth-seaglass"};
+  const borealNames=["01-chat-day-boreal","02-chat-night-twilight","03-wallpaper-and-popover","04-books-photos-translucent","05-books-diary-reading-aurora","06-growth-boreal"];
+  async function audit(name){
+    const {auditText}=require("./GlassTextContrast.cjs");
+    const result=await auditText(call,evaluate,()=>call("Page.captureScreenshot",{format:"png"}),true);
+    fs.writeFileSync(path.join(evidence,name+"-contrast.json"),JSON.stringify(result,null,2));
+  }
+  async function checkArchiveFrost(){
+    const filters=await evaluate("Array.from(document.querySelectorAll('.view-panel.active :is(.archive-sheet[data-collection],.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item)'),e=>getComputedStyle(e).backdropFilter)");
+    assert(filters.length>1 && filters.every(f=>f==="blur(22px) saturate(1.68)"),JSON.stringify(filters));
+  }
   const shot=async name=>{
-    if(seaGlass){name=names[name];await evaluate("WhaleOptics.ready()");await wait("['webgl2','canvas2d'].includes(WhaleScenery.source)","实景底片完成渲染");}
+    if(seaGlass){name=boreal?borealNames[Number(name.slice(0,2))-1]:names[name];await evaluate("WhaleOptics.ready()");await wait("['webgl2','canvas2d'].includes(WhaleScenery.source)","实景底片完成渲染");}
     await evaluate("window.getSelection().removeAllRanges();document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))");
+    if(boreal && name.startsWith("0") && Number(name.slice(0,2))<=2)
+      await evaluate("messageList.scrollTop=messageList.scrollHeight");
     await new Promise(r=>setTimeout(r,850));
+    if(boreal && /^0[456]-/.test(name))await checkArchiveFrost();
+    if(boreal && name.startsWith("01-")){
+      await wait("!![...document.querySelectorAll('.msg-row .msg-bubble')].find(e=>getComputedStyle(e).backdropFilter.includes('url(')) && getComputedStyle(document.querySelector('.composer-card')).backdropFilter.includes('url(')","输入坞与可见气泡保留折射");
+    }
     const image=await call("Page.captureScreenshot",{format:"png"});
     fs.writeFileSync(path.join(evidence,name+".png"),Buffer.from(image.data,"base64"));
+    if(boreal)await audit(name);
     console.log("PASS "+name);
   };
   const selectText=async(parent,label)=>{
@@ -41,27 +58,35 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
   await call("Emulation.setFocusEmulationEnabled",{enabled:true});
   await evaluate("headerModelPill.focus()");await key("Tab",9);
   await wait("document.activeElement===wallpaperOpen && "+ring+"==='solid'","键盘导航显示焦点");
-  await key("Enter",13);await wait("wallpaperDialog.open","键盘打开背景面板");await key("Escape",27);
+  await key("Enter",13);await wait("wallpaperDialog.open","键盘打开背景面板");if(boreal)assert(await evaluate("document.activeElement.matches('#wallpaperDialog [data-wall][aria-pressed=true]')"));await key("Escape",27);
   await wait("!wallpaperDialog.open && document.activeElement===wallpaperOpen && "+ring+"==='solid'","键盘关闭后保留光环");
   async function pointerClick(selector){
     const point=await evaluate("(()=>{const b=document.querySelector("+JSON.stringify(selector)+").getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};})()");
     for(const type of ["mousePressed","mouseReleased"])await call("Input.dispatchMouseEvent",{type,...point,button:"left",clickCount:1});
   }
   await pointerClick("#wallpaperOpen");await wait("wallpaperDialog.open","指针打开面板");
+  if(boreal)assert(await evaluate("document.activeElement.matches('#wallpaperDialog [data-wall][aria-pressed=true]')"));
   await pointerClick("#wallpaperDialog .close-btn");await wait("!wallpaperDialog.open && "+ring+"==='none'","鼠标关闭后无焦点框");
   await shot("01-chat-day");await phase("night");
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.msg-meta')).backgroundColor"),"rgba(0, 0, 0, 0)");
   if(await evaluate("!!window.WhalePhotoCore")){
-    assert.match(await evaluate("getComputedStyle(document.querySelector('.composer-card')).backgroundImage"),/41, 64, 92/);
+    assert.match(await evaluate("getComputedStyle(document.querySelector('.composer-card')).backgroundImage"),/32, 52, 82, 0.5/);
     assert.match(await evaluate("getComputedStyle(threadSelection).backgroundImage"),/linear-gradient/);
     assert.equal(await evaluate("getComputedStyle(document.querySelector('.composer-card'),'::before').content"),"none");
-    assert.match(await evaluate("getComputedStyle(indexPane).backgroundImage"),/35, 57, 82/);
+    assert.match(await evaluate("getComputedStyle(indexPane).backgroundImage"),/22, 38, 64, 0.56/);
   }else{
     assert.equal(await evaluate("getComputedStyle(document.querySelector('.composer-card')).backgroundColor"),"rgba(243, 247, 251, 0.82)");
     assert.equal(await evaluate("getComputedStyle(threadSelection).backgroundColor"),"rgba(255, 255, 255, 0.74)");
   }
   await shot("02-chat-night-coast");
-  await phase("dawn");await phase("dusk");await phase("day");
+  for(const tone of ["dawn","dusk"]){
+    await phase(tone);
+    if(boreal){
+      await evaluate("WhaleOptics.ready()");await new Promise(r=>setTimeout(r,600));
+      await audit("chat-"+tone);
+    }
+  }
+  await phase("day");
   await click("#quickCompanionBtn");await selectText("#quickCompanionPopover","安静模式");
   await wait("document.querySelector('#chatHeaderBadge').textContent==='安静陪伴'","安静状态回执");
   assert.equal(await evaluate("getComputedStyle(quickCompanionPopover.querySelector('button[aria-pressed=true]'),'::before').backgroundColor"),"rgb(52, 132, 119)");
@@ -91,6 +116,27 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
   await wait("roleplayBanner.hidden","退出");
   await click('[data-nav="books"]');await click('[data-books-tab="photos"]');
   await wait("document.querySelectorAll('.polaroid-card img').length===2 && [...document.querySelectorAll('.polaroid-card img')].every(i=>i.naturalWidth)","两张真实照片");
+  if(boreal){
+    // Exercise both the OS media preference and the app-level setting in the real WebView.
+    await call("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.view-panel.active')).animationName"),"none");
+    await call("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-transparency",value:"reduce"}]});
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.archive-sheet')).backdropFilter"),"none");
+    await call("Emulation.setEmulatedMedia",{features:[]});
+    const old=await evaluate("document.documentElement.dataset.motion || ''");
+    await evaluate("document.documentElement.dataset.motion='reduced'");
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.view-panel.active')).animationName"),"none");
+    await evaluate(old?"document.documentElement.dataset.motion="+JSON.stringify(old):"delete document.documentElement.dataset.motion");
+    const settled=await evaluate(`(async()=>{
+      const cards=[...document.querySelectorAll('#view-books .album-entry')];
+      const arrivals=cards.flatMap(card=>card.getAnimations()).filter(a=>a.animationName==='wcCardCascade');
+      const durations=arrivals.map(a=>a.effect.getComputedTiming().endTime);
+      await Promise.all(arrivals.map(a=>a.finished.catch(()=>{})));
+      return {durations,styles:cards.map(e=>[getComputedStyle(e).transform,getComputedStyle(e).opacity])};
+    })()`);
+    assert(settled.durations.every(ms=>ms<=260),JSON.stringify(settled));
+    assert(settled.styles.length===2 && settled.styles.every(([transform,opacity])=>transform==="none" && opacity==="1"),JSON.stringify(settled));
+  }
   await shot("04-books-photos-polaroid");await click('[data-books-tab="diary"]');
   await wait("document.querySelector('.reading-card') && document.querySelector('.diary-card')","日记与共读短笺");
   await shot("05-books-diary-reading");
@@ -101,12 +147,14 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
   await click('[data-nav="growth"]');await click('[data-growth-tab="timeline"]');
   await wait("document.querySelectorAll('.growth-kind').length>=2","真实成长节点");await shot("06-growth-editorial");
   await click('[data-growth-tab="persona"]');await wait("document.querySelectorAll('.persona-card').length===3","三章画像");
+  if(boreal)await checkArchiveFrost();
   await wait("!document.querySelector('.toast.show')","定位反馈淡出");
   await click('[data-nav="chat"]');await click("#headerModelPill");
   await wait("document.querySelector('.desk-tabs button.active[aria-pressed=true]')?.dataset.section==='api'","模型快捷入口同步高亮");
   for(const section of ["behavior","api","memory","role"]){
     await click('[data-section="'+section+'"]');
     await wait("document.querySelector('.desk-tabs button.active[aria-pressed=true]')?.dataset.section==="+JSON.stringify(section),"分区高亮 "+section);
-    assert(await evaluate("!document.querySelector('.desk-tabs > .glass-marker') || !document.querySelector('.desk-tabs > .glass-marker').getClientRects().length"));
+    await wait("(()=>{const a=document.querySelector('.desk-tabs .active').getBoundingClientRect(), b=document.querySelector('.desk-tabs>.glass-marker').getBoundingClientRect();return b.width>0 && Math.abs(a.y-b.y)<1 && Math.abs(a.x-b.x)<1})()","分区滑块到达选中按钮");
+
   }
 };

@@ -1,0 +1,71 @@
+function textSamples(strict=false) {
+  const samples=[];
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  function add(el,rect,caption,style) {
+    if(el.closest('script,style,svg,[hidden],:disabled') || !el.checkVisibility() ||
+       rect.width<1 || rect.height<1 || rect.bottom<=0 || rect.top>=innerHeight) return;
+    const middle=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+    if(middle && !el.contains(middle) && !middle.contains(el)) return;
+    const size=parseFloat(style.fontSize), large=size>=24 || (size>=18.67 && Number(style.fontWeight)>=700);
+    samples.push({text:caption.slice(0,36),color:style.color,limit:!strict && large?3:4.5,
+      x:rect.x,y:rect.y,w:rect.width,h:rect.height});
+  }
+  let n;
+  while(n=walker.nextNode()) {
+    if(!n.textContent.trim()) continue;
+    const el=n.parentElement;
+    if(!el || el.closest('option,script,style,svg')) continue;
+    const range=document.createRange();
+    range.selectNodeContents(n);
+    for(const rect of range.getClientRects()) add(el,rect,n.textContent.trim(),getComputedStyle(el));
+  }
+  for(const el of document.querySelectorAll('input[type=text],input:not([type]),textarea,select.wc-field')) {
+    const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
+    const label=el.selectedOptions?.[0]?.textContent || el.value || el.placeholder;
+    if(!label)continue;
+    const pad=parseFloat(style.paddingLeft);
+    const w=Math.min(rect.width-2*pad,Math.max(5,label.length*parseFloat(style.fontSize)));
+    const textStyle=!el.value && el.placeholder?getComputedStyle(el,'::placeholder'):style;
+    add(el,new DOMRect(rect.left+pad,rect.top+5,w,rect.height-10),label,textStyle);
+  }
+  return samples;
+}
+async function pixels(base64) {
+  const img=new Image();
+  img.src='data:image/png;base64,'+base64;
+  await img.decode();
+  const canvas=new OffscreenCanvas(img.width,img.height),ctx=canvas.getContext('2d');
+  ctx.drawImage(img,0,0);
+  return ctx.getImageData(0,0,img.width,img.height);
+}
+async function scoreText(png,samples) {
+  const image=await pixels(png), scale=image.width/innerWidth;
+  const linear=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+  const lum=(r,g,b)=>.2126*linear(r)+.7152*linear(g)+.0722*linear(b);
+  let minimum=Infinity; const failures=[];
+  for(const item of samples) {
+    const [r,g,b,alpha=1]=item.color.match(/[\d.]+/g).map(Number);
+    let worst=Infinity;
+    for(let y=item.y+2;y<item.y+item.h-1;y+=2) for(let x=item.x+1;x<item.x+item.w;x+=2) {
+      const ix=Math.floor(x*scale),iy=Math.floor(y*scale);
+      if(ix<0||iy<0||ix>=image.width||iy>=image.height) continue;
+      const i=4*(iy*image.width+ix), bg=lum(image.data[i],image.data[i+1],image.data[i+2]);
+      const fg=lum(r*alpha+image.data[i]*(1-alpha),g*alpha+image.data[i+1]*(1-alpha),b*alpha+image.data[i+2]*(1-alpha));
+      worst=Math.min(worst,(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05));
+    }
+    if(worst<item.limit) failures.push({text:item.text,ink:item.color,ratio:+worst.toFixed(2),x:Math.round(item.x),y:Math.round(item.y)});
+    minimum=Math.min(minimum,worst);
+  }
+  return {runs:samples.length,minimum:+minimum.toFixed(2),failures};
+}
+async function auditText(call,evaluate,capture,strict=false) {
+  const samples=await evaluate('('+textSamples.toString()+')('+strict+')');
+  await evaluate(`(()=>{const style=document.createElement('style');style.id='wc-audit';
+    style.textContent='*,:is(input,textarea)::placeholder{-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}';
+    document.head.append(style)})()`);
+  try{
+    const {data}=await capture(call,evaluate);
+    return await evaluate('(()=>{'+pixels.toString()+';return ('+scoreText.toString()+')('+JSON.stringify(data)+','+JSON.stringify(samples)+')})()');
+  }finally{await evaluate('document.querySelector("#wc-audit").remove()');}
+}
+module.exports={auditText,pixels};

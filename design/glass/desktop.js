@@ -375,7 +375,7 @@
     button.onclick = () => post("manage",route); parent.append(button);
   }
   function tile(parent, style, title, detail, meta) {
-    const row = el("article",style);row.dataset.wcGlass="card";
+    const row = el("article",style);
     if(meta)row.append(el("div","photo-card-foot",meta));
     row.append(el("div","photo-card-title",title),el("div",style==="diary-card"?"diary-body entry-prose":"diary-body",detail || ""));
     parent.append(row); return row;
@@ -385,7 +385,7 @@
     let rows;
     if (sheet?.dataset.collection !== route) {
       sheet = el("div","archive-sheet");
-      sheet.dataset.collection = route;sheet.dataset.wcGlass="stage";
+      sheet.dataset.collection = route;
       rows = el("div","collection-rows");
       const directory=el("nav","archive-directory");directory.setAttribute("aria-label","手帐目录");sheet.append(directory,rows);
       parent.replaceChildren(sheet);
@@ -400,11 +400,25 @@
   }
   function directory(rows,title,options,selected,choose){
     const nav=rows.parentElement.querySelector(".archive-directory");
-    nav.replaceChildren(el("strong","",title));
+    let heading=nav.querySelector("strong");
+    if(!heading){heading=el("strong","");nav.prepend(heading);}
+    heading.textContent=title;
+    const existing=[...nav.querySelectorAll("button")];
+    if(existing.length===options.length && existing.every((button,i)=>button.textContent===options[i])){
+      for(const button of existing){
+        button.setAttribute("aria-pressed",String(button.textContent===selected));
+        button.onclick=()=>choose(button.textContent);
+      }
+      return;
+    }
+    for(const button of existing)button.remove();
     for(const label of options){
       const btn=el("button","bare-control",label);btn.type="button";btn.setAttribute("aria-pressed",String(label===selected));
       btn.onclick=()=>choose(label);nav.append(btn);
     }
+  }
+  function stagger(rows){
+    Array.from(rows.children).forEach((row,i)=>row.style.setProperty("--item-i",String(Math.min(i,8))));
   }
   function emptyPage(rows,message){
     const empty=el("div","empty-state journal-empty");
@@ -419,7 +433,7 @@
       directory(sheet,"入册 · "+album.length+" 张",["全部",...months],photoMonth||"全部",v=>{photoMonth=v==="全部"?"":v;renderBooks();});
     }else directory(sheet,"日记与阅读",["全部","日记短笺","共读摘录"],bookFilter,v=>{bookFilter=v;renderBooks();});
     if(photos) for(const p of album.filter(p=>!photoMonth||p.date.startsWith(photoMonth))) {
-      const button = el("button","photo-card polaroid-card"); button.type = "button";button.dataset.wcGlass="card";
+      const button = el("button","photo-card polaroid-card"); button.type = "button";
       const image = el("img",""); image.src=p.src; image.alt=p.title;
       const media=el("div","photo-card-media"); media.append(image); button.append(media);
       const body = el("div","photo-card-body");
@@ -443,6 +457,7 @@
         else {const source=el("button","msg-source bare-control","定位原话");source.disabled=true;source.title="这段阅读尚未在聊天中分享";row.append(source);}
       }
     }
+    stagger(sheet);
     if(!sheet.childElementCount)emptyPage(sheet,photos?"还没有入册的照片。下次聊天时，可以分享一张你喜欢的风景。":"这里会收着她写下的日记和读过的篇章。");
   };
   renderGrowth = () => {
@@ -461,8 +476,10 @@
         else if (detail === "migration") detail = "沿用原有人格卡的设定。";
       }
       const entry=tile(sheet,"timeline-item",title,detail,moment.date === "0001-01-01" ? "" : moment.date);
-      entry.prepend(el("small","growth-kind",moment.kind));
+      const edge=el("span","wc-card-edge");edge.setAttribute("aria-hidden","true");
+      entry.prepend(edge,el("small","growth-kind",moment.kind));
     }
+    stagger(sheet);
     if(!sheet.childElementCount)sheet.append(el("div","empty-state journal-empty","相处中出现的变化，会按时间留在这里。"));
   };
   const deskSections=el("nav","desk-sections");

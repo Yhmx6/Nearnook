@@ -1,9 +1,11 @@
-﻿param([switch]$SeaGlass)
+﻿param([switch]$SeaGlass,[switch]$BorealTide)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$edition=if($SeaGlass){'v28'}else{'v26'}
-$evidence=if($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
-$archive=Join-Path ([IO.Path]::GetTempPath()) ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
+if($BorealTide){$SeaGlass=$true}
+$edition=if($BorealTide){'v29'}elseif($SeaGlass){'v28'}else{'v26'}
+$evidence=if($BorealTide){Join-Path $root 'build/v29-boreal-tide'}elseif($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
+$dataRoot=if($BorealTide){$evidence}else{[IO.Path]::GetTempPath()}
+$archive=Join-Path $dataRoot ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($archive)
 [void][IO.Directory]::CreateDirectory($evidence)
 Add-Type -AssemblyName PresentationFramework,UIAutomationClient,UIAutomationTypes,System.Drawing
@@ -71,23 +73,26 @@ try{
    $button=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,$id))
    if($button -and !$button.Current.IsOffscreen){throw "角色配置页仍显示记忆导航 $id"}
  }
+ if($BorealTide){. (Join-Path $PSScriptRoot 'Glass29-NativeInk.ps1')}
  function CaptureDesk([string]$name){
  $rect=$window.Current.BoundingRectangle
  $bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height);$g=[Drawing.Graphics]::FromImage($bmp)
  try{$dc=$g.GetHdc();try{$ok=[Glass26Window]::PrintWindow($app.MainWindowHandle,$dc,2)}finally{$g.ReleaseHdc($dc)}
  if(!$ok){throw '原生控制台截图失败'}
  $bmp.Save((Join-Path $evidence $name),[Drawing.Imaging.ImageFormat]::Png)
+ if($BorealTide){Measure-NativeLabels $bmp $window $rect $name $evidence}
  }finally{$g.Dispose();$bmp.Dispose()}
  }
  if($SeaGlass){
-   CaptureDesk '07-console-role-unified.png'
+   Start-Sleep -Milliseconds 300
+   CaptureDesk $(if($BorealTide){'07-console-role-vibrant.png'}else{'07-console-role-unified.png'})
    & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-api $archive $evidence
    if($LASTEXITCODE){throw '模型分区未打开'}
    $cond=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'ApiApply')
    for($i=0;$i -lt 60;$i++){$apply=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,$cond);if($apply -and !$apply.Current.IsOffscreen){break};Start-Sleep -Milliseconds 100}
    if(!$apply -or $apply.Current.IsOffscreen){throw '模型设置未就绪'}
    Start-Sleep -Milliseconds 400
-   CaptureDesk '08-console-model-and-behavior.png'
+   CaptureDesk $(if($BorealTide){'08-console-model-vibrant.png'}else{'08-console-model-and-behavior.png'})
    & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-video $archive $evidence
    if($LASTEXITCODE){throw '视频导入检查失败'}
    [void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){throw '保存后未退出'}

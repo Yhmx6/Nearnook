@@ -21,7 +21,8 @@ if($LASTEXITCODE){throw 'NET 8 存储验收失败'}
 & powershell -NoProfile -File $legacy -Archive $run -Verify
 if($LASTEXITCODE){throw '旧版回读失败'}
 if(!$StorageOnly){
- & (Join-Path $PSScriptRoot 'MilestoneC-Regressions.ps1')
+ $replay=Join-Path $evidence ('replay-'+[guid]::NewGuid().ToString('N'))
+ & (Join-Path $PSScriptRoot 'MilestoneC-Regressions.ps1') -RunDirectory $replay
  $prior=$env:WHALECHAT_UI_EVIDENCE
  try{
   $env:WHALECHAT_UI_EVIDENCE=$evidence

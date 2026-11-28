@@ -86,6 +86,10 @@ namespace WhaleChat
                 var panel=Get<FrameworkElement>(name);
                 bool entering=name==page && panel.Visibility!=Visibility.Visible;
                 panel.Visibility=name==page?Visibility.Visible:Visibility.Collapsed;
+#if DESKTOP_GLASS
+                // Dock transitions are applied when the WebView section and native page agree.
+                if(glassReady && !companionUi && Get<ContentControl>("GlassHost").IsVisible)entering=false;
+#endif
                 if(entering)NativeTheme.Reveal(panel);
             }
 #if DESKTOP_GLASS

@@ -47,7 +47,12 @@ namespace WhaleChat
         internal static void Reveal(FrameworkElement content)
         {
             if(content==null || !SystemParameters.ClientAreaAnimation || SystemParameters.HighContrast)return;
-            content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(.84,1,new Duration(TimeSpan.FromMilliseconds(160))){
+            var offset = content.RenderTransform as TranslateTransform;
+            if(offset==null || offset.IsFrozen)content.RenderTransform=offset=new TranslateTransform();
+            offset.BeginAnimation(TranslateTransform.YProperty,new DoubleAnimation(8,0,TimeSpan.FromMilliseconds(230)){
+                FillBehavior=FillBehavior.Stop,EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}
+            });
+            content.BeginAnimation(UIElement.OpacityProperty,new DoubleAnimation(0,1,new Duration(TimeSpan.FromMilliseconds(190))){
                 FillBehavior=FillBehavior.Stop, EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut}
             },HandoffBehavior.SnapshotAndReplace);
         }
@@ -142,7 +147,7 @@ namespace WhaleChat
             };
             ApplyResources(window,material,theme);
             System.ComponentModel.PropertyChangedEventHandler contrastChanged=delegate(object sender,System.ComponentModel.PropertyChangedEventArgs e) {
-                if(e.PropertyName=="HighContrast")refresh();
+                if(e.PropertyName=="HighContrast" || e.PropertyName=="ClientAreaAnimation")refresh();
             };
             window.SourceInitialized+=delegate {
                 material.Changed+=refresh;
@@ -166,17 +171,18 @@ namespace WhaleChat
                 window.Resources["PrimaryBrush"]=SystemColors.HighlightBrush;window.Resources["PrimaryInk"]=SystemColors.HighlightTextBrush;
                 foreach(string key in new[]{"ConsoleFilm","SheetFilm","PaneFilm","ControlFilm","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm"})
                     window.Resources[key]=SystemColors.WindowBrush;
+                window.Resources["FocusLine"]=SystemColors.HighlightBrush;
                 window.Resources["CutLine"]=SystemColors.WindowTextBrush;
                 window.Resources["GlassLine"]=SystemColors.WindowTextBrush;
                 return;
             }
-            foreach(string key in new[]{"PrimaryBrush","PrimaryInk","Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine"})
+            foreach(string key in new[]{"FocusLine","PrimaryBrush","PrimaryInk","Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine"})
                 if(material.Night && theme.Contains("Night"+key))window.Resources[key]=theme["Night"+key];
                 else window.Resources.Remove(key);
             // A single tint behind the whole editor keeps adjacent sections on the same glass.
             string prefix=material.Night?"Night":"";
             var consoleFilm=((Brush)theme[prefix+"ConsoleFilm"]).Clone();
-            consoleFilm.Opacity=.96-.32*material.Transparency/100.0;
+            consoleFilm.Opacity=.85-.45*material.Transparency/100.0;
             window.Resources["ConsoleFilm"]=consoleFilm;
             var edge=((Brush)theme[prefix+"GlassLine"]).Clone();
             edge.Opacity=material.Highlight;window.Resources["GlassLine"]=edge;
@@ -184,7 +190,7 @@ namespace WhaleChat
                 var source=(Brush)theme[prefix+key];
                 if(source==null)continue;
                 var brush=source.Clone();
-                brush.Opacity=1-(key=="SheetFilm"?.10:.58)*material.Transparency/100.0;
+                brush.Opacity=1-(key=="SheetFilm"?.36:.58)*material.Transparency/100.0;
                 window.Resources[key]=brush;
             }
         }

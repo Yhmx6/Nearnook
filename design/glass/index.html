@@ -5895,6 +5895,7 @@ panel.addEventListener('pointerdown',()=>{keyboardReturn=false;});
 wallpaperOpener.onclick = event => {
   keyboardReturn=event.isTrusted && event.detail===0;
   panel.showModal();
+  panel.querySelector('[data-wall][aria-pressed="true"]:not(:disabled)')?.focus({preventScroll:true});
   panel.querySelector('.dialog-foreground').scrollTop = 0;
 };
 panel.querySelector('.close-btn').onclick=()=>panel.close();
@@ -5922,7 +5923,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
     const chatScene = document.querySelector('.chat-column');
     chatScene.id = 'chatScene';
     chatScene.dataset.wcScene = 'chat';
-    const groups = '.seg-group,.compact-nav-tabs,.nav-rail,.desk-sidebar';
+    const groups = '.seg-group,.compact-nav-tabs,.nav-rail,.desk-sidebar,.desk-tabs,.archive-directory';
     const panels = '.proto-bar,.app-window,.archive-sheet,.icon-segments,.composer-card,.msg-bubble,#attachmentChoices,#quickCompanionPopover,.profile-dialog,.modal-sheet,.toast,.glass-marker';
     const settingsPanels = '.desk-content .settings-group';
     const targets = 'button,' + panels + (document.documentElement.classList.contains('desktop-live') ? ','+settingsPanels : '');
@@ -6187,7 +6188,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
       }
     });
     function register(el) {
-      if (registered.has(el) || el.matches('.seg-btn,.compact-tab,.rail-item,.desk-nav-btn,.bare-control,.desktop-text-action,.icon-segments > .glass-marker,.photo-card,.wall-option,.archive-sheet button,.desk-content button,.dialog-foreground button,.sheet-body :is(.subtle-btn,.close-btn),#attachmentChoices button,.index-card,#addAttachmentBtn')) return;
+      if (registered.has(el) || el.matches('.seg-btn,.compact-tab,.rail-item,.desk-nav-btn,.bare-control,.desktop-text-action,.icon-segments > .glass-marker,.photo-card,.wall-option,.archive-sheet[data-collection],.archive-sheet button,.desk-content button,.dialog-foreground button,.sheet-body :is(.subtle-btn,.close-btn),#attachmentChoices button,.index-card,#addAttachmentBtn')) return;
       registered.add(el);
       if (getComputedStyle(el).position === 'static') el.classList.add('wc-anchor');
       el.classList.add('wc-material');
@@ -6212,7 +6213,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
         const dw=vertical ? -stretch*.22 : stretch;
         const dh=vertical ? stretch : -stretch*.22;
         marker.style.transform='translate('+(lerp('x')-dw/2)+'px,'+(lerp('y')-dh/2)+'px) scale('+Math.max(2,lerp('w')+dw)/to.w+','+Math.max(2,lerp('h')+dh)/to.h+')';
-      },{stiffness:450,damping:35});
+      },{stiffness:430,damping:28});
       function move(immediate=false) {
         const btn = group.querySelector(':scope > button.active,:scope > button[aria-pressed="true"],:scope > button[aria-selected="true"]');
         if (!btn || !btn.offsetWidth) return;
@@ -6246,7 +6247,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
       for (const r of records) {
         if (!(r.target instanceof HTMLElement) || r.target.closest('.lg-surface,lg-switch')) continue;
         if (r.type==='attributes') {
-          if (r.target.matches('.seg-btn,.compact-tab,.rail-item,.desk-nav-btn')) tracking.get(r.target.parentElement)?.move();
+          if (r.target.matches('button')) tracking.get(r.target.parentElement)?.move();
           continue;
         }
         const existing=live.get(r.target);

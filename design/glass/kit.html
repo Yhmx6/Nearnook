@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN" data-scene-tone="day">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>晴海琉璃 · WhaleChat 组件母版</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐极光 · WhaleChat 组件母版</title>
 <link rel="stylesheet" href="theme.css"><style>
 * { box-sizing:border-box } html { scroll-padding-top:86px } body { margin:0; color:var(--wc-ink-1); background:#dbeaf8; font:14px/1.55 var(--wc-font-ui) }
 #shellScene { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none }
@@ -142,7 +142,7 @@ label.stack { min-width:0; display:grid; gap:3px; font-size:12px; color:var(--wc
 <nav aria-label="画廊展区"><a href="#tokens">主题令牌</a><a href="#navigation">导航与控件</a><a href="#stories">对话与手记</a><a href="#console">控制台与浮层</a></nav>
 <div class="wc-segmented" role="group" aria-label="海岸光照" id="phase"><button type="button" aria-pressed="true">晴昼海景</button><button type="button" aria-pressed="false">夜航星海</button><button type="button" aria-pressed="false">晨雾</button><button type="button" aria-pressed="false">晚霞</button></div><button type="button" class="wc-btn wc-btn--secondary" id="importWallpaper" title="选择或拖入本地 MP4 / WebM">导入视频</button><input id="wallpaperFile" type="file" accept="video/mp4,video/webm,.mp4,.webm"></div></header>
 <main class="wrap" id="top"><div id="upper">
-<div class="kit-title"><div><h1>晴海琉璃<span lang="en">Sea-Glass &amp; Tide</span></h1></div><aside><strong>鲸鱼娘 · 组件母版画廊</strong><p class="wc-num">v27.5　/　Living Photo</p></aside></div>
+<div class="kit-title"><div><h1>潮汐极光<span lang="en">Boreal Tide &amp; Mist</span></h1></div><aside><strong>鲸鱼娘 · 组件母版画廊</strong><p class="wc-num">v27.5　/　Living Photo</p></aside></div>
 <section class="optical-window" aria-labelledby="opticalTitle">
 <canvas id="specimenCoast" aria-hidden="true"></canvas>
 <header><span class="wc-num">00　/　OPTICS</span><h2 id="opticalTitle">实景海湾折射视窗</h2><p>沿镜片弧面，观察礁岸、雪脊与灯塔倒影的弯折。</p></header>
@@ -152,8 +152,8 @@ label.stack { min-width:0; display:grid; gap:3px; font-size:12px; color:var(--wc
 <figure><div class="specimen specimen-lens" data-wc-glass="lens" data-wc-specimen aria-hidden="true"></div><figcaption><i class="wc-num">L3</i> 水滴凸透镜</figcaption></figure>
 </div></section>
 <section class="sheet wc-stage-sheet" aria-labelledby="tokens"><div class="section-head"><span class="wc-num">01</span><h2 id="tokens">色彩、材质与圆角</h2><i class="rule"></i></div>
-<div class="tokens"><div><h3 class="subtitle">鲸歌海盐蓝</h3><div class="swatches" aria-label="鲸歌海盐蓝，由深至浅"><i style="background:#24435F" title="#24435F"></i><i style="background:#315678" title="#315678"></i><i style="background:#3B668C" title="#3B668C"></i><i style="background:#7EA3C4" title="#7EA3C4"></i><i style="background:#CBE0F4" title="#CBE0F4"></i></div>
-<div class="palette-caption"><span class="wc-num">#3B668C</span><span>主色阶</span></div>
+<div class="tokens"><div><h3 class="subtitle">潮汐极光</h3><div class="swatches" aria-label="潮汐极光，海蓝、冰青、鸢尾与晨桃"><i style="background:#245282" title="#245282"></i><i style="background:#4E9EE2" title="#4E9EE2"></i><i style="background:#7AD7F0" title="#7AD7F0"></i><i style="background:#8E9AF6" title="#8E9AF6"></i><i style="background:#F5B695" title="#F5B695"></i></div>
+<div class="palette-caption"><span class="wc-num">#7AD7F0</span><span>主色阶</span></div>
 <div class="wc-actions"><span class="wc-pill wc-pill--amber" data-dot>手记印记</span><small>书签、剧场与入册印记</small></div></div>
 <div><h3 class="subtitle">三级海玻璃</h3><div class="samples"><div class="wc-stage-sheet sample"><strong>L1</strong>舞台雾面</div><div class="wc-card sample"><strong>L2</strong>浮岛琉璃</div><div class="wc-popover-surface sample"><strong>L3</strong>晶透浮层</div></div><p class="type-line">照片与短笺使用暖白至海蓝的柔雾渐变。</p></div>
 <div><h3 class="subtitle">同心圆角 <small> / px</small></h3><div class="radius"><div><i style="--radius:28px"></i>28</div><div><i style="--radius:24px"></i>24</div><div><i style="--radius:22px"></i>22</div><div><i style="--radius:14px"></i>14</div><div><i style="--radius:8px"></i>8</div><div><i style="border-radius:999px"></i>999</div></div><p class="type-line">更纱黑体 · 霞鹜文楷 · <span class="wc-num">Lora 09:42</span></p></div></div>

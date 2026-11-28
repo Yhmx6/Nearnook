@@ -26,7 +26,7 @@ namespace WhaleChat
         const string Model = "qwen-memory";
         readonly object lifecycle=new object();
         readonly string root;
-        public LocalQwen() : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        public LocalQwen() : this(Environment.GetEnvironmentVariable("WHALECHAT_QWEN_ROOT") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "WhaleChat", "qwen-0.6b-q8-b11404")) {}
         internal LocalQwen(string root) { this.root=root; }
         readonly HttpClient http = new HttpClient(new HttpClientHandler { UseProxy=false, AllowAutoRedirect=false, UseCookies=false })

@@ -18,7 +18,7 @@
 #appWindow #roleplayBanner{border-radius:14px;background:radial-gradient(at left,var(--wc-amber-soft),transparent 72%),var(--wc-crystal);color:var(--wc-ink-1)}
 #appWindow :is(#roleplayBanner,#quickCompanionPopover,#attachmentChoices,.modal-sheet,.profile-dialog) button{border-radius:999px}
 #appWindow :is(.composer-card,.msg-bubble,.archive-sheet[data-collection],.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item){
-  color:var(--wc-ink-1)!important;border-radius:22px!important;border:1px solid var(--wc-border)!important;
+  color:var(--wc-ink-1)!important;border-radius:22px!important;border:1px solid transparent!important;
   background:var(--wc-island)!important;box-shadow:var(--wc-shoulder)!important;
   backdrop-filter:var(--wc-optics,blur(7px) saturate(1.45))}
 #appWindow :is(.composer-card,.archive-sheet[data-collection],#threadSelection)> .lg-surface{visibility:hidden}
@@ -29,7 +29,7 @@
 #appWindow :is(.composer-card #draftInput,.composer-card .composer-toolbar button,.bubble-text){color:var(--wc-ink-1)!important}
 #appWindow #draftInput::placeholder{color:var(--wc-ink-2)!important}
 #appWindow .composer-card :is(#quickCompanionBtn,#addAttachmentBtn){border-radius:999px}
-#appWindow .composer-card #sendBtn{width:34px;height:34px;min-width:34px;padding:7px;display:grid;place-items:center;border-radius:50%!important;color:white!important;background:linear-gradient(165deg,#5282ac,#3b668c 52%,#2f5475)!important;box-shadow:var(--wc-shoulder)}
+#appWindow .composer-card #sendBtn{width:34px;height:34px;min-width:34px;padding:7px;display:grid;place-items:center;border-radius:50%!important;color:white!important;background:var(--wc-primary-fill)!important;box-shadow:var(--wc-shoulder)}
 #appWindow .composer-card #sendBtn:is([aria-label*="停止"],[aria-label*="取消"]){background:linear-gradient(150deg,#bf6a70,#93464e)!important}
 #appWindow .archive-sheet[data-collection]{border-radius:28px!important;background:var(--wc-stage)!important}
 #appWindow .collection-rows .photo-card{padding:8px;background:var(--wc-media-film)!important}
@@ -43,18 +43,24 @@
 #appWindow :is(.entry-prose,.photo-card-caption){font-family:var(--wc-font-prose);color:var(--wc-ink-1)}
 #appWindow :is(#quickCompanionPopover,#attachmentChoices,#avatarProfileDialog,#wallpaperDialog,#modalSheet,#toast){
   border-radius:26px!important;background:var(--wc-popup-base,var(--wc-crystal))!important;color:var(--wc-ink-1)!important;
-  border:1px solid var(--wc-border);box-shadow:var(--wc-shoulder),0 12px 36px #112e4828;backdrop-filter:var(--wc-optics,blur(22px) saturate(1.4))}
+  border:1px solid var(--wc-border);box-shadow:var(--wc-shoulder),0 12px 36px #112e4828;backdrop-filter:var(--wc-optics,blur(28px) saturate(1.75))}
 #appWindow :is(#quickCompanionPopover,#attachmentChoices,#avatarProfileDialog,#wallpaperDialog,#modalSheet)> .lg-surface{visibility:hidden}
-:root{--wc-popup-base:linear-gradient(150deg,rgba(250,253,255,.96),rgba(231,243,252,.94))}
-:is([data-scene-tone=night],[data-scene-tone=dusk]){--wc-popup-base:linear-gradient(150deg,rgba(39,61,90,.97),rgba(20,37,60,.95))}
+:root{--wc-popup-base:linear-gradient(150deg,rgba(250,253,255,.72),rgba(232,243,255,.60) 58%,rgba(234,232,255,.56))}
+:is([data-scene-tone=night],[data-scene-tone=dusk]){--wc-popup-base:linear-gradient(150deg,rgba(39,61,90,.72),rgba(20,37,60,.60))}
 :is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.index-name,.index-time,.index-excerpt,.index-meta,.chat-header,.chat-header button,.subview-header,.subview-title,.archive-directory,.archive-directory button,.photo-card-title,.diary-body,.photo-card-foot,.modal-title,.wall-note,.wall-option,.wall-option span,.quick-actions button,.quick-section strong,#chatHeaderName,#chatHeaderSub,#roleplayBanner button,.desk-sections button,.seg-btn,.entry-prose){color:var(--wc-ink-1)!important}
-:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row.user .msg-bubble{background:linear-gradient(150deg,rgba(52,87,122,.9),rgba(27,53,81,.86))!important}
-:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.composer-card,.msg-row.bot .msg-bubble){background:linear-gradient(145deg,rgba(41,64,92,.89),rgba(24,41,65,.82))!important}
+:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row.user .msg-bubble{background:var(--wc-accent-surface)!important}
+:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.composer-card,.msg-row.bot .msg-bubble){background:var(--wc-island)!important}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){#appWindow [data-wc-glass]{backdrop-filter:none!important}}
 
 .album-entry{min-width:0;position:relative}.album-entry>.photo-card{width:100%}
 .album-entry>.msg-source{position:absolute;bottom:18px;right:12px}
 .album-entry .photo-card-foot{padding-inline-end:calc(4em + 34px)}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .album-entry .photo-card-foot{
+  color:var(--wc-ink-1)
+}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.diary-card,.reading-card) .photo-card-foot{
+  color:#523318
+}
 #appWindow .collection-rows .msg-source{
   display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
   height:26px;padding:4px 12px;line-height:1;white-space:nowrap
@@ -71,7 +77,7 @@ html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow{
   --lg-tint:rgba(17,34,55,.15);--ink-secondary:#c4d6e8;--accent-ink:#d8ecff
 }
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.nav-rail,.index-pane,.compact-nav,.desk-sections,.chat-header,.subview-header){
-  background:linear-gradient(150deg,rgba(35,57,82,.94),rgba(20,38,61,.88))!important;color:#f0f6fc;text-shadow:none
+  background:var(--index-film)!important;color:#f0f6fc;text-shadow:none
 }
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.rail-item,.search-box input,#futurePartnersToggle,.index-card,.window-controls button,.compact-nav button,.index-query,.wall-option,.dialog-foreground,.chat-header button){
   color:#eaf4fd!important;text-shadow:none
@@ -99,20 +105,149 @@ html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.desk-tab
 /* The refractive dock supplies its own film at every phase. */
 #appWindow .composer-card[data-wc-glass]::before{content:none}
 
-@media not (forced-colors:active) {
-  :root {
-    --rail-film:linear-gradient(180deg,rgba(242,248,255,.56),rgba(230,241,252,.48));
-    --rail-label-shadow:0 1px 3px rgba(255,255,255,.88)
+
+:root {
+  --rail-film:linear-gradient(165deg,rgba(244,251,255,.52),rgba(220,235,252,.38));
+  --index-film:linear-gradient(160deg,rgba(242,249,255,.46),rgba(224,239,252,.28));
+  --header-film:linear-gradient(180deg,rgba(244,250,255,.52),rgba(234,244,255,.28) 76%,rgba(234,244,255,.04));
+  --caption-halo:0 1px 3px rgba(255,255,255,.88);
+}
+:root:is([data-scene-tone=night],[data-scene-tone=dusk]) {
+  --rail-film:linear-gradient(160deg,rgba(22,38,64,.56),rgba(16,28,48,.42));
+  --index-film:var(--rail-film);
+  --header-film:linear-gradient(180deg,rgba(18,32,56,.58),rgba(16,28,50,.32) 78%,rgba(16,28,50,.04));
+  --caption-halo:0 1px 3px #112238;
+}
+#appWindow :is(.nav-rail,.index-pane,.desk-sidebar,.desk-sections,.chat-header,.subview-header,.compact-nav,.chat-filter-bar) {
+  border:0!important;backdrop-filter:blur(22px) saturate(165%);
+}
+:root #appWindow .nav-rail {background:var(--rail-film)!important}
+:root #appWindow .index-pane {background:var(--index-film)!important}
+#appWindow :is(.nav-rail,.index-pane,.desk-sidebar){box-shadow:8px 0 24px -14px rgba(16,38,68,.14)}
+html:root #appWindow :is(.chat-header,.subview-header,.compact-nav,.chat-filter-bar,.desk-sections){
+  background:var(--header-film)!important;box-shadow:none!important;
+}
+#appWindow :is(.rail-label,.desk-version,.archive-directory,.msg-meta){text-shadow:var(--caption-halo)}
+#appWindow .index-search-wrap{border-bottom:0!important;padding:12px 12px 6px}
+#appWindow .index-search-wrap .search-box{
+  border-radius:999px;background:var(--rail-film);backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 var(--wc-nav-rim),0 4px 12px -6px #142c4c1a;padding:0 12px;
+}
+#futurePartnersToggle,#appWindow :is(.diary-card+.diary-card,.persona-card+.persona-card,.timeline-item+.timeline-item,.quick-section+.quick-section,.popover-body p,.profile-thought){border-top:0!important}
+#appWindow .icon-segments>.seg-btn+.seg-btn::after,#attachmentChoices button+button::after,.profile-facts>div+div::before{display:none!important}
+#appWindow :is(.persona-card,.reading-card){border-left:0!important}
+#appWindow .collection-rows :is(.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item),
+#appWindow .archive-sheet[data-collection],#appWindow .composer-card,#appWindow .msg-bubble {
+  box-shadow:var(--wc-shoulder),0 12px 28px -12px rgb(18 42 72 / .16)!important;
+}
+/* Keep smooth photographic gradients continuous across nested reading surfaces. */
+#appWindow .archive-sheet[data-collection],
+#appWindow .collection-rows :is(.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item){
+  backdrop-filter:var(--archive-frost,blur(22px) saturate(168%))!important;
+}
+@media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){
+  #appWindow .composer-card,#appWindow #messageList .msg-row .msg-bubble{
+    backdrop-filter:blur(18px) saturate(165%) var(--wc-optics,brightness(1))!important;
   }
-  :root:is([data-scene-tone=night],[data-scene-tone=dusk]) {
-    --rail-film:rgba(16,30,50,.62);
-    --rail-label-shadow:none
-  }
-  @media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) {
-    :root #appWindow :is(.nav-rail,.desk-docked .desk-sections) {
-      background:var(--rail-film)!important;
-      backdrop-filter:blur(18px) saturate(145%)
+}
+#appWindow :is(#wallpaperDialog,#avatarProfileDialog,#quickCompanionPopover,#attachmentChoices,#modalSheet,#toast){
+  backdrop-filter:blur(28px) saturate(175%);
+}
+#appWindow .msg-bubble::before,#appWindow .timeline-item>.wc-card-edge,
+#appWindow :is(.photo-card,.diary-card,.reading-card,.persona-card,.archive-sheet[data-collection],.composer-card)::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+  background:radial-gradient(90px at var(--wc-light-x,-250px) var(--wc-light-y,-250px),rgb(255 255 255 / var(--wc-glint,0)),transparent),var(--wc-rim);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+}
+#appWindow .timeline-item::before{width:2px;border-radius:2px;background:linear-gradient(180deg,#7ad7f01f,#6e9ef285,#a294f62e)}
+#appWindow .timeline-item::after{background:linear-gradient(135deg,#64d2ff,#7a78e4);box-shadow:0 0 0 4px #7ad7f038}
+#appWindow :is(.desk-tabs,.archive-directory,.nav-rail,.icon-segments,.compact-nav-tabs)>.glass-marker {
+  display:block!important;pointer-events:none;z-index:0;background:var(--wc-bead)!important;
+  box-shadow:var(--wc-shoulder),0 6px 16px -6px #4078c848!important;
+}
+#appWindow .nav-rail>.glass-marker{border-radius:16px!important}
+#appWindow :is(.archive-directory,.desk-tabs,.nav-rail)>button{position:relative;z-index:1}
+#appWindow :is(.archive-directory,.desk-tabs,.nav-rail)>button:is(.active,[aria-pressed=true]){
+  background:transparent!important;box-shadow:none
+}
+#appWindow :is(#coastPhasePicker,.preset-strip)::before{background:var(--wc-bead);transition-timing-function:cubic-bezier(.22,1.28,.36,1)}
+@keyframes wcPageReveal{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:none}}
+@keyframes wcHeaderReveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes wcCardCascade{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes wcMistBloom{from{opacity:0;transform:translateY(6px) scale(.95)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  html:not([data-motion=reduced]) #appWindow{
+    --rise:cubic-bezier(.22,1,.36,1);--rebound:cubic-bezier(.34,1.56,.64,1);
+    .view-panel.active{animation:wcPageReveal 250ms var(--rise)}
+    .view-panel.active>.subview-header{animation:wcHeaderReveal 210ms var(--rise)}
+    .collection-rows>[style*="--item-i"]{animation:wcCardCascade 180ms var(--rise) calc(var(--item-i)*10ms) backwards}
+    :is(#wallpaperDialog,#avatarProfileDialog)[open],#modalBackdrop.open>#modalSheet,:is(#quickCompanionPopover,#attachmentChoices):not([hidden]){animation:wcMistBloom 220ms cubic-bezier(.22,1.18,.36,1)}
+    :is(.rail-item,.rail-avatar-btn,.seg-btn,.archive-directory button,.msg-source,.desktop-text-action,#headerModelPill,.composer-toolbar button,#quickCompanionPopover button,.wall-option,.wc-btn,button.wc-pill){
+      transition:transform 220ms var(--rebound),background-color 160ms,box-shadow 180ms,color 150ms;
+      &:hover:not(:disabled){transform:translateY(-1px) scale(1.02)!important}
+      &:active:not(:disabled){transform:translateY(.5px) scale(.95)!important}
     }
+    #sendBtn:hover:not(:disabled){transform:scale(1.07)!important;box-shadow:0 4px 16px #5886da88}
+    #sendBtn:active:not(:disabled){transform:scale(.91)!important}
+    .photo-card:hover{transform:translateY(-2px)}
   }
-  #appWindow :is(.rail-label,.desk-version){text-shadow:var(--rail-label-shadow)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  :root{--archive-frost:none;--header-film:var(--wc-stage);--index-film:var(--wc-stage);--rail-film:var(--wc-stage);--wc-popup-base:var(--wc-crystal)}
+  #appWindow :is([data-wc-glass],.index-pane,.nav-rail,.chat-header,.desk-sections,.search-box,.msg-bubble,.archive-sheet,.collection-rows>*,.compact-nav,.subview-header){backdrop-filter:none!important}
+}
+
+/* Keep the local text backing independent of the full-width photographic veil. */
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.rail-label,.desk-version,.subview-desc,.desktop-text-action,.msg-meta,.msg-meta span){color:var(--wc-ink-1)!important}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #draftInput::placeholder{color:var(--wc-ink-1)!important}
+#appWindow .msg-meta{align-self:flex-start;width:fit-content;position:relative;isolation:isolate}
+#appWindow .msg-row.user .msg-meta{align-self:flex-end}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .msg-meta::before{
+  content:"";position:absolute;inset:-2px -4px;z-index:-1;pointer-events:none;border-radius:999px;
+  background:rgba(246,251,255,.62);filter:blur(3px);
+}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row.user .msg-bubble{
+  background-color:rgba(13,25,46,.56)!important;
+}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .nav-rail>.glass-marker{
+  background:linear-gradient(145deg,rgba(55,88,125,.64),rgba(29,49,80,.48))!important;
+}
+
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .nav-rail{
+  background-color:rgba(241,249,255,.26)!important;
+}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(#futurePartnersToggle,#chatHeaderSub){
+  color:var(--wc-ink-1)!important;
+}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.composer-card,.msg-bubble){
+  background-color:rgba(246,250,255,.24)!important;
+}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.nav-rail,.index-pane,.chat-header,.composer-card){
+  background-color:rgba(10,22,43,.36)!important;
+}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .msg-row .msg-bubble{
+  background-color:rgba(13,25,46,.50)!important;
+}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .rail-item.active>.lg-surface {visibility:hidden}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.msg-meta,.date-divider)::before{
+  content:"";position:absolute;inset:-3px -7px;z-index:-1;border:0;pointer-events:none;
+  border-radius:999px;background:rgba(12,24,44,.67);filter:blur(3px);
+}
+#appWindow .date-divider{position:relative;isolation:isolate}
+#appWindow .desk-version{background:var(--rail-film);border-radius:12px;width:fit-content}
+
+/* The marker owns its bead. A second legacy lens would whiten the night selection. */
+#appWindow :is(.nav-rail,.desk-tabs,.archive-directory,.icon-segments,.compact-nav-tabs)>.glass-marker>.lg-surface{display:none}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .rail-label,
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .bubble-text:not(:empty){
+  position:relative;isolation:isolate;color:var(--wc-ink-1)!important;
+}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.rail-label,.bubble-text:not(:empty))::before{
+  content:"";position:absolute;inset:-3px -5px;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:rgb(12 24 44 / .42);filter:blur(3px);
+}
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none){
+  html:not([data-motion=reduced]) #appWindow :is(.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item,.msg-bubble):hover{
+    box-shadow:var(--wc-shoulder),0 12px 26px -10px #486cb553!important;
+  }
 }

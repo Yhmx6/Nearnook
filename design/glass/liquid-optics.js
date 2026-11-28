@@ -184,12 +184,12 @@
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-wc-glass']});
   reduce.addEventListener('change',()=>mounted.forEach((_,el)=>enqueue(el)));
 
-  const reflective='.wc-card,.wc-btn,.wc-topbar,.wc-composer,[data-wc-specimen]';
+  const reflective='.wc-card,.wc-btn,.wc-topbar,.wc-composer,[data-wc-specimen],.msg-bubble,.composer-card,.photo-card,.reading-card,.diary-card,.persona-card,.timeline-item,.composer-toolbar button,.msg-source';
   let lit=[],pointer=null,lightFrame=0;
   function relight() {
     lightFrame=0;
     const next=[];
-    if(pointer && !motion.matches && !reduce.matches) {
+    if(pointer && document.documentElement.dataset.motion!=="reduced" && !motion.matches && !reduce.matches) {
       let node=document.elementFromPoint(pointer.x,pointer.y)?.closest(reflective);
       while(node) {
         const rect=node.getBoundingClientRect();

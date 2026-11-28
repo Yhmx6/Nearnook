@@ -4,7 +4,8 @@ $root=Split-Path $PSScriptRoot -Parent
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase
 $bin=(Resolve-Path (Join-Path $root $Binary)).Path
 $null=[Reflection.Assembly]::LoadFrom($bin)
-$dir=Join-Path $root ('build/navigation-layout-'+[guid]::NewGuid().ToString('N'))
+$layoutRoot=if($env:WHALECHAT_TEST_ROOT){$env:WHALECHAT_TEST_ROOT}else{Join-Path $root 'build'}
+$dir=Join-Path $layoutRoot ('navigation-layout-'+[guid]::NewGuid().ToString('N'))
 $store=[WhaleChat.ChatStore]::new((Join-Path $dir 'conversation.json'));$rows=$store.Load()
 foreach($i in 1..36){
  $m=[WhaleChat.Message]::new($true,("上周一起整理的观察笔记，第 {0:D2} 页。" -f $i));$m.Branch=("观察笔记 {0:D2}" -f $i)
@@ -96,6 +97,6 @@ try{
  }
  Click $w ChatNav;Check ($w.FindName('Draft').Text -eq '未发送的观察笔记') '反复调整宽度并返回聊天仍保留草稿'
 }finally{$w.Close()}
-[ordered]@{binary=(Get-FileHash $bin).Hash;displayScale=$device;renderScales=@(1,1.5,2);images=$dir;checks=$checks.ToArray()}|ConvertTo-Json -Depth 6|Set-Content -Encoding UTF8 (Join-Path $root ("build/DesktopNavigation-"+$Tag+".json"))
+[ordered]@{binary=(Get-FileHash $bin).Hash;displayScale=$device;renderScales=@(1,1.5,2);images=$dir;checks=$checks.ToArray()}|ConvertTo-Json -Depth 6|Set-Content -Encoding UTF8 (Join-Path $layoutRoot ("DesktopNavigation-"+$Tag+".json"))
 Write-Host $dir;Write-Host ($checks.Count.ToString()+' checks')
 if(@($checks|Where-Object {!$_.pass}).Count){exit 1}
