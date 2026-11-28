@@ -8,7 +8,7 @@
 <script id="project-data" type="application/json">
 {
   "name": "大肥鱼",
-  "version": "0.62-glass26-review",
+  "version": "0.68.1-glass28",
   "date": "2026-11-28",
   "goal": "与同一位鲸鱼娘长期相处。她有自己的喜恶和未完成的小事，会根据真实经历改变，也会在你需要的时候让开。桌面、手机和外设共享这段关系。",
   "phases": [
@@ -474,6 +474,15 @@
       "从有记忆的聊天伙伴，走到能形成喜恶、选择行动、根据结果学习的同一位鲸鱼娘。",
       [
         [
+          "life-glass28-assembly",
+          "UI v28 · 晴海琉璃正式桌面",
+          "done",
+          "聊天、手记、成长与控制台随同一片海景切换；切入原生表单时保留当前摄影帧。",
+          "四张真实摄影底片、逐景 WebGL2/Canvas 微动、原生视频、IndexedDB 和 WebView2 共用壁纸；WPF 以动态资源和三态 CheckBox 呈现同一主题。",
+          "Build.cmd：主程序、PowerShellTests 均为零警告零错误。根目录与 Release 输出的 21 个网页、脚本、样式、照片、目录及字体文件逐字节一致。八景正式窗口截图已复核；指定六项回归均 Exit 0。 终审补丁在隔离存档重拍八景，GlassDesktopSmoke 再次通过。",
+          "终审修订完成，待归档。"
+        ],
+        [
           "identity-ledger",
           "01　稳定身份与定向遗忘",
           "done",
@@ -742,6 +751,15 @@
           "从系统选择照片发送，查看聊天大图，重启后打开同一张照片的手记。进入模型面板，切换四种协议与三态识图，保存后回到聊天。",
           "隔离桌面实测通过，待发预览、已发送外置图片和相册均完成解码，浏览器未报告 CSP 违规。海岸列车与雾蓝流纹可切换，两款字体成功加载。阶段 A、C 和可选界面回归通过。",
           "实机截图 build/v25-glass-restored.png。模型面板、构建日志、存储基准与回放记录在 build/glass25-restore/。"
+        ],
+        [
+          "life-glass27-kit",
+          "UI v27.5 · 实景摄影动态壁纸",
+          "done",
+          "在同一组弧面镜片下切换晴海礁湾、星潮灯塔、晨雾雪岭和暮色蓝调，预览照片微动或自选实景视频。",
+          "独立组件画廊。WebGL2 使用逐景摄影遮罩，Canvas 2D 提供降级。同名 MP4/WebM 或拖入的本地视频可接替照片。",
+          "Edg/158.0.4370.45 实拍。四时 1306 个可见文字区段通过 AA，最低 4.81∶1。360、390、768、1320 CSS px 均无横向溢出，控制台错误 0。两帧对照中三处海面与一处晨雾发生变化，八处地形采样差值均为 0。",
+          "用户已确认 v27.5 实景与组件母版，继续使用同一设计系统维护正式桌面端。"
         ],
         [
           "life-glass26-polish",
@@ -1631,9 +1649,67 @@
       "Conductor 首轮视觉反馈修复",
       "正式宿主、窄窗布局、旧版玻璃契约和 v26 专项均已复跑。实拍 01 至 07；新增真实指针与键盘焦点、程序化分区高亮、记忆子导航隐藏、夜间底膜及浮层开关断言。见 build/v26-polish/conductor-review/。",
       "life-glass26-polish"
+    ],
+    [
+      "2026-11-28",
+      "v27 第一阶段 · 晴海琉璃组件母版",
+      "交付独立主题与四展区画廊，三张晴昼、夜航高清实拍已生成。正式聊天壳与原生业务页面维持 v26。",
+      "life-glass27-kit"
+    ],
+    [
+      "2026-11-28",
+      "v27.2 · 光学折射与烟熏蓝夜航",
+      "独立画廊完成真实背景折射、镜片陈列带与亮云下的文字复测。截图已覆盖为 Edge GPU 合成实拍，等待视觉确认。",
+      "life-glass27-kit"
+    ],
+    [
+      "2026-11-28",
+      "v27.3 · 弯月面折射与圆润包边",
+      "在 v27.2 晴昼审阅图中复核了旧内框，完成整幅先柔化再位移、线性 RGB 合成与四时实测。已覆盖三张母版。",
+      "life-glass27-kit"
+    ],
+    [
+      "2026-11-28",
+      "v27.4 · 单层柔雾手记",
+      "完成手记卡、引文和目录选中态的渐变改造，更新三张全景及双卡特写。四时文字、布局与光学回归均通过。",
+      "life-glass27-kit"
+    ],
+    [
+      "2026-11-28",
+      "v27.5 · 实景动态摄影",
+      "实景画廊、四张 1980px 宽实拍、视频导入与光学回放、四时可读性及 Seedance 离线验收完成。等待视觉审阅。",
+      "life-glass27-kit"
+    ],
+    [
+      "2026-11-28",
+      "v28 · 正式桌面拼装",
+      "Web 三页、WPF 控制台、原生视频持久化与资源复制已接入，运行隔离回归。",
+      "life-glass28-assembly"
+    ],
+    [
+      "2026-11-28",
+      "v28 · 八景与全套回归验收",
+      "正式桌面八景与跨启动入口的视频恢复通过，双工程零警告零错误。六项回归退出码均为 0，等待视觉终审。",
+      "life-glass28-assembly"
+    ],
+    [
+      "2026-11-28",
+      "v28 · 终审微距收口",
+      "重建主工程与测试工程均为零警告、零错误。隔离存档实拍八景并复核，GlassDesktopSmoke 退出码 0。",
+      "life-glass28-assembly"
     ]
   ],
   "nextSteps": [
+    [
+      "life",
+      "life-glass28-assembly",
+      "正式桌面八景",
+      "实景壁纸、书信式手记和原生控制台",
+      "P0",
+      "待视觉终审",
+      "审阅 build/v28-super-assembly 的八张正式窗口截图。",
+      "以 Conductor 意见决定归档"
+    ],
     [
       "life",
       "life-glass26-polish",
@@ -2272,6 +2348,52 @@
       ]
     ],
     "details": {
+      "life-glass27-kit": {
+        "depends": "四张本地 JPEG、WebGL2 或 Canvas 2D、浏览器原生视频与既有玻璃折射。tools/打开实景画廊.cmd 启动仅回环地址的 Node.js 预览。",
+        "effort": "独立 Edge 临时配置验证画廊；交付范围为组件母版。",
+        "notes": [
+          [
+            "旧图对照",
+            "用户审阅的 v27-2-01-day-optics.png 与修改前 01 晴昼截图的 SHA-256 一致。放大同一区域对照三枚镜片内侧与桥面。"
+          ],
+          [
+            "光学实现",
+            "p=3.6 超椭圆及解析法向。内部等值线连续收拢，弯月面曲线进入平坦区时一、二阶斜率趋零，轮廓外 1.5px 平滑归零。统一高斯柔化后分三通道位移，以 arithmetic 相加。https://www.w3.org/TR/filter-effects-1/#feCompositeElement"
+          ],
+          [
+            "像素复测",
+            "核查 49 个可见组件、32 张不同贴图，采样 64 条边缘剖面。三种样片的实渲染斜轨在旧 15px 区域两侧逐像素采样，相邻列等效线宽变化最大 0.256 CSS px。"
+          ],
+          [
+            "柔雾改造",
+            "摘除独立内衬。日期徽章与卡片左上微光承载琥珀色，引文使用 8px 局部磨砂和水平渐隐背景。照片底部 10px 渐隐衔接题注。背景滤镜参考 https://developer.mozilla.org/en-US/docs/Web/CSS/backdrop-filter 。"
+          ],
+          [
+            "v27.4 四时回放",
+            "Edg/158.0.4370.45；四种海景共 1293 个可见文本区段，最低 4.74∶1，均达到对应 WCAG AA 标准。四种海景各测试 360、390、768、1320 CSS px，零横向溢出、零控制台报错。"
+          ],
+          [
+            "v27.4 可重复验收",
+            "运行 node tests/CaptureThemeKit.cjs。build/v27-kit/ 内实拍为 01-kit-tokens-nav-controls-day.png（1980 × 1650）、02-kit-cards-composer-console-day.png（1980 × 1557）、03-kit-night-coast-showcase.png（1980 × 2942）、04-closeup-note-and-photo.png（1200 × 606）。04 从 02 的原始像素裁出。分场验收见 optics-audit.json。"
+          ],
+          [
+            "v27.5 实现与外部接口",
+            "视频源、照片微动与折射样片共用帧源；默认使用本地照片。Seedance 常规命令在显式运行时调用方舟；测试仅使用离线桩。官方接口 https://www.volcengine.com/docs/82379/1520757 。"
+          ],
+          [
+            "摄影与原生视频回放",
+            "node tests/CaptureThemeKit.cjs 使用独立临时浏览器。0 与 1.8 秒的 16×16 原片像素差绝对值之和：晴昼 4110、夜间倒影 2543、晨雾 380、晚霞 8056。每景另取两处固定地形对照，均为 0。Canvas 2D 回退、水面像素变化、本地 WebM 拖放、场景文件自动发现、降低动效和隐藏页面暂停均通过。在同一视频帧切换折射位移，镜缘显著变化占 79.1%，中央对照差 0。"
+          ],
+          [
+            "摄影实拍与可读性",
+            "Edg/158.0.4370.45 实拍。四时 1306 个可见文字区段通过 AA，最低 4.81∶1。360、390、768、1320 CSS px 均无横向溢出，控制台错误 0。两帧对照中三处海面与一处晨雾发生变化，八处地形采样差值均为 0。 详见 build/v27-kit/optics-audit.json。01-kit-tokens-nav-controls-day.png（1980 × 1650），02-kit-cards-composer-console-day.png（1980 × 1557），03-kit-night-coast-showcase.png（1980 × 2942），04-closeup-note-and-photo.png（1980 × 1000）。双卡以独立高像素密度直接取景。"
+          ],
+          [
+            "方舟离线协议验收",
+            "node tests/SeedanceWallpaper.mjs 覆盖四张实际底片的 Base64、首帧／首尾帧、轮询、无授权头下载与失败时保留旧视频。--help 与 --dry-run 无密钥成功。线上付费生成与成片首尾衔接未执行。"
+          ]
+        ]
+      },
       "life-glass26-polish": {
         "depends": "复用 WebView2、CompanionSession、SlowReading 与 WPF。快捷入口沿用角色 Token、回访来源 ID 和事务锁。",
         "effort": "实机和回归仅使用隔离数据。没有使用真实云模型或用户个人存档。",
@@ -3051,6 +3173,40 @@
           [
             "后续",
             "剩余两组缺少用户所说的缆车、吊车等画面依据。下一步可单独评估重新核对原图的收益、延迟与成本。"
+          ]
+        ]
+      },
+      "life-glass28-assembly": {
+        "depends": "复用 v27.5 光学母版、既有 WebView2 宿主与 CompanionSession。",
+        "effort": "聚焦界面与资源生命周期。所有实机测试使用隔离存档。",
+        "notes": [
+          [
+            "运行路径",
+            "WhaleChat.exe 默认打开 design/glass/index.html。复制到发行目录的 CSS、JS、壁纸和本地字体由 WhaleChat.csproj 管理。"
+          ],
+          [
+            "可重跑",
+            "powershell -NoProfile -ExecutionPolicy Bypass -File tests/Glass26-Polish.ps1 -SeaGlass。脚本通过 WebView2 和原生窗口捕捉，检查两个真实启动入口之间的视频恢复。"
+          ],
+          [
+            "实景与持久化",
+            "晴昼／夜航聊天、背景面板、实景相册、日记与共读、成长、角色与模型控制台共八景，产物与日志在 build/v28-super-assembly/。用根目录程序导入真正可解码的隔离 WebM，进入控制台暂停、返回续播；退出后改用 bin/Release/net8.0-windows/WhaleChat.exe，同一隔离配置恢复播放。媒体实际回放采用 WebM。"
+          ],
+          [
+            "回归记录",
+            "GlassDesktopSmoke、Glass25-Restore、DesktopNavigationLayout、ProfileDesktop、RoleplayDesktop、MilestoneC-DotNet8AndStorage 全部成功。桌面导航覆盖 49 项。见 results.json、Build.log、Capture.log 和 packaged-assets.json。"
+          ],
+          [
+            "视觉修订",
+            "实拍中发现夜间侧栏与输入坞旧浅色膜干扰白字。已收拢日夜底膜、保留一次折射并重拍；背景弹窗显示五个时段、本地图片／视频入口及原有玻璃调节。"
+          ],
+          [
+            "接口资料",
+            "浏览器使用 IndexedDB 保存本地媒体 Blob，WPF 拨杆沿用 CheckBox 原生三态和 UI Automation。https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API ；https://learn.microsoft.com/en-us/dotnet/desktop/wpf/controls/checkbox-styles-and-templates"
+          ],
+          [
+            "终审微距收口",
+            "导航栏和控制台分区栏增加昼夜磨砂底膜，日间标签增加浅色文字光晕。手记「定位原话」按钮左右留白 12px、高 26px。八景实拍位于 build/v28-super-assembly，04、05 可复核手记按钮，01、07、08 可复核侧栏小字。"
           ]
         ]
       }

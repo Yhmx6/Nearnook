@@ -4,33 +4,52 @@
   <SolidColorBrush x:Key="DisclosureRest" Color="#30F8FBFE"/>
   <SolidColorBrush x:Key="CutLine" Color="#44455F77"/>
   <LinearGradientBrush x:Key="ConsoleFilm" StartPoint="0,0" EndPoint="0.25,1">
-    <GradientStop Color="#F8F5F9FC" Offset="0"/>
-    <GradientStop Color="#ECE4EDF5" Offset="1"/>
+    <GradientStop Color="#CCF0F6FC" Offset="0"/>
+    <GradientStop Color="#BFE0EEF9" Offset="1"/>
   </LinearGradientBrush>
-  <SolidColorBrush x:Key="Ink" Color="#22282D"/>
-  <SolidColorBrush x:Key="SecondaryInk" Color="#474E54"/>
-  <SolidColorBrush x:Key="AccentInk" Color="#34536D"/>
-  <SolidColorBrush x:Key="WarningInk" Color="#824523"/>
+  <SolidColorBrush x:Key="Ink" Color="#1D2B3A"/>
+  <SolidColorBrush x:Key="SecondaryInk" Color="#3E556B"/>
+  <SolidColorBrush x:Key="AccentInk" Color="#24435F"/>
+  <SolidColorBrush x:Key="WarningInk" Color="#8E3B42"/>
   <SolidColorBrush x:Key="HoverFilm" Color="#B4D8E6F5"/>
   <SolidColorBrush x:Key="PressFilm" Color="#C1BCD2E9"/>
   <SolidColorBrush x:Key="FieldFilm" Color="#BFF6F9FC"/>
   <SolidColorBrush x:Key="PopupFilm" Color="#F6EDF3F9"/>
-  <SolidColorBrush x:Key="GlassLine" Color="#62FFFFFF"/>
-  <SolidColorBrush x:Key="SelectedFilm" Color="#A5C1D6ED"/>
+  <LinearGradientBrush x:Key="GlassLine" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#F2FFFFFF" Offset="0"/><GradientStop Color="#449ABCE0" Offset=".5"/><GradientStop Color="#A8CBE2F6" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="PrimaryBrush" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#5282AC" Offset="0"/><GradientStop Color="#3B668C" Offset=".5"/><GradientStop Color="#2F5475" Offset="1"/></LinearGradientBrush>
+  <SolidColorBrush x:Key="PrimaryInk" Color="White"/>
+  <LinearGradientBrush x:Key="SelectedFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#EFF7FD" Offset="0"/><GradientStop Color="#D9EAF8" Offset=".5"/><GradientStop Color="#C5DFF2" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="PaneFilm" StartPoint="0,0" EndPoint="1,1">
     <GradientStop Color="#ADF5F9FD" Offset="0"/><GradientStop Color="#72DFEAF6" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="SheetFilm" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Color="#D8FCFDFF" Offset="0"/><GradientStop Color="#B8EBF2FA" Offset="1"/>
+    <GradientStop Color="#E8FFFFFF" Offset="0"/><GradientStop Color="#CFE3F2FA" Offset="1"/>
   </LinearGradientBrush>
   <LinearGradientBrush x:Key="ControlFilm" StartPoint="0,0" EndPoint="0.5,1">
     <GradientStop Color="#A4FFFFFF" Offset="0"/><GradientStop Color="#52DFEAF6" Offset="1"/>
   </LinearGradientBrush>
+  <SolidColorBrush x:Key="NightInk" Color="#F0F6FC"/>
+  <SolidColorBrush x:Key="NightSecondaryInk" Color="#B8CBE0"/>
+  <SolidColorBrush x:Key="NightAccentInk" Color="#D8ECFF"/>
+  <SolidColorBrush x:Key="NightWarningInk" Color="#FFB8BD"/>
+  <SolidColorBrush x:Key="NightWorkspaceFilm" Color="#C11A304A"/>
+  <SolidColorBrush x:Key="NightDisclosureRest" Color="#342E4763"/>
+  <SolidColorBrush x:Key="NightFieldFilm" Color="#DF263E59"/>
+  <SolidColorBrush x:Key="NightPopupFilm" Color="#FA203750"/>
+  <SolidColorBrush x:Key="NightHoverFilm" Color="#D0436586"/>
+  <SolidColorBrush x:Key="NightPressFilm" Color="#D9557390"/>
+  <SolidColorBrush x:Key="NightCutLine" Color="#557899B7"/>
+  <LinearGradientBrush x:Key="NightGlassLine" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#B8E2F2FF" Offset="0"/><GradientStop Color="#247CB6E0" Offset="0.5"/><GradientStop Color="#6BFFD89A" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="NightConsoleFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D9223856" Offset="0"/><GradientStop Color="#D0162B46" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="NightSheetFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#E829425E" Offset="0"/><GradientStop Color="#DC1B304A" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="NightPaneFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#CB203850" Offset="0"/><GradientStop Color="#C61B304A" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="NightSelectedFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#CF496984" Offset="0"/><GradientStop Color="#DB304E6B" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="NightControlFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D037536F" Offset="0"/><GradientStop Color="#CE223D58" Offset="1"/></LinearGradientBrush>
   <ControlTemplate x:Key="GlassButton" TargetType="Button">
     <Grid x:Name="ButtonShell" Tag="{DynamicResource {x:Static SystemParameters.HighContrastKey}}">
       <Border x:Name="Face" SnapsToDevicePixels="True" Tag="{DynamicResource {x:Static SystemParameters.ClientAreaAnimationKey}}"
               Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-              CornerRadius="{DynamicResource MaterialCorner8}" RenderTransformOrigin=".5,.5">
+              CornerRadius="16" RenderTransformOrigin=".5,.5">
         <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
       </Border>
       <Border BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
@@ -38,8 +57,8 @@
       </Border>
     </Grid>
     <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource HoverFilm}"/></Trigger>
-      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource PressFilm}"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".91"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value=".80"/></Trigger>
       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Face" Property="BorderBrush" Value="#496E95"/><Setter TargetName="Face" Property="BorderThickness" Value="1"/></Trigger>
       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="ButtonShell" Property="Opacity" Value=".48"/></Trigger>
       <MultiDataTrigger>
@@ -65,11 +84,11 @@
     <Setter Property="Padding" Value="12,6"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template" Value="{StaticResource GlassButton}"/>
   </Style>
   <ControlTemplate x:Key="GlassField" TargetType="Control">
-    <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource MaterialCorner7}" Padding="{TemplateBinding Padding}">
+    <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
       <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
     </Border>
     <ControlTemplate.Triggers>
-      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#6989AC"/></Trigger>
+      <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="#3B668C"/></Trigger>
       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Field" Property="Opacity" Value=".55"/></Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
@@ -86,7 +105,7 @@
       <Grid>
         <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen,Mode=TwoWay,RelativeSource={RelativeSource TemplatedParent}}">
           <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-            <Border x:Name="Face" Background="{DynamicResource ControlFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" CornerRadius="{DynamicResource MaterialCorner8}"/>
+            <Border x:Name="Face" Background="{DynamicResource ControlFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" CornerRadius="12"/>
             <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource SelectedFilm}"/></Trigger></ControlTemplate.Triggers>
           </ControlTemplate></ToggleButton.Template>
         </ToggleButton>
@@ -136,7 +155,7 @@
   </ControlTemplate>
   <Style TargetType="TabItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="10,6"/><Setter Property="Template" Value="{StaticResource GlassTab}"/></Style>
   <ControlTemplate x:Key="GlassGroup" TargetType="GroupBox">
-    <Border Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" CornerRadius="{DynamicResource MaterialCorner11}" Padding="{TemplateBinding Padding}">
+    <Border Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" CornerRadius="20" Padding="{TemplateBinding Padding}">
       <DockPanel><ContentPresenter DockPanel.Dock="Top" ContentSource="Header" TextElement.Foreground="{DynamicResource Ink}" TextElement.FontWeight="SemiBold" Margin="0,0,0,6"/><ContentPresenter/></DockPanel>
     </Border>
   </ControlTemplate>
@@ -164,10 +183,14 @@
   </Style>
   <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
-      <DockPanel Background="Transparent"><Border Name="Box" Width="16" Height="16" VerticalAlignment="Center" Background="#E6F7FAFD" BorderBrush="#849BB0" BorderThickness="1" CornerRadius="{DynamicResource MaterialCorner4}" Margin="0,0,6,0">
-        <Path Name="Check" Data="M 2,6 L 5,9 11,2" Stroke="White" StrokeThickness="1.7" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Hidden"/>
-      </Border><ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/></DockPanel>
-      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="{x:Null}"><Setter TargetName="Check" Property="Data" Value="M 2,6 L 11,6"/><Setter TargetName="Check" Property="Stroke" Value="{DynamicResource Ink}"/><Setter TargetName="Check" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#526F91"/><Setter TargetName="Check" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
+      <DockPanel Background="Transparent">
+        <Border Width="42" Height="24" Padding="1" Margin="0,0,7,0" VerticalAlignment="Center">
+          <Border Name="Track" CornerRadius="11" Background="#B7C9D9" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1">
+            <Ellipse Name="Knob" Width="18" Height="18" Fill="#FAFDFF" Stroke="#AAC2D7" HorizontalAlignment="Left" Margin="1,0,0,0"><Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform></Ellipse>
+          </Border>
+        </Border><ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+      </DockPanel>
+      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="False"><Setter TargetName="Track" Property="Background" Value="#B7C9D9"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.EnterActions></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="{DynamicResource PrimaryBrush}"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="18" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.EnterActions></Trigger><Trigger Property="IsChecked" Value="{x:Null}"><Setter TargetName="Track" Property="Background" Value="#709BA4"/><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="9" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.EnterActions></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentInk}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter></Style>
   <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ScrollInkThickness">NaN</sys:Double>
   <ControlTemplate x:Key="ScrollPage" TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>

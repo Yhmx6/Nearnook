@@ -57,8 +57,10 @@ async function run() {
       fs.writeFileSync(path.join(archive,"finish"),"ok");
       await wait("!document.querySelector('.typing-row') && messageList.innerText.includes('听见海风了')","回执替换等待气泡");
       assert(!fs.readFileSync(path.join(archive,"conversation.json"),"utf8").includes("潮潮潮潮"));
-    }else if(phase==="v26"){
-      await require("./Glass26-Scenes.cjs")({click,wait,evaluate,call,evidence,archive});
+    }else if(phase==="v28-api"){await click('[data-section="api"]');
+    }else if(phase==="v28-video"||phase==="v28-restart"){await require("./Glass28-Video.cjs")({phase,click,wait,evaluate});
+    }else if(phase==="v26"||phase==="v28"){
+      await require("./Glass26-Scenes.cjs")({click,wait,evaluate,call,evidence,archive,seaGlass:phase==="v28"});
     }else if(phase==="pick"){
       assert(await evaluate("Object.values(threads).filter(t=>t!==threads.whale).every(t=>t.messages.length===0) && Array.from(document.querySelectorAll('.index-card:not([data-thread=whale])')).every(row=>row.querySelector('.index-excerpt').textContent==='预览中 · 尚未接入会话' && !row.querySelector('.index-time').textContent)"));
       assert(await evaluate("['desktop.js','desktop.css','motion-wallpapers.js'].every(f=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/'+f)))"));

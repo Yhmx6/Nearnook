@@ -375,7 +375,7 @@
     button.onclick = () => post("manage",route); parent.append(button);
   }
   function tile(parent, style, title, detail, meta) {
-    const row = el("article",style);
+    const row = el("article",style);row.dataset.wcGlass="card";
     if(meta)row.append(el("div","photo-card-foot",meta));
     row.append(el("div","photo-card-title",title),el("div",style==="diary-card"?"diary-body entry-prose":"diary-body",detail || ""));
     parent.append(row); return row;
@@ -385,7 +385,7 @@
     let rows;
     if (sheet?.dataset.collection !== route) {
       sheet = el("div","archive-sheet");
-      sheet.dataset.collection = route;
+      sheet.dataset.collection = route;sheet.dataset.wcGlass="stage";
       rows = el("div","collection-rows");
       const directory=el("nav","archive-directory");directory.setAttribute("aria-label","手帐目录");sheet.append(directory,rows);
       parent.replaceChildren(sheet);
@@ -419,7 +419,7 @@
       directory(sheet,"入册 · "+album.length+" 张",["全部",...months],photoMonth||"全部",v=>{photoMonth=v==="全部"?"":v;renderBooks();});
     }else directory(sheet,"日记与阅读",["全部","日记短笺","共读摘录"],bookFilter,v=>{bookFilter=v;renderBooks();});
     if(photos) for(const p of album.filter(p=>!photoMonth||p.date.startsWith(photoMonth))) {
-      const button = el("button","photo-card polaroid-card"); button.type = "button";
+      const button = el("button","photo-card polaroid-card"); button.type = "button";button.dataset.wcGlass="card";
       const image = el("img",""); image.src=p.src; image.alt=p.title;
       const media=el("div","photo-card-media"); media.append(image); button.append(media);
       const body = el("div","photo-card-body");
@@ -431,7 +431,7 @@
         content.append(el("div","diary-body entry-prose",p.caption),el("div","photo-card-foot",p.reason));
         sourceButton(content,p.source);
       };
-      sheet.append(button);
+      const card=el("article","album-entry");card.append(button);sheet.append(card);sourceButton(card,p.source);
     } else {
       const entries=[...(bookFilter==="日记短笺"?[]:reading),...(bookFilter==="共读摘录"?[]:diary)].sort((a,b)=>(b.day||"").localeCompare(a.day||""));
       for(const d of entries){
@@ -480,6 +480,7 @@
   }
   deskSections.append(deskTitle,deskTabs,deskVersion);appWindow.append(deskSections);
   function syncDeskWallpaper(){
+    post("sceneTone",document.documentElement.dataset.sceneTone||"day");
     // The native editor and its navigation strip share a still from the moment of entry.
     // Encoding once here keeps the WebView bridge idle while the editor is open.
     const motionId=document.documentElement.dataset.wallMotion;
@@ -639,6 +640,7 @@
         break;
       case "locate": locateMessage(data.id); break;
       case "windowState":
+        document.documentElement.classList.toggle("desktop-minimized",data.minimized===true);
         document.documentElement.classList.toggle("desktop-alpha",data.desktopBackdrop === true);
         document.getElementById("glassAdjustments").hidden=!data.desktopBackdrop;
         if(data.desktopBackdrop) {

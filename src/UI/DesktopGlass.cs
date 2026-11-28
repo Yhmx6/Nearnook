@@ -112,6 +112,13 @@ namespace WhaleChat
                 string mediaDirectory=Path.Combine(store.DataDirectory,"media");
                 Directory.CreateDirectory(mediaDirectory);
                 core.SetVirtualHostNameToFolderMapping("media.whalechat.test",mediaDirectory,CoreWebView2HostResourceAccessKind.DenyCors);
+                if (!companionUi) {
+                    var catalog=(from stem in new[]{"coast-day","coast-night","coast-dusk","mountain-dawn"}
+                                 from ext in new[]{".mp4",".webm"}
+                                 let name=stem+ext where File.Exists(Path.Combine(assets,"wallpapers",name)) select name).ToArray();
+                    await core.AddScriptToExecuteOnDocumentCreatedAsync("window.whaleRuntimeVideos="+glassJson.Serialize(catalog)+";");
+                    if(closed || !glassStarting)return;
+                }
                 core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs e) { e.Cancel = e.Uri != GlassPage; };
                 core.NewWindowRequested += delegate(object sender, CoreWebView2NewWindowRequestedEventArgs e) { e.Handled = true; };
                 core.PermissionRequested += delegate(object sender, CoreWebView2PermissionRequestedEventArgs e) { e.State=CoreWebView2PermissionState.Deny; };
@@ -164,7 +171,7 @@ namespace WhaleChat
             string label=maximized?"还原窗口":"最大化";
             System.Windows.Automation.AutomationProperties.SetName(button,label);
             button.ToolTip=label;
-            PostGlass(new {kind="windowState",maximized=maximized,desktopBackdrop=desktopBackdrop});
+            PostGlass(new {kind="windowState",minimized=View.WindowState==WindowState.Minimized,maximized=maximized,desktopBackdrop=desktopBackdrop});
         }
         bool deskDocked;
         string shownSection;
@@ -317,6 +324,7 @@ namespace WhaleChat
                             PostMessage(new WindowInteropHelper(View).Handle,0x0112,new IntPtr(0xF000+edge),IntPtr.Zero);
                         }
                         return;
+                    case "sceneTone": NativeTheme.SetScene(View,value);return;
                     case "optics":
                         NativeTheme.SetOptics(View,value);
                         return;
@@ -330,7 +338,7 @@ namespace WhaleChat
                             NativeTheme.SetMaterial(View,amount,frostLevel);
                             var wallpaper=Get<Image>("DeskWallpaper");
                             wallpaper.Opacity=1-.55*amount/100.0;
-                            wallpaper.Effect=frostLevel==0?null:new System.Windows.Media.Effects.BlurEffect{Radius=frostLevel==1?2:frostLevel==2?4:6};
+                            wallpaper.Effect=frostLevel==0?null:new System.Windows.Media.Effects.BlurEffect{Radius=frostLevel==1?6:frostLevel==2?10:14};
                             if(frostChanged && desktopBackdrop)NativeTheme.Apply(View,true,true);
                         }
                         return;

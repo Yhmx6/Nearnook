@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN" data-scene-tone="day">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>晴海琉璃 · WhaleChat 组件母版</title>
+<link rel="stylesheet" href="theme.css"><style>
+* { box-sizing:border-box } html { scroll-padding-top:86px } body { margin:0; color:var(--wc-ink-1); background:#dbeaf8; font:14px/1.55 var(--wc-font-ui) }
+#shellScene { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none }
+.wrap { width:min(1220px,calc(100% - 48px)); margin-inline:auto }
+.mast { position:sticky; top:0; z-index:4; background:var(--wc-crystal); border-bottom:1px solid var(--wc-border-strong); backdrop-filter:blur(22px) }
+.mast-inner { min-height:60px; display:flex; align-items:center; gap:25px }
+.brand { display:flex; align-items:center; gap:10px; font-size:16px; font-weight:600; color:var(--wc-accent-ink); text-decoration:none }
+.brand svg { width:29px; height:31px }
+.mast nav { display:flex; gap:16px } .mast nav a { color:var(--wc-ink-2); text-decoration:none; font-size:13px } .mast nav a:hover { text-decoration:underline }
+#phase { margin-left:auto } #phase button { min-width:74px }
+h1,h2,h3,p,figure { margin:0 } h1 { font-size:clamp(36px,4.2vw,60px); line-height:1.1; letter-spacing:.025em }
+h1 span { display:block; margin-top:8px; font:400 24px/1.2 var(--wc-font-ui); letter-spacing:.055em }
+h2 { font-size:22px; line-height:1.3 } h3 { font-size:15px; font-weight:600 }
+small,.label { font-size:12px; color:var(--wc-ink-2) }
+.kit-title { padding:30px 0 21px; display:flex; align-items:end; justify-content:space-between; gap:16px; color:var(--wc-scene-text); text-shadow:var(--wc-scene-shadow) }
+.kit-title p { font-size:15px; margin-top:3px } .kit-title aside { text-align:right }
+.sheet { padding:16px 20px; margin-bottom:14px }
+.section-head { display:flex; align-items:baseline; gap:12px; margin-bottom:14px }
+.section-head span { color:var(--wc-accent); font-size:13px; letter-spacing:.055em }
+.rule { flex:1; align-self:center; height:1px; background:var(--wc-border-strong) }
+.tokens { display:grid; grid-template-columns:1.48fr 1fr .83fr; gap:20px }
+.tokens>div+div,.controls>div+div { border-inline-start:1px solid var(--wc-border-strong); padding-inline-start:18px }
+.subtitle { margin-bottom:8px; font-size:14px; font-weight:600 }
+.swatches { display:flex; height:42px; overflow:hidden; border-radius:var(--wc-r-control); border:1px solid var(--wc-border) }
+.swatches>i { flex:1 } .swatches>i:nth-child(3) { flex:1.5 }
+.palette-caption { display:flex; justify-content:space-between; margin:4px 0 8px; font-size:12px }
+.samples { display:grid; grid-template-columns:repeat(3,1fr); gap:4px }
+.sample { padding:8px 5px; text-align:center; font-size:12px }
+.sample strong { display:block; font:18px/1.4 var(--wc-font-num) }
+.radius { display:flex; justify-content:space-between; align-items:end; gap:4px }
+.radius>div { text-align:center; font:12px var(--wc-font-num) }
+.radius i { display:block; height:26px; width:28px; border-radius:var(--radius) 0 0 0; background:var(--wc-accent-soft); border:1px solid var(--wc-border-strong); margin:0 auto 4px }
+.type-line { margin-top:8px; font-size:12px; color:var(--wc-ink-2) }
+details { margin-top:10px; font-size:12px } summary { width:fit-content; color:var(--wc-accent-ink); cursor:pointer }
+.token-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:4px 12px; margin:8px 0 }
+.token-list div { display:flex; align-items:center; gap:6px; overflow-wrap:anywhere }
+.token-list i { flex:none; width:22px; height:18px; border:1px solid var(--wc-border); border-radius:4px }
+.bar-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px }
+.controls { display:grid; grid-template-columns:.74fr 1.56fr 1.16fr; gap:16px }
+.controls .wc-actions { gap:6px; margin:7px 0 } .controls .wc-segmented { margin-bottom:6px }
+.fields { display:grid; grid-template-columns:1.1fr 1fr; gap:8px; align-items:start }
+label.stack { min-width:0; display:grid; gap:3px; font-size:12px; color:var(--wc-ink-2) }
+.switch-row { display:flex; align-items:center; gap:8px; font-size:13px }
+.demo-states { display:flex; flex-wrap:wrap; gap:12px; align-items:end } .demo-states div { display:grid; justify-items:start; gap:3px }
+.lower { padding-top:12px; padding-bottom:12px }
+.scene-view { margin:0 0 14px; min-height:104px; position:relative; overflow:hidden; border:1px solid var(--wc-rim-top); border-radius:var(--wc-r-sheet); isolation:isolate; box-shadow:var(--wc-shadow); background:#dae9f8 }
+.scene-view canvas { position:absolute; width:100%; height:100%; inset:0; z-index:-1 }
+.scene-view figcaption { display:inline-block; margin:16px; padding:5px 12px; color:var(--wc-scene-text); text-shadow:var(--wc-scene-shadow); font-size:14px; font-weight:600 }
+.stories { display:grid; grid-template-columns:1.02fr .94fr 1.12fr; gap:14px; align-items:start }
+.chat-demo { display:grid; gap:5px } .chat-demo .wc-msg-meta { font-size:12px; color:var(--wc-ink-2); text-shadow:none }
+.chat-demo .wc-composer { margin-top:7px } .wc-composer .wc-field { font-size:13px }
+.story-title { margin-bottom:8px } .wc-media-caption .wc-prose,.wc-note-body .wc-prose { margin:5px 0 11px }
+.wc-card--media img { object-position:center 56% }
+.wc-card--note .wc-dialog-head { align-items:center } .wc-card--note h3 { margin:9px 0 3px; font-size:19px }
+.console-grid { display:grid; grid-template-columns:1.48fr 1fr; gap:16px; align-items:start }
+.console-grid .wc-setting-row { padding:7px 0 } .console-grid .wc-field { max-width:220px }
+.console-nav { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px }
+.mini-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px }
+.wc-popover .wc-actions { margin-top:5px } .wc-popover .wc-dialog-head { margin-bottom:4px }
+#sourceDialog { padding:22px; width:min(410px,90vw); color:var(--wc-ink-1) } #sourceDialog::backdrop { background:rgb(29 43 58 / .38) }
+#sourceDialog .wc-actions { margin-top:14px } a:focus-visible,summary:focus-visible { outline:2px solid var(--wc-accent); outline-offset:3px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(max-width:900px) {
+ .mast nav { display:none } .tokens,.controls,.stories { grid-template-columns:1fr 1fr } .tokens>div:last-child,.controls>div:last-child { grid-column:1/-1;border:0;padding:0 }
+ .stories>div:first-child { grid-column:1/-1 } .bar-grid { grid-template-columns:1fr }
+ .kit-title aside { display:none }
+}
+@media(max-width:650px) {
+ .wrap { width:calc(100% - 20px) } .mast-inner { flex-wrap:wrap; gap:4px 10px; padding:6px 0 } .brand { font-size:14px } #phase { margin:0 } #phase button { min-width:0; padding:5px 7px } .sheet { padding:14px }
+ .tokens,.controls,.stories,.console-grid { grid-template-columns:1fr } .tokens>div+div,.controls>div+div { border:0;padding:0 } .kit-title { padding:20px 0 } h1 span { font-size:18px }
+ .bar-grid .wc-topbar { padding-inline:8px;gap:4px } .bar-grid .wc-topbar-actions { gap:3px } .wc-topbar-sub { font-size:11px }
+ .mast nav { display:none } .section-head { gap:7px } .wc-setting-row { gap:6px } .story-title { margin-top:3px }
+}
+
+/* The lenses refract a single photographic crop. */
+.optical-window { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:1fr 1.75fr;
+  align-items:center; gap:16px; min-height:184px; margin:0 0 16px; border-radius:var(--wc-r-sheet); border:1px solid var(--wc-border-strong); box-shadow:var(--wc-shadow) }
+#specimenCoast { position:absolute; inset:0; z-index:-1; width:100%; height:100% }
+.optical-window header { align-self:start; padding:16px 22px; color:var(--wc-scene-text) }
+.optical-window header span { font-size:12px; letter-spacing:.12em }
+.optical-window h2 { font-size:26px; margin:3px 0 }
+.optical-window p { font-size:13px }
+.specimen-row { display:grid; grid-template-columns:repeat(3,1fr); align-self:stretch; align-items:end; gap:12px; padding:18px 24px 7px 0 }
+.specimen-row figure { display:grid; justify-items:center; gap:5px }
+.specimen { width:min(100%,144px); height:102px; border:1px solid var(--wc-border-strong); --wc-film:var(--wc-stage) }
+.specimen-stage { border-radius:34px }
+.specimen-card { border-radius:44px; --wc-film:var(--wc-island) }
+.specimen-lens { border-radius:999px; width:min(100%,114px); aspect-ratio:1; height:auto; --wc-film:linear-gradient(145deg,rgba(248,253,255,.19),rgba(127,184,228,.07)) }
+.specimen-row figcaption,.optical-window header>*,.scene-view figcaption { width:fit-content; max-width:100%; border-radius:6px; padding:1px 6px; background:var(--wc-caption-film); color:var(--wc-scene-text) }
+.optical-window header>span { display:inline-block }
+.specimen-row figcaption { font-weight:600; font-size:13px } .specimen-row figcaption i { font-style:normal; margin-right:4px }
+:root { --wc-caption-film:rgba(239,248,255,.83) }
+:is([data-scene-tone=night],[data-scene-tone=dusk]) { --wc-caption-film:rgba(15,30,49,.86) }
+.section-head span { color:var(--wc-ink-1) }
+.scene-view { isolation:auto; min-height:58px; background:transparent; box-shadow:none; border:0; display:grid; align-items:center }
+.scene-view figcaption { margin:0; padding:2px 9px }
+@media(max-width:650px) {
+  .optical-window { grid-template-columns:1fr; gap:0 }
+  .optical-window header { padding:8px 12px 0 } .optical-window h2 { font-size:20px }
+  .specimen-row { padding:8px;gap:6px }
+  .specimen { width:100%;height:66px } .specimen-lens { width:66px;max-width:100%;height:auto }
+  .specimen-row figcaption { font-size:11px;padding-inline:3px }
+}
+
+.optical-window header { position:relative; isolation:isolate; width:fit-content; max-width:100% }
+.optical-window header::before { content:""; position:absolute; z-index:-1; inset:-12px -40px -22px -12px; background:radial-gradient(ellipse at 30% 38%,var(--wc-caption-film) 44%,transparent 91%) }
+.optical-window header>* { background:none; padding:0 }
+.kit-title { position:relative; isolation:isolate }
+:is([data-scene-tone=night],[data-scene-tone=dusk]) .kit-title::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none; inset:-8px -8px; mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent),linear-gradient(transparent,#000 20%,#000 80%,transparent); mask-composite:intersect;
+  background:radial-gradient(ellipse at 8% 63%,rgba(13,28,48,.87) 4%,transparent 58%),radial-gradient(ellipse at 98% 75%,rgba(13,28,48,.78) 2%,transparent 29%);
+}
+:is([data-scene-tone=night],[data-scene-tone=dusk]) .controls label.stack { color:var(--wc-ink-1) }
+
+#shellScene::after { content:""; position:absolute; inset:0; pointer-events:none }
+[data-scene-tone=dusk] #shellScene::after { background:rgba(8,20,37,.40) }
+[data-scene-tone=night] #shellScene::after { background:rgba(8,20,37,.12) }
+:is([data-scene-tone=night],[data-scene-tone=dusk]) .mast { background:linear-gradient(150deg,rgba(30,52,79,.94),rgba(20,39,61,.90)) }
+
+:is([data-scene-tone=day],[data-scene-tone=dawn]) .sheet {
+  --wc-reading-veil:rgba(241,248,255,.43)
+}
+.optical-window header::before {
+  background:linear-gradient(100deg,var(--wc-caption-film) 0%,var(--wc-caption-film) 76%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 72%,transparent 100%);
+}
+#shellScene { inset:0; background:var(--wc-stage) }
+#shellScene>img,#shellScene>canvas,#shellScene>video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:var(--scene-x,50%) 50% }
+#shellScene [hidden] { display:none }
+#shellScene::after { background:rgba(240,248,255,.14) }
+#wallpaperFile { display:none }
+#importWallpaper { flex:none }
+#sceneCaption { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+#restoreWallpaper[hidden] { display:none }
+@media(max-width:650px){.mast-inner { gap:5px 8px } #phase { order:3;width:100% } #importWallpaper { margin-left:auto }}
+</style><link rel="icon" href="data:,"></head>
+<body><div id="shellScene" aria-hidden="true"></div>
+<header class="mast"><div class="mast-inner wrap"><a class="brand" href="#top" aria-label="返回画廊顶部"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--wc-accent)" d="M1 14C6 4 13 5 19 13c5 1 8-3 9-7 3 4 2 8 0 11l4-1c-2 6-7 9-13 8C11 30 2 24 1 17Z"/><circle cx="8" cy="14" r="1.5" fill="white"/></svg>WhaleChat</a>
+<nav aria-label="画廊展区"><a href="#tokens">主题令牌</a><a href="#navigation">导航与控件</a><a href="#stories">对话与手记</a><a href="#console">控制台与浮层</a></nav>
+<div class="wc-segmented" role="group" aria-label="海岸光照" id="phase"><button type="button" aria-pressed="true">晴昼海景</button><button type="button" aria-pressed="false">夜航星海</button><button type="button" aria-pressed="false">晨雾</button><button type="button" aria-pressed="false">晚霞</button></div><button type="button" class="wc-btn wc-btn--secondary" id="importWallpaper" title="选择或拖入本地 MP4 / WebM">导入视频</button><input id="wallpaperFile" type="file" accept="video/mp4,video/webm,.mp4,.webm"></div></header>
+<main class="wrap" id="top"><div id="upper">
+<div class="kit-title"><div><h1>晴海琉璃<span lang="en">Sea-Glass &amp; Tide</span></h1></div><aside><strong>鲸鱼娘 · 组件母版画廊</strong><p class="wc-num">v27.5　/　Living Photo</p></aside></div>
+<section class="optical-window" aria-labelledby="opticalTitle">
+<canvas id="specimenCoast" aria-hidden="true"></canvas>
+<header><span class="wc-num">00　/　OPTICS</span><h2 id="opticalTitle">实景海湾折射视窗</h2><p>沿镜片弧面，观察礁岸、雪脊与灯塔倒影的弯折。</p></header>
+<div class="specimen-row">
+<figure><div class="specimen specimen-stage" data-wc-glass="stage" data-wc-specimen aria-hidden="true"></div><figcaption><i class="wc-num">L1</i> 晴海雾晶</figcaption></figure>
+<figure><div class="specimen specimen-card" data-wc-glass="card" data-wc-specimen aria-hidden="true"></div><figcaption><i class="wc-num">L2</i> 火抛琉璃</figcaption></figure>
+<figure><div class="specimen specimen-lens" data-wc-glass="lens" data-wc-specimen aria-hidden="true"></div><figcaption><i class="wc-num">L3</i> 水滴凸透镜</figcaption></figure>
+</div></section>
+<section class="sheet wc-stage-sheet" aria-labelledby="tokens"><div class="section-head"><span class="wc-num">01</span><h2 id="tokens">色彩、材质与圆角</h2><i class="rule"></i></div>
+<div class="tokens"><div><h3 class="subtitle">鲸歌海盐蓝</h3><div class="swatches" aria-label="鲸歌海盐蓝，由深至浅"><i style="background:#24435F" title="#24435F"></i><i style="background:#315678" title="#315678"></i><i style="background:#3B668C" title="#3B668C"></i><i style="background:#7EA3C4" title="#7EA3C4"></i><i style="background:#CBE0F4" title="#CBE0F4"></i></div>
+<div class="palette-caption"><span class="wc-num">#3B668C</span><span>主色阶</span></div>
+<div class="wc-actions"><span class="wc-pill wc-pill--amber" data-dot>手记印记</span><small>书签、剧场与入册印记</small></div></div>
+<div><h3 class="subtitle">三级海玻璃</h3><div class="samples"><div class="wc-stage-sheet sample"><strong>L1</strong>舞台雾面</div><div class="wc-card sample"><strong>L2</strong>浮岛琉璃</div><div class="wc-popover-surface sample"><strong>L3</strong>晶透浮层</div></div><p class="type-line">照片与短笺使用暖白至海蓝的柔雾渐变。</p></div>
+<div><h3 class="subtitle">同心圆角 <small> / px</small></h3><div class="radius"><div><i style="--radius:28px"></i>28</div><div><i style="--radius:24px"></i>24</div><div><i style="--radius:22px"></i>22</div><div><i style="--radius:14px"></i>14</div><div><i style="--radius:8px"></i>8</div><div><i style="border-radius:999px"></i>999</div></div><p class="type-line">更纱黑体 · 霞鹜文楷 · <span class="wc-num">Lora 09:42</span></p></div></div>
+<details><summary>完整色板与材质参数</summary><div class="token-list"><div><i style="background:var(--wc-accent)"></i><code>--wc-accent</code></div><div><i style="background:var(--wc-accent-hover)"></i><code>--wc-accent-hover</code></div><div><i style="background:var(--wc-accent-ink)"></i><code>--wc-accent-ink</code></div><div><i style="background:var(--wc-accent-soft)"></i><code>--wc-accent-soft</code></div><div><i style="background:var(--wc-accent-surface)"></i><code>--wc-accent-surface</code></div><div><i style="background:var(--wc-amber)"></i><code>--wc-amber</code></div><div><i style="background:var(--wc-amber-ink)"></i><code>--wc-amber-ink</code></div><div><i style="background:var(--wc-amber-soft)"></i><code>--wc-amber-soft</code></div><div><i style="background:var(--wc-amber-line)"></i><code>--wc-amber-line</code></div><div><i style="background:var(--wc-online)"></i><code>--wc-online</code></div><div><i style="background:var(--wc-danger)"></i><code>--wc-danger</code></div><div><i style="background:var(--wc-danger-soft)"></i><code>--wc-danger-soft</code></div><div><i style="background:var(--wc-ink-1)"></i><code>--wc-ink-1</code></div><div><i style="background:var(--wc-ink-2)"></i><code>--wc-ink-2</code></div><div><i style="background:var(--wc-ink-3)"></i><code>--wc-ink-3</code></div><div><i style="background:var(--wc-rim-top)"></i><code>--wc-rim-top</code></div><div><i style="background:var(--wc-border)"></i><code>--wc-border</code></div><div><i style="background:var(--wc-border-strong)"></i><code>--wc-border-strong</code></div><div><i style="background:var(--wc-stage)"></i><code>--wc-stage</code></div><div><i style="background:var(--wc-island)"></i><code>--wc-island</code></div><div><i style="background:var(--wc-crystal)"></i><code>--wc-crystal</code></div><div><i style="background:var(--wc-note-film)"></i><code>--wc-note-film</code></div><div><i style="background:var(--wc-media-film)"></i><code>--wc-media-film</code></div><div><i style="box-shadow:var(--wc-focus-ring)"></i><code>--wc-focus-ring</code></div></div></details></section>
+<section class="sheet wc-stage-sheet" aria-labelledby="navigation"><div class="section-head"><span class="wc-num">02</span><h2 id="navigation">导航与控件</h2><i class="rule"></i></div>
+<div class="bar-grid"><header class="wc-topbar"><div class="wc-topbar-main"><div class="wc-topbar-title">鲸鱼娘 <span class="wc-pill wc-pill--accent">共读中</span></div><p class="wc-topbar-sub wc-prose">我还惦记着书里那条小路。</p></div><div class="wc-topbar-actions"><span class="wc-pill wc-pill--status" data-online="true">在线 · Gemini</span><button class="wc-icon-btn" type="button" aria-label="查看陪伴设置" title="查看陪伴设置" data-jump="console"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button></div></header>
+<header class="wc-topbar"><div class="wc-topbar-main"><span class="wc-topbar-title">潮汐手记</span><span class="wc-topbar-sub" id="bookSummary">日记与共读</span></div><div class="wc-segmented" role="group" aria-label="手记册别" id="bookTabs"><button type="button" aria-pressed="true">日记与共读</button><button type="button" aria-pressed="false">照片手记</button></div></header></div>
+<div class="controls"><div><h3 class="subtitle">侧边目录</h3><nav class="wc-subnav" aria-label="手记目录"><h3>我的手记</h3><button aria-current="true" data-category="0">全部手记</button><button aria-current="false" data-category="1">照片手记</button><button aria-current="false" data-category="2">共读摘录</button></nav></div>
+<div><h3 class="subtitle">分段导航与操作</h3><div class="wc-segmented" role="group" aria-label="角色配置预览" data-role-nav><button type="button" aria-pressed="true">实时总览</button><button type="button" aria-pressed="false">成长历程</button><button type="button" aria-pressed="false">预设人格卡</button><button type="button" aria-pressed="false">临时角色</button></div>
+<div class="wc-actions"><button class="wc-btn wc-btn--primary" data-jump="stories">打开手记</button><button class="wc-btn wc-btn--secondary wc-btn--sm" data-source="photo">定位原话</button><button class="wc-btn wc-btn--danger" data-source="forget">忘记此条</button><button class="wc-btn--ghost wc-icon-btn" type="button" aria-label="打开陪伴快捷浮层" title="打开陪伴快捷浮层" data-jump="quick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11c3-6 6-6 9 0s6 6 11-1M2 16c3-4 6-4 9 0s6 4 11-1"/></svg></button></div>
+<div class="demo-states"><div><small>默认</small><button class="wc-btn wc-btn--secondary wc-btn--sm"  data-source="note">查看</button></div><div><small>悬停</small><button class="wc-btn wc-btn--secondary wc-btn--sm" data-preview="hover" data-source="note">查看</button></div><div><small>聚焦</small><button class="wc-btn wc-btn--secondary wc-btn--sm" data-preview="focus" data-source="note">查看</button></div><div><small>禁用</small><button class="wc-btn wc-btn--secondary wc-btn--sm" disabled data-source="note">查看</button></div></div>
+</div><div><h3 class="subtitle">状态与输入</h3><div class="wc-actions"><span class="wc-pill wc-pill--accent">共读中</span><span class="wc-pill wc-pill--amber" data-dot>剧场 · 深海食堂</span><span class="wc-pill wc-pill--status">本机陪伴</span></div>
+<div class="fields"><label class="stack">称呼<input class="wc-field" value="鲸鱼娘" aria-label="称呼"></label><label class="stack">分享频率<select class="wc-field"><option>偶尔分享</option><option>每天分享</option><option>暂不分享</option></select></label></div>
+<div class="wc-actions"><label class="switch-row"><input class="wc-switch" type="checkbox" role="switch" data-quiet>安静模式</label><button class="wc-pill wc-pill--toggle" aria-pressed="true" data-toggle="outside">戏外交流</button></div></div></div></section></div>
+<div class="lower" id="lower">
+<figure class="scene-view"><figcaption id="sceneCaption"><span id="wallpaperStatus" role="status">晴海礁湾</span><button hidden class="wc-btn wc-btn--secondary wc-btn--sm" id="restoreWallpaper">恢复场景</button></figcaption></figure>
+<section class="sheet wc-stage-sheet" aria-labelledby="stories"><div class="section-head"><span class="wc-num">03</span><h2 id="stories">对话与手记</h2><i class="rule"></i></div>
+<div class="stories"><div><h3 class="story-title">聊天与悬浮输入坞</h3><div class="chat-demo" id="chatDemo">
+<div class="wc-msg-meta">鲸鱼娘　<time class="wc-num">09:42</time></div><div class="wc-bubble" data-group="first">那张晴天的礁湾，我想收进手记。</div><div class="wc-bubble" data-group="last">我喜欢远山淡到快和海雾连起来的地方。</div>
+<div class="wc-bubble" data-author="user">好呀。题注你来写？</div><form class="wc-composer" id="composer"><textarea class="wc-field" rows="1" aria-label="母版聊天草稿" placeholder="和鲸鱼娘说点什么…"></textarea><button class="wc-icon-btn wc-btn--primary" aria-label="发送预览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-6 6 6-6 6 6"/></svg></button></form></div></div>
+<div id="photoSample"><h3 class="story-title">照片手记</h3><figure class="wc-card wc-card--media"><img src="wallpapers/coast-day.jpg" alt="翡翠色海湾绕过礁岸，远处雪岭融入海雾" width="400" height="300" style="height:auto"><figcaption class="wc-media-caption"><p class="wc-prose">海湾收住了浪，远山留给了雾。</p><div class="wc-card-footer"><time class="wc-num">11.28</time><span class="wc-pill wc-pill--accent">已入册</span><button class="wc-btn wc-btn--secondary wc-btn--sm" data-source="photo">定位原话</button></div></figcaption></figure></div>
+<div id="noteSample"><h3 class="story-title">共读短笺</h3><article class="wc-card wc-card--note wc-note-body"><div class="wc-dialog-head"><time class="wc-num wc-pill wc-pill--amber">11.28　/　01</time><button class="wc-btn wc-btn--secondary wc-btn--sm" data-source="note">定位原话</button></div><h3>奥之细道</h3><small>松尾芭蕉 · 开篇</small><blockquote lang="ja">月日は百代の過客にして、行かふ年も又旅人也。</blockquote><small>她的短笺</small><p class="wc-prose">日子自己也在赶路。读到这里，我反倒想在照片里那片海岬，多停一会儿。</p></article></div></div></section>
+<section class="sheet wc-stage-sheet" aria-labelledby="console"><div class="section-head"><span class="wc-num">04</span><h2 id="console">控制台与陪伴浮层</h2><i class="rule"></i></div>
+<div class="console-grid"><article class="wc-card wc-card--form"><div class="console-nav"><div class="wc-segmented" role="group" aria-label="角色配置" data-role-nav><button type="button" aria-pressed="true">实时总览</button><button type="button" aria-pressed="false">成长历程</button><button type="button" aria-pressed="false">预设人格卡</button><button type="button" aria-pressed="false">临时角色</button></div></div>
+<div class="mini-tabs" id="roleDetail"></div><div class="wc-setting-row"><div>在线模型<small>在此画廊预览连接设置</small></div><input class="wc-switch" id="online" type="checkbox" role="switch" checked aria-label="启用在线模型"></div>
+<div class="wc-setting-row"><span>接口协议</span><div class="wc-segmented" role="group" aria-label="接口协议" id="protocol"><button type="button" aria-pressed="true">自动</button><button type="button" aria-pressed="false">OpenAI</button><button type="button" aria-pressed="false">Gemini</button><button type="button" aria-pressed="false">Claude</button></div></div>
+<div class="wc-setting-row"><label for="model">模型名称</label><input class="wc-field" id="model" value="gemini-flash"></div><div class="wc-setting-row"><span id="formState" role="status">仅在本页预览</span><button class="wc-btn wc-btn--primary" id="save">保存设置</button></div></article>
+<aside class="wc-popover" id="quick"><div class="wc-dialog-head"><h3>陪伴快捷设置</h3><small>鲸鱼娘</small></div>
+<div class="wc-setting-row"><span>相处方式</span><button class="wc-pill wc-pill--toggle" aria-pressed="false" data-toggle="quiet">安静模式</button></div>
+<div class="wc-setting-row"><div>轻回访<small id="followState">暂无回访约定</small></div><button class="wc-btn wc-btn--secondary wc-btn--sm" data-source="follow">回访设置 →</button></div>
+<div class="wc-setting-row"><span class="wc-pill wc-pill--amber" data-dot>剧场 · 深海食堂</span><button class="wc-pill wc-pill--toggle" aria-pressed="true" data-toggle="outside">戏外交流</button></div></aside></div></section></div></main>
+<dialog id="sourceDialog" class="wc-popover-surface" aria-labelledby="dialogTitle"><div class="wc-dialog-head"><h2 id="dialogTitle"></h2><small>画廊预览</small></div><p id="dialogText"></p><div class="wc-actions"><button class="wc-btn wc-btn--primary" id="dialogAction">返回</button></div></dialog>
+<script src="wallpapers/catalog.js"></script>
+<script src="living-wallpapers.js"></script>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const phases = ['day','night','dawn','dusk'];
+const roleSections = [
+  ['近况','人格树','自我画像'], ['发展方向','成长节点','练习记录'],
+  ['身份','表达习惯','字段锁'], ['剧场预设','角色状态','戏外交流']
+];
+const excerpts = {
+  photo:['照片来源','鲸鱼娘 · 09:42　那张晴天的礁湾，我想收进手记。'],
+  note:['共读来源','鲸鱼娘 · 09:48　今天读到《奥之细道》的开篇，芭蕉把日月也写成了旅人。'],
+  forget:['忘记此条','这里演示遗忘前的确认样式。画廊中的题注与原话均为样例。'],
+  follow:['轻回访','给这页手记留一个明天再看的约定。']
+};
+function selectSegment(group,index) {
+  [...group.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+}
+function setScene(index) {
+  selectSegment($('#phase'),index);
+  WhaleLiving.select(phases[index]);
+}
+setScene(0);
+function setRole(index) {
+  $$('[data-role-nav]').forEach(group=>selectSegment(group,index));
+  $('#roleDetail').replaceChildren(...roleSections[index].map(text=>{
+    const pill=document.createElement('span');
+    pill.className='wc-pill wc-pill--accent'; pill.textContent=text; return pill;
+  }));
+}
+setRole(0);
+function setToggle(name,on) {
+  $$('[data-toggle="'+name+'"]').forEach(button=>button.setAttribute('aria-pressed',String(on)));
+  if(name==='quiet') $('[data-quiet]').checked=on;
+}
+$('[data-quiet]').addEventListener('change',e=>setToggle('quiet',e.target.checked));
+let dialogKind='';
+function openDialog(title,body,kind) {
+  $('#dialogTitle').textContent=title; $('#dialogText').textContent=body; dialogKind=kind;
+  $('#dialogAction').textContent=kind==='follow'?'约定明天再看':'返回';
+  $('#sourceDialog').showModal();
+}
+$('#dialogAction').onclick=()=>{
+  if(dialogKind==='follow') $('#followState').textContent='待回访 · 明天再看这页手记';
+  $('#sourceDialog').close();
+};
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button || button.disabled) return;
+  const group=button.closest('.wc-segmented');
+  if(group) {
+    const index=[...group.children].indexOf(button);
+    selectSegment(group,index);
+    if(group.id==='phase') setScene(index);
+    if(group.hasAttribute('data-role-nav')) setRole(index);
+    if(group.id==='bookTabs') $('#bookSummary').textContent=button.textContent;
+  } else if(button.dataset.source) {
+    const [title,body]=excerpts[button.dataset.source];
+    openDialog(title,body,button.dataset.source);
+  } else if(button.dataset.toggle) {
+    setToggle(button.dataset.toggle,button.getAttribute('aria-pressed')!=='true');
+  } else if(button.dataset.jump) {
+    document.getElementById(button.dataset.jump).scrollIntoView({block:'center'});
+  } else if(button.hasAttribute('data-category')) {
+    $$('[data-category]').forEach(item=>item.setAttribute('aria-current',String(item===button)));
+    document.getElementById(['stories','photoSample','noteSample'][Number(button.dataset.category)]).scrollIntoView({block:'center'});
+  }
+});
+$('#composer').onsubmit=event=>{
+  event.preventDefault();
+  const field=$('#composer textarea'),value=field.value.trim();
+  if(!value) { field.focus(); return; }
+  const bubble=document.createElement('div');
+  bubble.className='wc-bubble'; bubble.dataset.author='user'; bubble.textContent=value;
+  $('#composer').before(bubble); field.value=''; field.focus();
+};
+$('#online').onchange=()=>{
+  const on=$('#online').checked;
+  $('#model').disabled=!on; $$('#protocol button').forEach(button=>button.disabled=!on);
+};
+$('#save').onclick=()=>{
+  if($('#online').checked && !$('#model').value.trim()) { $('#formState').textContent='请输入模型名称'; $('#model').focus(); return; }
+  $('#formState').textContent=$('#online').checked?'已预览 · '+$('#model').value.trim():'已预览 · 本机陪伴';
+};
+</script>
+<script src="liquid-optics.js"></script></body></html>

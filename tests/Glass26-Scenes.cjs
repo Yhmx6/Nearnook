@@ -1,9 +1,11 @@
 const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
-module.exports=async function scenes({click,wait,evaluate,call,evidence,archive}){
+module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,seaGlass}){
+  const names={"01-chat-day":"01-chat-day-living-coast","02-chat-night-coast":"02-chat-night-lighthouse","03-quick-popover-and-roleplay":"03-wallpaper-and-quick-popover","04-books-photos-polaroid":"04-books-photos-seaglass","05-books-diary-reading":"05-books-diary-reading-mist","06-growth-editorial":"06-growth-seaglass"};
   const shot=async name=>{
-    await evaluate("document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))");
+    if(seaGlass){name=names[name];await evaluate("WhaleOptics.ready()");await wait("['webgl2','canvas2d'].includes(WhaleScenery.source)","实景底片完成渲染");}
+    await evaluate("window.getSelection().removeAllRanges();document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))");
     await new Promise(r=>setTimeout(r,850));
     const image=await call("Page.captureScreenshot",{format:"png"});
     fs.writeFileSync(path.join(evidence,name+".png"),Buffer.from(image.data,"base64"));
@@ -36,6 +38,7 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive}
   };
   const ring="getComputedStyle(wallpaperOpen).outlineStyle";
   await wait("!wallpaperDialog.open && document.activeElement===wallpaperOpen && "+ring+"==='none'","程序返回焦点后无黑框");
+  await call("Emulation.setFocusEmulationEnabled",{enabled:true});
   await evaluate("headerModelPill.focus()");await key("Tab",9);
   await wait("document.activeElement===wallpaperOpen && "+ring+"==='solid'","键盘导航显示焦点");
   await key("Enter",13);await wait("wallpaperDialog.open","键盘打开背景面板");await key("Escape",27);
@@ -48,8 +51,15 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive}
   await pointerClick("#wallpaperDialog .close-btn");await wait("!wallpaperDialog.open && "+ring+"==='none'","鼠标关闭后无焦点框");
   await shot("01-chat-day");await phase("night");
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.msg-meta')).backgroundColor"),"rgba(0, 0, 0, 0)");
-  assert.equal(await evaluate("getComputedStyle(document.querySelector('.composer-card')).backgroundColor"),"rgba(243, 247, 251, 0.82)");
-  assert.equal(await evaluate("getComputedStyle(threadSelection).backgroundColor"),"rgba(255, 255, 255, 0.74)");
+  if(await evaluate("!!window.WhalePhotoCore")){
+    assert.match(await evaluate("getComputedStyle(document.querySelector('.composer-card')).backgroundImage"),/41, 64, 92/);
+    assert.match(await evaluate("getComputedStyle(threadSelection).backgroundImage"),/linear-gradient/);
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.composer-card'),'::before').content"),"none");
+    assert.match(await evaluate("getComputedStyle(indexPane).backgroundImage"),/35, 57, 82/);
+  }else{
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.composer-card')).backgroundColor"),"rgba(243, 247, 251, 0.82)");
+    assert.equal(await evaluate("getComputedStyle(threadSelection).backgroundColor"),"rgba(255, 255, 255, 0.74)");
+  }
   await shot("02-chat-night-coast");
   await phase("dawn");await phase("dusk");await phase("day");
   await click("#quickCompanionBtn");await selectText("#quickCompanionPopover","安静模式");
@@ -60,8 +70,16 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive}
   await selectText("#quickCompanionPopover","进入深海食堂剧场");await wait("!roleplayBanner.hidden && roleplayBanner.innerText.includes('正在扮演')","角色启动");
   await selectText("#quickCompanionPopover","戏外交流");
   await wait("roleplayBanner.querySelector('[aria-pressed=true]')","戏外同步");
-  await shot("03-quick-popover-and-roleplay");
-  await click("#quickCompanionBtn");
+  if(seaGlass){
+    if(await evaluate("!quickCompanionPopover.hidden"))await click("#quickCompanionBtn");
+    await click("#wallpaperOpen");
+    await wait("wallpaperDialog.open && !document.querySelector('[data-phase=day]').disabled && wallpaperFile.accept.includes('video/webm')","实景时段和本地媒体入口");
+    await shot("03-quick-popover-and-roleplay");
+    await click("#wallpaperDialog .close-btn");
+  }else{
+    await shot("03-quick-popover-and-roleplay");
+    await click("#quickCompanionBtn");
+  }
   const aside="这一句我们在戏外聊海风。";
   await evaluate("draftInput.value="+JSON.stringify(aside)+";draftInput.dispatchEvent(new Event('input',{bubbles:true}))");
   await click("#sendBtn");await wait("!draftInput.value && roleplayBanner.querySelector('[aria-pressed=false]')","戏外开关仅对一条消息生效");

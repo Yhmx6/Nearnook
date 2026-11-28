@@ -20,6 +20,12 @@ namespace WhaleChat
         sealed class Material
         {
             internal int Transparency=55, Frost=1;
+            internal bool Night;
+            internal void SetNight(bool night)
+            {
+                if(Night==night)return;
+                Night=night;Changed?.Invoke();
+            }
             internal double Radius=-1, Highlight=.5;
             internal void UpdateOptics(double radius,double highlight)
             {
@@ -157,26 +163,34 @@ namespace WhaleChat
                 foreach(string key in new[]{"Ink","SecondaryInk","WarningInk"})
                     window.Resources[key]=SystemColors.WindowTextBrush;
                 window.Resources["AccentInk"]=SystemColors.HotTrackBrush;
+                window.Resources["PrimaryBrush"]=SystemColors.HighlightBrush;window.Resources["PrimaryInk"]=SystemColors.HighlightTextBrush;
                 foreach(string key in new[]{"ConsoleFilm","SheetFilm","PaneFilm","ControlFilm","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm"})
                     window.Resources[key]=SystemColors.WindowBrush;
                 window.Resources["CutLine"]=SystemColors.WindowTextBrush;
                 window.Resources["GlassLine"]=SystemColors.WindowTextBrush;
                 return;
             }
-            foreach(string key in new[]{"Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine"})
-                window.Resources.Remove(key);
+            foreach(string key in new[]{"PrimaryBrush","PrimaryInk","Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine"})
+                if(material.Night && theme.Contains("Night"+key))window.Resources[key]=theme["Night"+key];
+                else window.Resources.Remove(key);
             // A single tint behind the whole editor keeps adjacent sections on the same glass.
-            var consoleFilm=((Brush)theme["ConsoleFilm"]).Clone();
+            string prefix=material.Night?"Night":"";
+            var consoleFilm=((Brush)theme[prefix+"ConsoleFilm"]).Clone();
             consoleFilm.Opacity=.96-.32*material.Transparency/100.0;
             window.Resources["ConsoleFilm"]=consoleFilm;
-            window.Resources["GlassLine"]=new SolidColorBrush(Color.FromArgb((byte)Math.Round(195*material.Highlight),255,255,255));
+            var edge=((Brush)theme[prefix+"GlassLine"]).Clone();
+            edge.Opacity=material.Highlight;window.Resources["GlassLine"]=edge;
             foreach(string key in new[]{"ControlFilm","PaneFilm","SheetFilm"}){
-                var source=(Brush)theme[key];
+                var source=(Brush)theme[prefix+key];
                 if(source==null)continue;
                 var brush=source.Clone();
                 brush.Opacity=1-(key=="SheetFilm"?.10:.58)*material.Transparency/100.0;
                 window.Resources[key]=brush;
             }
+        }
+        internal static void SetScene(Window window,string tone)
+        {
+            ((Material)window.Resources[MaterialKey]).SetNight(tone=="night" || tone=="dusk");
         }
         internal static void SetOptics(Window window,string value)
         {

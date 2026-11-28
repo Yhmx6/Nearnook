@@ -4,7 +4,7 @@
   <DockPanel Name="RoleShell" Margin="4" TextElement.Foreground="{DynamicResource Ink}" TextElement.FontSize="14" TextElement.FontFamily="{DynamicResource UiFont}">
   <DockPanel.Resources>
     <ControlTemplate x:Key="RoleSection" TargetType="GroupBox">
-      <Border BorderBrush="{DynamicResource CutLine}" BorderThickness="0,0,0,1" Padding="{TemplateBinding Padding}">
+      <Border Background="{DynamicResource SheetFilm}" CornerRadius="18" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" Padding="{TemplateBinding Padding}">
         <StackPanel>
           <ContentPresenter ContentSource="Header" TextElement.Foreground="{DynamicResource SecondaryInk}" TextElement.FontSize="12" TextElement.FontWeight="SemiBold" Margin="0,0,0,4"/>
           <ContentPresenter ContentSource="Content" TextElement.Foreground="{DynamicResource Ink}"/>
@@ -12,10 +12,10 @@
       </Border>
     </ControlTemplate>
     <ControlTemplate x:Key="RoleTabLabel" TargetType="TabItem">
-      <Border CornerRadius="12" Name="Face" BorderThickness="1" BorderBrush="Transparent" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+      <Border CornerRadius="20" Name="Face" BorderThickness="1" BorderBrush="Transparent" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
         <Grid>
           <ContentPresenter Name="TabText" ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{DynamicResource SecondaryInk}"/>
-          <Border Name="Marker" Height="2" Width="18" VerticalAlignment="Bottom" HorizontalAlignment="Center" CornerRadius="1" Background="Transparent" Margin="0,0,0,-5"/>
+          <Border Name="Marker" Visibility="Collapsed"/>
         </Grid>
       </Border>
       <ControlTemplate.Triggers>
@@ -57,7 +57,7 @@
       </Style.Triggers>
     </Style>
     <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
-    <Style TargetType="GroupBox"><Setter Property="Template" Value="{StaticResource RoleSection}"/><Setter Property="Padding" Value="0,12,0,12"/></Style>
+    <Style TargetType="GroupBox"><Setter Property="Template" Value="{StaticResource RoleSection}"/><Setter Property="Padding" Value="10,9"/></Style>
     <Style TargetType="TextBox"><Setter Property="Template" Value="{DynamicResource GlassField}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="Padding" Value="8,5"/><Setter Property="MaxLength" Value="160"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,3,0,12"/></Style>
     <Style TargetType="TabItem"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Template" Value="{StaticResource RoleTabLabel}"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="5,4"/><Style.Triggers><Trigger Property="Tag" Value="primary"><Setter Property="FontSize" Value="13.5"/><Setter Property="Padding" Value="9,6"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/></Trigger></Style.Triggers></Style>
   </DockPanel.Resources>
@@ -169,7 +169,7 @@
           <CheckBox Name="LockExploration" Content="锁定探索意愿" Margin="0,0,16,8"/>
           <CheckBox Name="LockSharing" Content="锁定草稿分享意愿" Margin="0,0,16,8"/>
         </WrapPanel>
-        <Border BorderBrush="{DynamicResource CutLine}" BorderThickness="0,1,0,0" Padding="0,12,0,0"><WrapPanel><Button Name="WhalePreset" Content="填入 DeepSeek娘人设" Padding="10,7" Margin="0,0,8,0"/><Button Name="SaveCard" Background="{DynamicResource SelectedFilm}" Content="保存人格卡" Padding="15,7" Margin="0,0,10,0"/><Button Name="ReloadCard" Content="重新载入设定" Padding="12,7"/></WrapPanel></Border>
+        <Border BorderBrush="{DynamicResource CutLine}" BorderThickness="0,1,0,0" Padding="0,12,0,0"><WrapPanel><Button Name="WhalePreset" Content="填入 DeepSeek娘人设" Padding="10,7" Margin="0,0,8,0"/><Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="SaveCard" Content="保存人格卡" Padding="15,7" Margin="0,0,10,0"/><Button Name="ReloadCard" Content="重新载入设定" Padding="12,7"/></WrapPanel></Border>
         <TextBlock Name="CardStatus" Margin="0,8,0,0"/>
         <Expander Header="设定保存记录" Margin="0,14,0,0"><StackPanel Name="ProfileHistory" Margin="8"/></Expander>
       </StackPanel></ScrollViewer></TabItem>
@@ -192,7 +192,7 @@
         <DockPanel><TextBlock Style="{StaticResource RoleFieldLabel}" Text="语气"/><TextBox Name="RoleTone" MaxLength="240"/></DockPanel>
         <DockPanel><TextBlock Style="{StaticResource RoleFieldLabel}" Text="演绎规则"/><TextBox Name="RoleRules" MaxLength="1000" MinHeight="70" AcceptsReturn="True"/></DockPanel>
         <WrapPanel>
-          <Button Name="StartRole" Background="{DynamicResource SelectedFilm}" Content="进入角色" Padding="12,7" Margin="0,0,8,8"/>
+          <Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="StartRole" Content="进入角色" Padding="12,7" Margin="0,0,8,8"/>
           <Button Name="PauseRole" Content="暂停" Padding="12,7" Margin="0,0,8,8"/>
           <Button Name="ResumeRole" Content="继续" Padding="12,7" Margin="0,0,8,8"/>
           <Button Name="EndRole" Content="退出角色" Padding="12,7" Margin="0,0,8,8"/>

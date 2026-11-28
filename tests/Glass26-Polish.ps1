@@ -1,6 +1,8 @@
-﻿$ErrorActionPreference='Stop'
+﻿param([switch]$SeaGlass)
+$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$evidence=Join-Path $root 'build/v26-polish'
+$edition=if($SeaGlass){'v28'}else{'v26'}
+$evidence=if($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
 $archive=Join-Path ([IO.Path]::GetTempPath()) ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($archive)
 [void][IO.Directory]::CreateDirectory($evidence)
@@ -17,24 +19,27 @@ function Row([bool]$mine,[string]$words){
  $script:clock=$clock.AddSeconds(38)
  $m=[WhaleChat.Message]::new($mine,$words);$m.When=$clock;$rows.Add($m);return $m
 }
-foreach($pair in @(@('train','海岸线旁的列车','等到车厢从桥上经过，海面才像有了刻度。'),@('mountain','远山的轮廓','隔着一层雾，还能分清三重山脊。'))){
+$pairs=@(@('train','海岸线旁的列车','等到车厢从桥上经过，海面才像有了刻度。'),@('mountain','远山的轮廓','隔着一层雾，还能分清三重山脊。'))
+if($SeaGlass){$pairs=@(@('coast-day','晴海礁湾','潮水退下去，礁石露出了湿润的一面。'),@('mountain-dawn','晨雾雪岭','雾在谷里流动，峰顶的一线雪一直很清楚。'))}
+foreach($pair in $pairs){
  $source=Row $true $pair[1]
- $base64=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root ('design/companion-ui/assets/'+$pair[0]+'.jpg'))))
+ $folder=if($SeaGlass){'design/glass/wallpapers/'}else{'design/companion-ui/assets/'}
+ $base64=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root ($folder+$pair[0]+'.jpg'))))
  $source.PhotoPreviews=[string[]]@($base64)
  $leaf=Row $false ''; $leaf.ConsoleEvent=$true
  $leaf.Journal=[WhaleChat.JournalPage]::new();$page=$leaf.Journal
  $page.Id='journal_'+$source.MessageId;$page.SourceId=$source.MessageId;$page.PhotoId=[WhaleChat.PhotoJournal]::PhotoId($base64)
  $page.Created=$clock;$page.Saved=$clock;$page.State='saved';$page.Title=$pair[1];$page.Caption=$pair[2];$page.Reason='从我们分享的照片中选入相册。'
 }
-$m=Row $true '记进日记：傍晚我们沿着海堤散步，一起等桥上的末班列车。'
+$m=Row $true '记进日记：傍晚我们沿着海堤散步，一起看潮水漫过礁石。'
 $m.DiaryDay=$m.When.ToLocalTime().ToString('yyyy-MM-dd')
 $m=Row $false '今天读到芭蕉启程。他写时间先上路，我读到这里停了一会儿。'
 $m.Reading=[WhaleChat.ReadingPage]::new();$m.Reading.Book='world-basho-departure-v1';$m.Reading.Part=0;$m.Reading.Feeling='还没看见他走一步，我先感觉到时间已经走过去了。'
 
 $null=Row $true '我还是喜欢海面亮一点的时候。'
-$null=Row $false '我倒想再等一会儿。快入夜的时候，桥上第一扇亮起来的窗特别清楚。'
+$null=Row $false '我倒想再等一会儿。快入夜的时候，海岬上刚亮起来的灯特别清楚。'
 $null=Row $false '这样的光，我想在手记里留一页。'
-$m=Row $true ''; $m.ConsoleEvent=$true;$m.FollowUpDue=[datetime]::UtcNow.AddHours(3);$m.FollowUpState='pending';$m.FollowUpTopic='海堤上的晚班列车'
+$m=Row $true ''; $m.ConsoleEvent=$true;$m.FollowUpDue=[datetime]::UtcNow.AddHours(3);$m.FollowUpState='pending';$m.FollowUpTopic='海岬灯塔'
 $store.Save($rows)
 Add-Type -TypeDefinition @'
 using System;
@@ -51,8 +56,9 @@ try{
  $app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru
  for($i=0;$i -lt 60 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 125}
  if(!$app.MainWindowHandle){throw '隔离窗口未启动'}
- [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,1190,818,$true)
- & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v26 $archive $evidence
+ $captureWidth=if($SeaGlass){1440}else{1190};$captureHeight=if($SeaGlass){960}else{818}
+ [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,$captureWidth,$captureHeight,$true)
+ & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port $edition $archive $evidence
  if($LASTEXITCODE){throw "WebView 场景验收失败，隔离目录 $archive"}
  $uia=[Windows.Automation.AutomationElement];$window=$uia::FromHandle($app.MainWindowHandle)
  $condition=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'OverviewMood')
@@ -65,13 +71,32 @@ try{
    $button=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,$id))
    if($button -and !$button.Current.IsOffscreen){throw "角色配置页仍显示记忆导航 $id"}
  }
+ function CaptureDesk([string]$name){
  $rect=$window.Current.BoundingRectangle
  $bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height);$g=[Drawing.Graphics]::FromImage($bmp)
  try{$dc=$g.GetHdc();try{$ok=[Glass26Window]::PrintWindow($app.MainWindowHandle,$dc,2)}finally{$g.ReleaseHdc($dc)}
  if(!$ok){throw '原生控制台截图失败'}
- $bmp.Save((Join-Path $evidence '07-console-role-decluttered.png'),[Drawing.Imaging.ImageFormat]::Png)
+ $bmp.Save((Join-Path $evidence $name),[Drawing.Imaging.ImageFormat]::Png)
  }finally{$g.Dispose();$bmp.Dispose()}
- 'PASS 07-console-role-decluttered'
+ }
+ if($SeaGlass){
+   CaptureDesk '07-console-role-unified.png'
+   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-api $archive $evidence
+   if($LASTEXITCODE){throw '模型分区未打开'}
+   $cond=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'ApiApply')
+   for($i=0;$i -lt 60;$i++){$apply=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,$cond);if($apply -and !$apply.Current.IsOffscreen){break};Start-Sleep -Milliseconds 100}
+   if(!$apply -or $apply.Current.IsOffscreen){throw '模型设置未就绪'}
+   Start-Sleep -Milliseconds 400
+   CaptureDesk '08-console-model-and-behavior.png'
+   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-video $archive $evidence
+   if($LASTEXITCODE){throw '视频导入检查失败'}
+   [void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){throw '保存后未退出'}
+   $app=Start-Process (Join-Path $root 'bin/Release/net8.0-windows/WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -PassThru -WindowStyle Hidden
+   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-restart $archive $evidence
+   if($LASTEXITCODE){throw '视频重启恢复检查失败'}
+   return
+ }
+ CaptureDesk '07-console-role-decluttered.png'
  [void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){throw '正式窗口未退出'}
  $sdk=Join-Path $env:USERPROFILE '.dotnet/dotnet.exe'
  if(!(Test-Path $sdk)){$sdk='dotnet'}

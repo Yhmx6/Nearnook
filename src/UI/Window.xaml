@@ -171,7 +171,7 @@
         <SolidColorBrush x:Key="DisclosureRest" Color="Transparent"/>
         <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ScrollInkThickness">4</sys:Double>
         <ControlTemplate x:Key="DeskField" TargetType="Control">
-          <Border x:Name="Edge" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource CutLine}" BorderThickness="0,0,0,1" Padding="{TemplateBinding Padding}">
+          <Border x:Name="Edge" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" Padding="{TemplateBinding Padding}">
             <ScrollViewer x:Name="PART_ContentHost" Focusable="False"/>
           </Border>
           <ControlTemplate.Triggers>
@@ -238,7 +238,7 @@
           </Grid>
         </DockPanel>
         <DockPanel Name="RolePage" Visibility="Collapsed"><TextBlock Name="RoleResult" DockPanel.Dock="Bottom"/><ContentControl Name="RoleHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></DockPanel>
-        <ScrollViewer Name="BehaviorPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18,24,20">
+        <ScrollViewer Name="BehaviorPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18,24,20"><Border CornerRadius="20" Background="{DynamicResource SheetFilm}" Padding="14">
           <Grid><Grid.ColumnDefinitions><ColumnDefinition MaxWidth="680"/></Grid.ColumnDefinitions><StackPanel>
             <TextBlock Text="互动与回访" Style="{StaticResource DeskHeading}"/>
             <Border Style="{StaticResource DeskCut}"/>
@@ -251,15 +251,15 @@
             <WrapPanel Margin="0,8,0,0">
               <Label Content="多少分钟后" Target="{Binding ElementName=AppointmentMinutes}" VerticalAlignment="Center" Padding="0"/>
               <TextBox Name="AppointmentMinutes" Width="64" Text="60" Margin="8,0,12,0" VerticalContentAlignment="Center"/>
-              <Button Name="Schedule" Content="保存约定" Background="{DynamicResource SelectedFilm}"/>
+              <Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="Schedule" Content="保存约定"/>
               <Button Name="CancelDue" Content="取消约定" Style="{StaticResource DeskAction}" Margin="4,0,0,0"/>
             </WrapPanel>
             <Border Style="{StaticResource DeskCut}"/>
             <TextBlock Text="她自己的心愿" Style="{StaticResource DeskSection}"/><StackPanel Name="WishControls"/>
             <TextBlock Name="BehaviorResult" TextWrapping="Wrap" Margin="0,8,0,0"/>
           </StackPanel></Grid>
-        </ScrollViewer>
-    <Border Name="MemoryPanel" Padding="24,18,24,12" Visibility="Collapsed">
+        </Border></ScrollViewer>
+    <Border Name="MemoryPanel" CornerRadius="20" Background="{DynamicResource SheetFilm}" Margin="8" Padding="24,18,24,12" Visibility="Collapsed">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top">
           <TextBlock Text="记忆记录" Style="{StaticResource DeskHeading}"/>
@@ -286,7 +286,7 @@
           <TextBox Name="RecordSource" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="95" VerticalScrollBarVisibility="Auto"/>
           <TextBox Name="RecordValue" MaxLength="160" Margin="0,5"/>
           <WrapPanel><CheckBox Name="RecordDislike" Content="不喜欢" VerticalAlignment="Center"/>
-            <Button Name="RecordSave" Content="保存更正" Background="{DynamicResource SelectedFilm}" Margin="8,0,4,0"/>
+            <Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="RecordSave" Content="保存更正" Margin="8,0,4,0"/>
             <Button Name="RecordForget" Content="忘记此条" Style="{StaticResource DeskAction}"/><Button Name="RecordLocate" Content="查看上下文" Style="{StaticResource DeskAction}" Margin="4,0"/></WrapPanel>
           </StackPanel>
           <TextBlock Name="RecordResult" TextWrapping="Wrap"/>
@@ -302,7 +302,7 @@
         </StackPanel></ScrollViewer>
       </DockPanel>
     </Border>
-    <ScrollViewer Name="ApiPanel" Visibility="Collapsed" Padding="24,18,24,20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer Name="ApiPanel" Visibility="Collapsed" Padding="24,18,24,20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Border CornerRadius="20" Background="{DynamicResource SheetFilm}" Padding="14">
       <Grid><Grid.ColumnDefinitions><ColumnDefinition MaxWidth="680"/></Grid.ColumnDefinitions><StackPanel>
         <TextBlock Text="模型连接" Style="{StaticResource DeskHeading}"/>
         <Border Style="{StaticResource DeskCut}"/>
@@ -320,13 +320,13 @@
           <ComboBoxItem Content="Gemini 原生" Tag="gemini"/>
           <ComboBoxItem Content="Claude 原生" Tag="anthropic"/>
         </ComboBox>
-        <CheckBox Name="ApiVision" Content="支持图片识图（横线表示按模型自动判断）" IsThreeState="True" Margin="0,10,0,0"/>
+        <CheckBox Name="ApiVision" Content="支持图片识图（居中表示按模型自动判断）" IsThreeState="True" Margin="0,10,0,0"/>
         <Label Target="{Binding ElementName=ApiKey}" Content="API Key" Padding="0" Margin="0,10,0,3"/>
         <PasswordBox Name="ApiKey" Padding="6" MaxLength="4096"/>
         <TextBlock Name="KeyHint" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}" Margin="0,4,0,0"/>
         <TextBlock Name="ApiIssue" TextWrapping="Wrap" Foreground="{DynamicResource WarningInk}" Margin="0,5,0,0"/>
         <WrapPanel Margin="0,10,0,6">
-          <Button Name="ApiApply" Content="保存设置" Background="{DynamicResource SelectedFilm}" Foreground="{DynamicResource Ink}"/>
+          <Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="ApiApply" Content="保存设置"/>
           <Button Name="ApiTest" Content="测试连接" Margin="8,0,0,0" ToolTip="发送一条独立测试消息，按服务商的正常请求计费"/>
           <Button Name="ApiClose" Content="取消" Style="{StaticResource DeskAction}" Margin="8,0,0,0"/>
         </WrapPanel>
@@ -337,7 +337,7 @@
         <Button Name="InstallQwen" Content="安装本地 Qwen…" HorizontalAlignment="Left" Margin="0,0,0,8"/>
         <TextBlock Text="本机 Windows 桌面" Margin="0,4,0,8"/></StackPanel></Expander>
       </StackPanel></Grid>
-    </ScrollViewer>
+    </Border></ScrollViewer>
       </Grid>
     </DockPanel>
   </Grid>
