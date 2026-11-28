@@ -9,7 +9,7 @@ $old=$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
 try {
  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
  $exe=(Resolve-Path (Join-Path $root $Executable)).Path
- $process=Start-Process $exe -ArgumentList @('--data-dir',('"'+$dir+'"')) -PassThru -WindowStyle Hidden
+ $process=Start-Process $exe -ArgumentList @('--companion-ui','--data-dir',('"'+$dir+'"')) -PassThru -WindowStyle Hidden
  & node (Join-Path $PSScriptRoot 'MilestoneB-WebView.cjs') $port $dir
  if($LASTEXITCODE -ne 0){throw "WebView2 验收失败，隔离目录 $dir"}
  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes

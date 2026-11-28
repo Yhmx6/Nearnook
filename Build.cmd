@@ -23,6 +23,7 @@ for %%f in (WhaleChat.dll WhaleChat.deps.json WhaleChat.runtimeconfig.json Micro
  copy /b /y "%release%\%%f" "%targetDir%%%f" >nul || exit /b 1
 )
 if /i not "%targetDir%"=="%~dp0" (
+ rem Copy both shipped WebView frontends, including the v25 font files.
  for %%d in (design vendor tools) do (
   robocopy "%release%\%%d" "%targetDir%%%d" /e /njh /njs /ndl /nfl /np >nul
   if errorlevel 8 exit /b 1

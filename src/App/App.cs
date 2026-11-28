@@ -42,7 +42,7 @@ namespace WhaleChat
 #if DESKTOP_GLASS
                     if (!Array.Exists(args, a => a == "--api-settings" || a == "--classic"))
                     {
-                        chat.PrepareGlassStartup();
+                        chat.PrepareGlassStartup(Array.IndexOf(args,"--companion-ui") >= 0);
                     }
 #endif
                     return application.Run(chat.View);

@@ -167,7 +167,7 @@
       <DockPanel Background="Transparent"><Border Name="Box" Width="16" Height="16" VerticalAlignment="Center" Background="#E6F7FAFD" BorderBrush="#849BB0" BorderThickness="1" CornerRadius="{DynamicResource MaterialCorner4}" Margin="0,0,6,0">
         <Path Name="Check" Data="M 2,6 L 5,9 11,2" Stroke="White" StrokeThickness="1.7" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Hidden"/>
       </Border><ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/></DockPanel>
-      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#526F91"/><Setter TargetName="Check" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
+      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="{x:Null}"><Setter TargetName="Check" Property="Data" Value="M 2,6 L 11,6"/><Setter TargetName="Check" Property="Stroke" Value="{DynamicResource Ink}"/><Setter TargetName="Check" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#526F91"/><Setter TargetName="Check" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger></ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter></Style>
   <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ScrollInkThickness">NaN</sys:Double>
   <ControlTemplate x:Key="ScrollPage" TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>

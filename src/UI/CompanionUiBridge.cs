@@ -47,7 +47,7 @@ public sealed partial class ChatWindow {
             photos=(m.PhotoPreviews??new string[0]).Select(PhotoUrl).ToArray()}).ToArray(),
             question=question==null?null:question.MessageId,options=question==null?null:PhotoReference.Options(history,question.PhotoChange).Select(i=>new {i.Key,i.Label,src=PhotoUrl(i.Preview)}).ToArray()};
     }
-    partial void NotifyGlass(bool historyChanged){
+    void NotifyCompanionUi(bool historyChanged){
         if(!glassReady||closed)return;
         glassHistoryDirty|=historyChanged;if(glassQueued)return;glassQueued=true;
         View.Dispatcher.BeginInvoke(new Action(delegate{
@@ -89,7 +89,7 @@ public sealed partial class ChatWindow {
                 basis=(last==null?new string[0]:last.ContextSources??new string[0]).Where(r=>IdentityLedger.ReferenceUsable(r,history)).Select(r=>history.FirstOrDefault(m=>m.MessageId==r.Split('@')[0]||m.MemoryId==r.Split('@')[0]||m.PreferenceId==r.Split('@')[0])).Where(m=>m!=null).Select(m=>new {id=m.MessageId,text=m.PreferenceValue!=null?m.DisplayValue:m.MemoryNote??m.Text})};}
         throw new ArgumentException("页面不存在。");
     }
-    async void OnGlassMessage(object sender,CoreWebView2WebMessageReceivedEventArgs e){
+    async void OnCompanionUiMessage(object sender,CoreWebView2WebMessageReceivedEventArgs e){
         if(closed||e.Source!=GlassPage||glass==null)return;
         UiCommand c=null;bool ownsRequest=false;
         try{c=glassJson.Deserialize<UiCommand>(e.WebMessageAsJson);

@@ -1,11 +1,11 @@
-﻿param([switch]$StorageOnly)
+﻿param([switch]$StorageOnly,[string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
 $dotnet=Join-Path $env:USERPROFILE '.dotnet/dotnet.exe'
 if(Test-Path $dotnet){$env:DOTNET_ROOT=Split-Path $dotnet}else{$dotnet='dotnet'}
 $run=Join-Path ([IO.Path]::GetTempPath()) ('whale-storage-'+[guid]::NewGuid().ToString('N'))
-$evidence=Join-Path $root 'build/milestone-c'
+$evidence=if($EvidenceDirectory){[IO.Path]::GetFullPath($EvidenceDirectory)}else{Join-Path $root 'build/milestone-c'}
 [void][IO.Directory]::CreateDirectory($run)
 [void][IO.Directory]::CreateDirectory($evidence)
 & .\Build.cmd

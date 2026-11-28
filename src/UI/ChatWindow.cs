@@ -284,7 +284,7 @@ namespace WhaleChat
             return new AttentionSnapshot{Closed=closed,Loaded=View.IsLoaded,Readable=readable,Foreground=chatActive,
                 ChatVisible=!ApiOpen && !MemoryOpen && !DeskOpen
 #if DESKTOP_GLASS
-                    && (!glassReady || glassPageVisible)
+                    && (!glassReady || (companionUi ? glassPageVisible : glassPage=="chat" && !deskDocked))
 #endif
                     ,Searching=Searching || indexExpanded || Get<TextBox>("IndexQuery").IsKeyboardFocusWithin,Composing=composing,
                 HasDraft=draft.Text.Length>0,HasPhotos=draftPhotos!=null,RequestActive=request!=null,

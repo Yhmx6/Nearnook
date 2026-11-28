@@ -1,0 +1,94 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const [port, phase, archive, evidence] = process.argv.slice(2);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function until(test, label) {
+  for (let i=0; i<140; i++) {
+    const result = await test();
+    if (result) return result;
+    await sleep(100);
+  }
+  throw Error("未满足 " + label);
+}
+async function run() {
+  const target = await until(async () => {
+    try {
+      const tabs = await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();
+      return tabs.find(t => t.url === "https://ui.whalechat.test/index.html");
+    } catch { return null; }
+  }, "正式桌面虚拟主机");
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve,reject) => { socket.onopen=resolve; socket.onerror=reject; });
+  const pending = new Map();
+  let id = 0;
+  socket.onmessage = ({data}) => {
+    const message=JSON.parse(data), callback=pending.get(message.id);
+    if(callback){pending.delete(message.id);callback(message);}
+  };
+  const call = (method,params={}) => new Promise((resolve,reject) => {
+    pending.set(++id,m => m.error ? reject(Error(m.error.message)) : resolve(m.result));
+    socket.send(JSON.stringify({id,method,params}));
+  });
+  const evaluate = async expression => {
+    const result=await call("Runtime.evaluate",{expression,awaitPromise:true,returnByValue:true});
+    if(result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    return result.result.value;
+  };
+  const wait = (expression,label) => until(()=>evaluate(expression),label);
+  const click = async selector => {
+    const node = "Array.from(document.querySelectorAll("+JSON.stringify(selector)+")).find(e=>!e.disabled && e.getClientRects().length)";
+    await wait("!!"+node,selector);
+    await evaluate(node+".click()");
+  };
+  try {
+    await wait("document.documentElement?.classList.contains('desktop-live') && !!document.querySelector('.window-controls')","第 25 版桌面控件");
+    await evaluate("if(!window.glassTestErrors){window.glassTestErrors=[];document.addEventListener('securitypolicyviolation',e=>glassTestErrors.push(e.violatedDirective+' '+e.blockedURI));window.addEventListener('error',e=>glassTestErrors.push(e.message));}");
+    const media = "https://media.whalechat.test/";
+    if(phase==="pick"){
+      assert(await evaluate("Object.values(threads).filter(t=>t!==threads.whale).every(t=>t.messages.length===0) && Array.from(document.querySelectorAll('.index-card:not([data-thread=whale])')).every(row=>row.querySelector('.index-excerpt').textContent==='预览中 · 尚未接入会话' && !row.querySelector('.index-time').textContent)"));
+      assert(await evaluate("['desktop.js','desktop.css','motion-wallpapers.js'].every(f=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/'+f)))"));
+      await click("#addAttachmentBtn"); await click('[data-pick="image"]');
+    }else if(phase==="send"){
+      await wait("Array.from(attachmentTray.querySelectorAll('img')).some(img=>img.naturalWidth>0 && img.src.startsWith('data:image/'))","真实附件预览");
+      await click(".attach-preview"); await wait("document.querySelector('.lightbox-img')?.naturalWidth>0","待发图放大");
+      await click("[data-close-modal]");
+      await evaluate("draftInput.value='海岸列车的隔离照片';draftInput.dispatchEvent(new Event('input',{bubbles:true}))");
+      await click("#sendBtn");
+      await wait("Array.from(document.querySelectorAll('.msg-photo-btn img')).some(img=>img.naturalWidth>0 && img.src.startsWith("+JSON.stringify(media)+"))","聊天媒体图片解码");
+      const img=await evaluate("document.querySelector('.msg-photo-btn img').src");
+      const filename=img.slice(media.length);assert.match(filename,/^[a-f0-9]{64}\.jpg$/);
+      const rows=JSON.parse(fs.readFileSync(path.join(archive,"conversation.json"),"utf8"));
+      assert(rows.some(m=>m.Text==="海岸列车的隔离照片" && m.PhotoPreviews?.[0]==="media:"+filename));
+      await click(".msg-photo-btn"); await wait("document.querySelector('.lightbox-img')?.naturalWidth>0","聊天大图");
+      await click("[data-close-modal]");
+      await click('[data-nav="desk"]');await click('[data-section="api"]');
+    }else if(phase==="chat"){
+      await wait("!document.documentElement.classList.contains('desk-docked') && document.querySelector('#sendBtn')?.getClientRects().length","保存后返回聊天");
+    }else if(phase==="album"){
+      await click('[data-nav="books"]');await click('[data-books-tab="photos"]');
+      await wait("document.querySelector('.photo-card-media img')?.naturalWidth>0","真实手记相册");
+      const src=await evaluate("document.querySelector('.photo-card-media img').src");
+      assert.equal(src,media+fs.readdirSync(path.join(archive,"media")).find(n=>n.endsWith(".jpg")));
+      await click(".photo-card");
+      await wait("document.querySelector('.lightbox-img')?.naturalWidth>0","相册大图");
+      assert.equal(await evaluate("document.querySelector('.lightbox-img').src"),src);
+      await click("[data-close-modal]"); await click('[data-nav="chat"]');
+      await wait("document.querySelector('.msg-photo-btn img')?.naturalWidth>0","重启后聊天图片");
+      for (const theme of ["flow","coast"]) {
+        await click("#wallpaperOpen"); await click('[data-wall="'+theme+'"]');
+        await wait("document.documentElement.dataset.wallMotion==="+JSON.stringify(theme)+" && !!document.querySelector('.wall-motion-scene')", "动态壁纸 "+theme);
+      }
+      assert(await evaluate("Promise.all(['Whale Sarasa','Whale WenKai'].map(f=>document.fonts.load('16px '+JSON.stringify(f)))).then(sets=>sets.every(s=>s.length>0 && s[0].status==='loaded'))"));
+      await wait("!!document.querySelector('canvas.bubble-refraction') || matchMedia('(prefers-reduced-motion: reduce)').matches","气泡折射层");
+      const shot=await call("Page.captureScreenshot",{format:"png"});
+      fs.writeFileSync(path.join(evidence,"glass25-desktop.png"),Buffer.from(shot.data,"base64"));
+    }else throw Error("未知阶段");
+    assert.deepEqual(await evaluate("window.glassTestErrors"),[]);
+    console.log("PASS WebView2 "+phase);
+  }catch(error){
+    console.error(await evaluate("({phase:state.activeNav,active:activeThread.id,attachments:activeThread.attachments.length,notice:sendStatusText.textContent,tray:attachmentTray.innerHTML.slice(0,180),errors:window.glassTestErrors})"));
+    throw error;
+  }finally{socket.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

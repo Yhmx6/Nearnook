@@ -14,8 +14,8 @@
   let model = "", notice = "", retry = false, firstSnapshot = true;
 
   Object.values(threads).forEach(thread => {
-    if (thread === whale) thread.messages = [];
-    thread.status = thread === whale ? "" : "角色预览";
+    thread.messages = [];
+    thread.status = thread === whale ? "" : "预览中 · 尚未接入会话";
   });
   whale.person.facts = ["", "", ""];
   whale.presence = {mood: "…", thought: ""};
@@ -380,7 +380,7 @@
     const css=motionId || chatScene.style.getPropertyValue("--wallpaper-image").trim();
     if(css===sentWallpaper)return;
     sentWallpaper=css;
-    const match=/^url\(["']?(data:image\/[\w+.-]+;base64,[\w+/=]+)["']?\)$/.exec(css);
+    const match=/^url\(["']?(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/media\.whalechat\.test\/[a-f0-9]{64}\.jpg)["']?\)$/.exec(css);
     post("deskWallpaper",motionId ? window.whaleWallMotion.snapshot() : match?match[1]:"");
   }
   function syncDeskHeader(section,revision){
