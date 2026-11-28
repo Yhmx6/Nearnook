@@ -1,4 +1,4 @@
-﻿param([string]$AssemblyPath='WhaleChat.exe',[string]$Report='PhotoClarification-Release.json')
+﻿param([string]$AssemblyPath='build/WhaleChat.PowerShell.dll',[string]$Report='PhotoClarification-Release.json')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $fixture=Join-Path $PSScriptRoot 'PhotoClarification-Deck.json'

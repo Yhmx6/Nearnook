@@ -1,7 +1,7 @@
 ﻿param([switch]$Provider)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $flags=[Reflection.BindingFlags]'NonPublic,Instance';$static=[Reflection.BindingFlags]'Static,NonPublic'
 $mode=if($Provider){'Provider'}else{'Fixture'}
 $dir=Join-Path $root ('build/photo-ref-vision-'+[guid]::NewGuid().ToString('N'))
@@ -55,4 +55,4 @@ foreach($flip in 0,1){
   $results+=[ordered]@{reversed=[bool]$flip;descriptions=$labels;modelCalls=$api.Calls;pauseIndex=$flip;releaseSameKey=$true}
  }finally{$w.Close()}
 }
-[ordered]@{mode=$mode;model=$settings.Model;binary=(Get-FileHash (Join-Path $root 'WhaleChat.exe')).Hash;results=$results}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $root ('build/PhotoReference-Vision-'+$mode+'.json'))
+[ordered]@{mode=$mode;model=$settings.Model;binary=(Get-FileHash (Join-Path $root 'build/WhaleChat.PowerShell.dll')).Hash;results=$results}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $root ('build/PhotoReference-Vision-'+$mode+'.json'))

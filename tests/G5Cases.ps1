@@ -95,7 +95,7 @@ Check ($d.Kind -eq 'PracticeStop' -and @(Pages)[0].ActivityState -eq 'abandoned'
 $s.Dispose()
 Setup 'caption';Seed 0 'draft-sharing' 1
 $rows=$store.Load();$source=User 2 '测试照片';$source.PhotoPreviews=@('fixture-preview');$rows.Add($source)
-$j=[WhaleChat.JournalPage]::new();$j.Id='page-test';$j.SourceId=$source.MessageId;$j.PhotoId=[WhaleChat.PhotoJournal]::PhotoId($source.PhotoPreviews[0]);$j.Caption='窗边的一束光。';$j.Title='窗边';$j.State='saved';$j.Created=$base.AddDays(2);$j.Saved=$j.Created;$j.Shared=$j.Created
+$j=[WhaleChat.JournalPage]::new();$j.Id='page-test';$j.SourceId=$source.MessageId;$j.PhotoId=[WhaleChat.PhotoJournal]::SourceId($source,0);$j.Caption='窗边的一束光。';$j.Title='窗边';$j.State='saved';$j.Created=$base.AddDays(2);$j.Saved=$j.Created;$j.Shared=$j.Created
 $row=User 2 '';$row.Journal=$j;$row.ConsoleEvent=$true;$rows.Add($row);$quiet=User 2 '';$quiet.ConsoleEvent=$true;$quiet.QuietMode=$true;$rows.Add($quiet);Save $rows $base.AddDays(2)
 OpenSession;RunPractice;Check (@(Pages).Count -eq 0) 'quiet mode defers practice without creating a page'
 $s.Dispose();$rows=$store.Load();$loud=User 3 '';$loud.ConsoleEvent=$true;$loud.QuietMode=$false;$rows.Add($loud);Save $rows $base.AddDays(3)

@@ -39,15 +39,7 @@ namespace WhaleChat
         }
         internal List<Message> BeginChange(){lock(gate)return new List<Message>(Messages);}
         public List<Message> Snapshot() {
-            lock(gate)using(var stream=new MemoryStream()) {
-                var serializer=new DataContractJsonSerializer(typeof(List<Message>));serializer.WriteObject(stream,Messages);stream.Position=0;
-                var snapshot=(List<Message>)serializer.ReadObject(stream);
-                for(int i=0;i<snapshot.Count;i++){
-                    snapshot[i].ReadGeneration=Messages[i].ReadGeneration;
-                    snapshot[i].ReadPath=Messages[i].ReadPath;
-                }
-                return snapshot;
-            }
+            lock(gate) return Messages.Select(MessageGraph.Clone).ToList();
         }
         public SessionDecision[] Trace(){lock(gate)return trace.Select(d=>d.Repeated()).ToArray();}
         internal CharacterState ReadState(DateTime now){lock(gate)return CharacterState.Build(Messages,now);}

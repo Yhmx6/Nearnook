@@ -1,4 +1,4 @@
-﻿param([string]$AssemblyPath=(Join-Path (Split-Path $PSScriptRoot -Parent) 'WhaleChat.exe'),[string]$ReportPath)
+﻿param([string]$AssemblyPath=(Join-Path (Split-Path $PSScriptRoot -Parent) 'build/WhaleChat.PowerShell.dll'),[string]$ReportPath)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $release=(Resolve-Path -LiteralPath $AssemblyPath).Path

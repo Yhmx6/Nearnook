@@ -1,7 +1,7 @@
 ﻿param([switch]$Baseline,[switch]$Transfer,[switch]$Conversation,[switch]$Offline,[switch]$Defaults,[string]$ReportPrefix="Mixed-Desktop")
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
-$binaryPath=Join-Path $project $(if($Baseline){'build/mixed-baseline/WhaleChat.exe'}else{'WhaleChat.exe'})
+$binaryPath=Join-Path $project $(if($Baseline){'build/mixed-baseline/WhaleChat.exe'}else{'build/WhaleChat.PowerShell.dll'})
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $binaryPath
 $deck=Join-Path $PSScriptRoot $(if($Conversation){'MixedIntent-conversation.tsv'}elseif($Transfer){'MixedIntent-transfer.tsv'}else{'MixedIntent-holdout.tsv'})
 $mode=if($Baseline){'Baseline'}elseif($Defaults){'Defaults'}elseif($Offline){'Offline'}elseif($Conversation){'Conversation'}elseif($Transfer){'Transfer'}else{'Holdout'}

@@ -47,7 +47,7 @@ namespace WhaleChat
                 }
             }
         }
-        internal static void Show(WrapPanel panel, string[] previews, int size)
+        internal static void Show(WrapPanel panel, string[] previews, int size,string storePath=null)
         {
             panel.Children.Clear();
             if (previews == null) return;
@@ -56,7 +56,7 @@ namespace WhaleChat
                 if (string.IsNullOrEmpty(value) || value.Length > 100000) continue;
                 try
                 {
-                    using (var stream = new MemoryStream(Convert.FromBase64String(value)))
+                    using (var stream = new MemoryStream(MediaStore.Bytes(value,storePath)))
                     {
                         var image = new BitmapImage();
                         image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad;

@@ -2,6 +2,7 @@ const fs = require("node:fs"),
   path = require("node:path"),
   net = require("node:net"),
   assert = require("node:assert/strict");
+const evidence = process.env.WHALECHAT_UI_EVIDENCE || "build/milestone-b";
 const [port, dir] = process.argv.slice(2),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(fn, msg) {
@@ -92,6 +93,12 @@ async function until(fn, msg) {
       ),
     );
     check("宿主九角色与真实空存档");
+    const initialWindowLabel=await run("document.querySelector('[data-window=maximize]').title");
+    await run("document.querySelector('[data-window=maximize]').click()");
+    await until(() => run("document.querySelector('[data-window=maximize]').title!=="+JSON.stringify(initialWindowLabel)), "最大化和还原标题");
+    await run("document.querySelector('[data-window=maximize]').click()");
+    await until(() => run("document.querySelector('[data-window=maximize]').title==="+JSON.stringify(initialWindowLabel)), "恢复启动窗口状态");
+    check("窗口控制图标随真实窗口状态切换");
     let tree = await call("DOM.getDocument", {});
     let photoInput = await call("DOM.querySelector", {
       nodeId: tree.result.root.nodeId,
@@ -130,7 +137,10 @@ async function until(fn, msg) {
       await run("document.querySelector('.attachments img').src"),
       pics[1],
     );
-    await click("移除第1张");
+    await set("#draft", "这是我今天分享的列车照片。");
+    await click("发送");
+    await until(() => run("Array.from(document.querySelectorAll('.messages img')).some(img=>img.src.startsWith('https://media.whalechat.test/') && img.naturalWidth>0)"), "真实媒体虚拟主机渲染");
+    check("外置照片发送落盘与虚拟主机解码");
     check("角色预览保留草稿与双图顺序，单张移除");
     await set("#draft", "记进日记：窗台记录紫色石子");
     await click("发送");
@@ -229,6 +239,7 @@ async function until(fn, msg) {
     try {
       fs.chmodSync(archivePath,0o444);
       await click("发送"); await visible("重试保存");
+      assert(await run("(()=>{const e=document.querySelector('#issue'),r=e.getBoundingClientRect();return e.textContent && r.top>=0 && r.bottom<=innerHeight})()"));
       assert.equal(await run("document.querySelector('#draft').value"),failedLine);
       assert(!fs.readFileSync(archivePath,"utf8").includes(failedLine));
     } finally { fs.chmodSync(archivePath,originalMode); }
@@ -317,6 +328,7 @@ async function until(fn, msg) {
         .readFileSync(path.join(dir, "conversation.json"), "utf8")
         .includes("讲一段关于海风的故事"),
     );
+    assert(await run("!document.querySelector('#issue').textContent && document.querySelector('#send').textContent==='发送'"));
     check("发送中断且保留草稿");
     connections.forEach((s) => s.destroy());
     await click("设置");
@@ -344,7 +356,7 @@ async function until(fn, msg) {
       await run("document.querySelector('#send').textContent==='停止'"),
       false,
     );
-    fs.mkdirSync("build/milestone-b", { recursive: true });
+    fs.mkdirSync(evidence, { recursive: true });
     for (let w of [1100, 440]) {
       await call("Emulation.setDeviceMetricsOverride", {
         width: w,
@@ -353,9 +365,11 @@ async function until(fn, msg) {
         mobile: false,
       });
       await sleep(150);
+      assert(await run("document.querySelectorAll('.host-bar button[aria-label] svg').length===3"));
+      assert(await run("getComputedStyle(document.querySelector('.chat-scroll'),'::-webkit-scrollbar').width==='6px'"));
       let shot = await call("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(
-        "build/milestone-b/host-" + w + ".png",
+        path.join(evidence, "host-" + w + ".png"),
         Buffer.from(shot.result.data, "base64"),
       );
       assert(await run("document.documentElement.scrollWidth<=innerWidth"));
@@ -368,9 +382,9 @@ async function until(fn, msg) {
     check("诊断命令经真实桥接发送");
     assert.deepEqual(errors, []);
     check("WebView2 无脚本异常");
-    fs.mkdirSync("build/milestone-b", { recursive: true });
+    fs.mkdirSync(evidence, { recursive: true });
     fs.writeFileSync(
-      "build/milestone-b/Acceptance.json",
+      path.join(evidence,"Acceptance.json"),
       JSON.stringify({ dir, checks }, null, 2),
     );
   } finally {

@@ -16,7 +16,7 @@ namespace WhaleChat {
   [DataMember] public RoleplayDefinition Definition;
  }
  public static class Roleplay {
-  internal static string Json<T>(T x){using(var m=new MemoryStream()){new DataContractJsonSerializer(typeof(T)).WriteObject(m,x);return Encoding.UTF8.GetString(m.ToArray());}}
+  internal static string Json<T>(T x){if(ReferenceEquals(x,null))return "null";using(var m=new MemoryStream()){new DataContractJsonSerializer(typeof(T)).WriteObject(m,x);return Encoding.UTF8.GetString(m.ToArray());}}
   internal static T Copy<T>(T x){using(var m=new MemoryStream(Encoding.UTF8.GetBytes(Json(x))))return (T)new DataContractJsonSerializer(typeof(T)).ReadObject(m);}
   public static RoleplayState Current(IEnumerable<Message> rows){var r=rows.LastOrDefault(m=>m.RoleplayEvent!=null);return r==null?null:Copy(r.RoleplayEvent);}
   public static string Token(RoleplayState role){return role==null?"none":role.Token;}

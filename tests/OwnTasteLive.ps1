@@ -1,7 +1,7 @@
 ﻿# One real model call, synthetic conversation only; never writes account configuration.
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Net.Http,System.Web.Extensions
-$null=[Reflection.Assembly]::LoadFrom((Join-Path $PWD 'WhaleChat.exe'))
+$null=[Reflection.Assembly]::LoadFrom((Join-Path $PWD 'build/WhaleChat.PowerShell.dll'))
 $main=[WhaleChat.ChatStore]::new((Join-Path $env:LOCALAPPDATA 'WhaleChat\conversation.json'))
 $settings=[WhaleChat.ModelSettings]::Load($main.ModelSettingsPath)
 if(!$settings.Enabled -or !$settings.HasKey -or $settings.BaseUrl -ne [WhaleChat.ModelSettings]::OfficialBase){Write-Host 'SKIPPED: official live configuration unavailable';exit 3}

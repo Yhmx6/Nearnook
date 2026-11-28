@@ -1,7 +1,7 @@
 ﻿param([string]$AssemblyPath,[string]$ReportPath,[switch]$First)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
-if(!$AssemblyPath){$AssemblyPath=Join-Path $project 'WhaleChat.exe'}
+if(!$AssemblyPath){$AssemblyPath=Join-Path $project 'build/WhaleChat.PowerShell.dll'}
 if(!$ReportPath){
     $name=if($First){'First'}else{'Replay'}
     $ReportPath=Join-Path $project "build/EverydayDatedClarification-$name.json"

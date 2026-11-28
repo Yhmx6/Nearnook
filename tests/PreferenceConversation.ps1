@@ -3,7 +3,7 @@ param([switch]$Live)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Net.Http
 $root = Split-Path $PSScriptRoot -Parent
-$exe = if ($env:WHALECHAT_TEST_EXE) { $env:WHALECHAT_TEST_EXE } else { Join-Path $root 'WhaleChat.exe' }
+$exe = if ($env:WHALECHAT_TEST_EXE) { $env:WHALECHAT_TEST_EXE } else { Join-Path $root 'build/WhaleChat.PowerShell.dll' }
 $null = [Reflection.Assembly]::LoadFrom($exe)
 Add-Type -ReferencedAssemblies ([Net.Http.HttpClient].Assembly.Location) -TypeDefinition @'
 using System.Net;

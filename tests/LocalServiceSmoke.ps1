@@ -1,6 +1,6 @@
 ﻿param([string]$DataRoot=[IO.Path]::GetTempPath())
 $ErrorActionPreference='Stop'
-$exe=Join-Path (Split-Path $PSScriptRoot -Parent) 'WhaleChat.exe'
+$exe=Join-Path (Split-Path $PSScriptRoot -Parent) 'build/WhaleChat.PowerShell.dll'
 $asm=[Reflection.Assembly]::LoadFrom($exe)
 $dir=Join-Path $DataRoot ([guid]::NewGuid().ToString('N'))
 $null=[IO.Directory]::CreateDirectory($dir)

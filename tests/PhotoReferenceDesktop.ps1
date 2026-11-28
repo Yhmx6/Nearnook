@@ -1,7 +1,7 @@
 ﻿param([string]$Report='PhotoReference-Replay.json')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $flags=[Reflection.BindingFlags]'NonPublic,Instance';$static=[Reflection.BindingFlags]'Static,NonPublic'
 $ref=[WhaleChat.ChatStore].Assembly.GetType('WhaleChat.PhotoReference')
 $folder=Join-Path $root ('build/photo-reference-'+[guid]::NewGuid().ToString('N'))
@@ -62,4 +62,4 @@ foreach($case in $cases){foreach($flip in 0,1){
   $results+=[ordered]@{pair=$case.id;reversed=[bool]$flip;heldAfterRestart=$expected;afterRelease=$expectedAfter;permissions=$count;trace=$trace.ToArray()}
  }catch{Write-Host ($trace -join [Environment]::NewLine);throw}finally{$w.Close()}
 }}
-[ordered]@{binary=(Get-FileHash (Join-Path $root 'WhaleChat.exe')).Hash;deck=(Get-FileHash (Join-Path $PSScriptRoot 'PhotoReference-pairs.tsv')).Hash;results=$results}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $root ('build/'+$Report))
+[ordered]@{binary=(Get-FileHash (Join-Path $root 'build/WhaleChat.PowerShell.dll')).Hash;deck=(Get-FileHash (Join-Path $PSScriptRoot 'PhotoReference-pairs.tsv')).Hash;results=$results}|ConvertTo-Json -Depth 5|Set-Content -Encoding UTF8 (Join-Path $root ('build/'+$Report))

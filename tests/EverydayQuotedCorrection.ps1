@@ -1,7 +1,7 @@
 ﻿param([string]$AssemblyPath,[string]$ReportPath)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
-if(!$AssemblyPath){$AssemblyPath=Join-Path $project 'WhaleChat.exe'}
+if(!$AssemblyPath){$AssemblyPath=Join-Path $project 'build/WhaleChat.PowerShell.dll'}
 if(!$ReportPath){$ReportPath=Join-Path $project 'build/EverydayQuotedCorrection.json'}
 $scratch=Join-Path ([IO.Path]::GetTempPath()) ('whale-quoted-correction-'+[guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($scratch)|Out-Null

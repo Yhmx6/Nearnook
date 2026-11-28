@@ -1,4 +1,4 @@
-﻿param([string]$Binary='WhaleChat.exe',[switch]$Baseline,[switch]$Desktop)
+﻿param([string]$Binary='build/WhaleChat.PowerShell.dll',[switch]$Baseline,[switch]$Desktop)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $asm=[Reflection.Assembly]::LoadFrom((Resolve-Path (Join-Path $root $Binary)))

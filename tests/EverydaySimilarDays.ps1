@@ -4,7 +4,7 @@
     [ValidateSet('First','Replay')][string]$Mode='Replay'
 )
 $ErrorActionPreference='Stop'
-if(!$AssemblyPath){$AssemblyPath=Join-Path $ProjectRoot 'WhaleChat.exe'}
+if(!$AssemblyPath){$AssemblyPath=Join-Path $ProjectRoot 'build/WhaleChat.PowerShell.dll'}
 $release=(Resolve-Path -LiteralPath $AssemblyPath).Path
 $report=Join-Path $ProjectRoot ("build/EverydaySimilarDays-"+$Mode+".json")
 if($Mode -eq 'First' -and (Test-Path -LiteralPath $report)){throw '首次报告已经存在。'}

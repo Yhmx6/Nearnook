@@ -198,7 +198,7 @@ namespace WhaleChat
             if(fog==sun)return;
             var own=new Choice{Domain="摄影",Options=new[]{"雾景","夕阳"},Descriptions=new[]{"用户本轮提供的雾景选项","用户本轮提供的夕阳选项"},
                 Selected=fog?0:1,Reason=user.PhotoReason ?? "按此前有依据的摄影偏向选择。",CardBasis=card.Self+"；"+card.Interests};
-            own.Fingerprint=Hash("photo-options|雾景|夕阳|"+string.Join("|",(user.PhotoPreviews??new string[0]).Select(Hash).OrderBy(s=>s)));
+            own.Fingerprint=Hash("photo-options|雾景|夕阳|"+string.Join("|",Enumerable.Range(0,(user.PhotoPreviews??new string[0]).Length).Select(i=>PhotoJournal.SourceId(user,i).Substring(6)).OrderBy(s=>s)));
             Record(user,answer,own,rows);
         }
         static void RecordUser(Message user,List<Message> rows,string domain,string subject)

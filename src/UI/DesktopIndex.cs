@@ -126,7 +126,7 @@ namespace WhaleChat
                 value.TextWrapping=TextWrapping.NoWrap;value.TextTrimming=TextTrimming.CharacterEllipsis;stack.Children.Add(value);
             }
             var line=new DockPanel();
-            if(preview!=null){var thumb=new WrapPanel{Margin=new Thickness(0,0,6,0)};PhotoAttachments.Show(thumb,new[]{preview},30);DockPanel.SetDock(thumb,Dock.Left);line.Children.Add(thumb);}
+            if(preview!=null){var thumb=new WrapPanel{Margin=new Thickness(0,0,6,0)};PhotoAttachments.Show(thumb,new[]{preview},30,store.StorePath);DockPanel.SetDock(thumb,Dock.Left);line.Children.Add(thumb);}
             line.Children.Add(stack);
             var button=new Button{Content=line,HorizontalContentAlignment=HorizontalAlignment.Stretch,
                 Background=Brushes.Transparent,Padding=new Thickness(7,7,7,7),Margin=new Thickness(0,1,0,1)};

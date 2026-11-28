@@ -1,4 +1,4 @@
-﻿param([string]$Binary='WhaleChat.exe',[switch]$Baseline,[switch]$Fresh)
+﻿param([string]$Binary='build/WhaleChat.PowerShell.dll',[switch]$Baseline,[switch]$Fresh)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $binaryPath=(Resolve-Path -LiteralPath (Join-Path $root $Binary)).Path
@@ -85,7 +85,7 @@ foreach($order in 0,1){
     $source=$store.Load()[-2]
     if($source.PhotoDescriptions.Count -ne 1){$api.LiveContent|Set-Content -Encoding utf8 (Join-Path (Split-Path $path) ('provider-'+$id+'.txt'))}
     Expect ($source.PhotoPreviews.Count -eq 1 -and $source.PhotoDescriptions.Count -eq 1 -and $source.PhotoDescriptions[0]) 'single image received its own description'
-    $keys[$id]=$source.MessageId+':0:'+ [WhaleChat.PhotoJournal]::PhotoId($source.PhotoPreviews[0])
+    $keys[$id]=$source.MessageId+':0:'+ [WhaleChat.PhotoJournal]::SourceId($source,0)
     $chat.GetType().GetField('settings',$flags).SetValue($chat,[WhaleChat.ModelSettings]::new());$null=Talk '我先把手机充上电。'
    }
   }

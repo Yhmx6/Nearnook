@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
 Add-Type -AssemblyName PresentationFramework,System.Runtime.Serialization
-$null=[Reflection.Assembly]::LoadFrom((Join-Path $project 'WhaleChat.exe'))
+$null=[Reflection.Assembly]::LoadFrom((Join-Path $project 'build/WhaleChat.PowerShell.dll'))
 function Verify($ok,$label){if(!$ok){throw "FAIL $label"};Write-Host "PASS: $label"}
 function Digest($file){(Get-FileHash -LiteralPath $file).Hash}
 if($RestartCopy){
@@ -55,7 +55,7 @@ try{
  & powershell -NoProfile -STA -ExecutionPolicy Bypass -File $PSCommandPath -RestartCopy $file
  if($LASTEXITCODE){throw 'Restart probe failed'}
  $after=Digest $source;Verify ($before -eq $after) 'original private archive hash is unchanged after all replay writes'
- [ordered]@{archive='local legacy conversation, isolated temporary copy';rows=$old.Count;sourceBefore=$before;sourceAfter=$after;stableMigratedHash=$stable;restart='separate Windows PowerShell process using production assembly';productionHash=(Digest (Join-Path $project 'WhaleChat.exe'));privateTextExported=$false}|ConvertTo-Json|Set-Content (Join-Path $project 'build/G7-Migration.json') -Encoding UTF8
+ [ordered]@{archive='local legacy conversation, isolated temporary copy';rows=$old.Count;sourceBefore=$before;sourceAfter=$after;stableMigratedHash=$stable;restart='separate Windows PowerShell process using production assembly';productionHash=(Digest (Join-Path $project 'build/WhaleChat.PowerShell.dll'));privateTextExported=$false}|ConvertTo-Json|Set-Content (Join-Path $project 'build/G7-Migration.json') -Encoding UTF8
 }finally{
  foreach($name in 'conversation.json','conversation.json.pre-identity.bak','expected.json'){$p=Join-Path $dir $name;if(Test-Path -LiteralPath $p){Remove-Item -LiteralPath $p}}
  if(!(Get-ChildItem -LiteralPath $dir -Force)){[IO.Directory]::Delete($dir)}

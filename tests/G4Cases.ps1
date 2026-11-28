@@ -143,7 +143,7 @@ Setup 'draft';Seed 0 draft-sharing 1
 $query='可以看看你的照片草稿吗'
 Check ($null -eq (Choice (User 3 $query))) 'without an actual draft no sharing action is proposed'
 $rows=$store.Load();$source=User 2 '已分享的测试照片';$source.PhotoPreviews=@('fixture-preview');$rows.Add($source)
-$page=[WhaleChat.JournalPage]::new();$page.Id='g4-draft';$page.SourceId=$source.MessageId;$page.PhotoId=[WhaleChat.PhotoJournal]::PhotoId($source.PhotoPreviews[0])
+$page=[WhaleChat.JournalPage]::new();$page.Id='g4-draft';$page.SourceId=$source.MessageId;$page.PhotoId=[WhaleChat.PhotoJournal]::SourceId($source,0)
 $page.Caption='雨落在石阶上。';$page.State='draft';$page.Created=$base.AddDays(2)
 $receipt=User 2 '';$receipt.ConsoleEvent=$true;$receipt.Journal=$page;$rows.Add($receipt);Save $rows $base.AddDays(2)
 $choice=Choice (User 3 $query)

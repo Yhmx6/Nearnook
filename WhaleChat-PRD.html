@@ -8,7 +8,7 @@
 <script id="project-data" type="application/json">
 {
   "name": "大肥鱼",
-  "version": "0.58-milestone-b",
+  "version": "0.59-milestone-c",
   "date": "2026-11-28",
   "goal": "与同一位鲸鱼娘长期相处。她有自己的喜恶和未完成的小事，会根据真实经历改变，也会在你需要的时候让开。桌面、手机和外设共享这段关系。",
   "phases": [
@@ -724,6 +724,15 @@
           "从真实桌面控件发送消息、选择两张照片、停止请求、从手记定位原话、更正记忆、切换角色与保存模型配置。用过期版本和写入失败验证草稿保留，用独立浏览器检查示例模式。",
           "隔离 WebView2 验收通过 16 组检查，原生 UI Automation 另验证诊断入口及返回按钮。已重放阶段 A 的 68 项、既有业务回归 479 项和 9 步调度。真实云端质量、本地模型安装下载及人工长期体验未在此轮评测。证据见 build/milestone-b/Acceptance.json 与 Release.json。",
           "主机通过 WebMessage 分发命令及回执，向网页提供消息 ID、版本、作用域、图片键、来源和当前状态。输入、回访、记忆与角色变更交由现有会话及存储模块校验。可在设置中的数据与高级打开原生诊断工作台，也可用 --classic 启动。"
+        ],
+        [
+          "life-milestone-c",
+          "阶段 C · .NET 8 桌面与图片存储",
+          "done",
+          "原快捷方式启动 .NET 8 鹅卵石玻璃窗口，已发送照片按内容存入本次会话的 media 目录。",
+          "用 Windows PowerShell 5.1 生成旧格式样本，在 .NET 8 读取与迁移，再由旧运行时回读。测试同图去重、旧照片键、深拷贝、陈旧写入、原子提交与两个启动位置。",
+          "500 条起始消息、20 张不同照片，再提交 5 轮。快照中位数 0.13 毫秒，单轮提交 14.06～29.34 毫秒，510 条消息的 conversation.json 为 120106 字节。阶段 A 68 项、核心 479 项、9 步调度、正式窗口 18 组及原生返回检查通过。",
+          "执行 tests/MilestoneC-DotNet8AndStorage.ps1；build/milestone-c/storage.json、verified.log、host-polished.png 为实测证据。备份与搬家应复制整个存档目录。"
         ]
       ]
     ]
@@ -1580,9 +1589,25 @@
       "阶段 B 正式桌面入口切换为 companion-ui",
       "实际桌面窗口与外部浏览器分别验收。使用合成数据模拟写入失败和记忆版本冲突，验证旧原话遮蔽后仍能管理有效的更正值。两张待发图片跨角色保留顺序。保存模型配置后密钥未出现在状态回执中。",
       "life-milestone-b"
+    ],
+    [
+      "2026-11-28",
+      "阶段 C 实现与验收",
+      "源文件归入 src 六个目录。保留原子改名、写锁、证据版本和照片身份。回放捕捉到 UTF-8 BOM 与亚毫秒时间戳兼容问题，修复后验证无变更保存不会推进存档世代。根目录 9 份历史记录已归档。",
+      "life-milestone-c"
     ]
   ],
   "nextSteps": [
+    [
+      "life",
+      "life-milestone-c",
+      "阶段 C 架构升级",
+      "SDK 工程、图片资产、可分离快照与窗口精修",
+      "P0",
+      "已验收",
+      "隔离旧档双向互通、基准、真实桌面与既有回放通过。",
+      "依赖阶段 B"
+    ],
     [
       "life",
       "life-milestone-b",
@@ -2191,6 +2216,36 @@
       ]
     ],
     "details": {
+      "life-milestone-c": {
+        "depends": "本机 .NET SDK 8.0.428、Windows Desktop、仓库内 WebView2 及 Windows 当前用户 DPAPI。",
+        "effort": "真实存档未读写，界面在隔离的 x64 Windows WebView2 中运行。",
+        "notes": [
+          [
+            "构建入口",
+            "WhaleChat.csproj 直接嵌入四份原名 XAML。Build.cmd 优先调用用户目录的 SDK。普通桌面使用 net8.0-windows。旧 Windows PowerShell 5.1 进程内回放从相同源码单独构建兼容程序集，测试密钥进入独立 Fixture 构建。"
+          ],
+          [
+            "照片迁移与备份",
+            "只读打开保留旧文件字节。成功提交时将内联照片写入 media/<SHA-256>.jpg，重复内容复用。消息保留来源照片键，用于手记与单张暂停。WPF 读取本地内容，WebView2 从 media.whalechat.test 渲染，识图请求按需恢复 Base64。"
+          ],
+          [
+            "写入与快照",
+            "按数据契约生成深拷贝与逐行比较，分离数组、嵌套对象与慢读缓存；磁盘世代和证据修订继续独立校验。有效修改仍原子写入轻量的完整聊天 JSON。测得旧序列化快照 9.26 毫秒，新快照中位数 0.13 毫秒。"
+          ],
+          [
+            "隔离验证",
+            "专项报告 build/milestone-c/verified.log。Windows DPAPI 与 /Date(...)/ 旧格式双向验证；.NET 8 下复跑 35 个协议断言。正式窗口和 SDK 输出目录均实测附件 URL 可解码。验收使用本地模拟响应。"
+          ],
+          [
+            "视觉及工程归档",
+            "取消提示单独显示，保存失败保留重试入口。统一细滚动条与窗口图标。宽窗实机图 build/milestone-c/host-polished.png。乱码目录含 17 张截图及 1 份 JSON，两个 vendor 副本各含 2 个文件，逐项哈希匹配后二次留存于 build/milestone-c/verified-duplicates。阶段 B 对照图以基线提交 261b1ca 及原发布二进制重新回放。"
+          ],
+          [
+            "实现参照",
+            "SDK 工程属性 https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props ，WebView2 本地内容映射 https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/working-with-local-content 。"
+          ]
+        ]
+      },
       "life-milestone-b": {
         "depends": "依赖 CompanionSession、阶段 A 协议转换、来源账本与既有 WebView2 SDK。",
         "effort": "真实窗口、临时数据目录、本机回环连接中断夹具，以及 1100 和 440 像素宽度截图。",

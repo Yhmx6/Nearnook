@@ -1,7 +1,7 @@
 ﻿param([switch]$Verify)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$exe=Join-Path $root 'WhaleChat.exe'
+$exe=Join-Path $root 'build/WhaleChat.PowerShell.dll'
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $exe
 $folder=Join-Path $root ('build/mechanism-audit-'+[guid]::NewGuid().ToString('N'))
 $flags=[Reflection.BindingFlags]'NonPublic,Instance'

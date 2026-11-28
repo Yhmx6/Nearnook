@@ -1,4 +1,4 @@
-﻿param([string]$Binary='WhaleChat.exe',[string]$Tag='Release',[switch]$Baseline)
+﻿param([string]$Binary='build/WhaleChat.PowerShell.dll',[string]$Tag='Release',[switch]$Baseline)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase

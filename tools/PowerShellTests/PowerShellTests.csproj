@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Windows PowerShell 5.1 hosts .NET Framework in-process. Compile the same
+       contracts against its installed runtime; the desktop app targets .NET 8. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>WhaleChat.PowerShell</AssemblyName>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <FrameworkPathOverride>$(WINDIR)/Microsoft.NET/Framework64/v4.0.30319</FrameworkPathOverride>
+    <_TargetFrameworkDirectories>$(FrameworkPathOverride)</_TargetFrameworkDirectories>
+    <_FullFrameworkReferenceAssemblyPaths>$(FrameworkPathOverride)</_FullFrameworkReferenceAssemblyPaths>
+    <RestoreSources>$(MSBuildProjectDirectory)/../../vendor</RestoreSources>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(FixtureKeys)' == 'true'">
+    <DefineConstants>$(DefineConstants);WHALECHAT_FIXTURE_KEYS</DefineConstants>
+    <AssemblyName>WhaleChat.Fixture</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/**/*.cs"/>
+    <Compile Include="../../tests/FixtureKeys.cs" Condition="'$(FixtureKeys)' == 'true'"/>
+    <EmbeddedResource Include="../../src/UI/*.xaml" LogicalName="WhaleChat.%(Filename)%(Extension)"/>
+    <Reference Include="System.Net.Http;System.Security;System.Web.Extensions;System.Xaml;System.Runtime.Serialization"/>
+    <Reference Include="PresentationFramework;PresentationCore;WindowsBase">
+      <HintPath>$(FrameworkPathOverride)/WPF/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

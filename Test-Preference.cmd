@@ -5,8 +5,8 @@ set "ps=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 set "report=%TEMP%\WhaleChat-preference-last-test.txt"
 if /i "%~2"=="--build" (
     if not exist "%~dp0build" mkdir "%~dp0build"
-    set "WHALECHAT_TEST_EXE=%~dp0build\WhaleChat.exe"
-    call Build.cmd "%~dp0build\WhaleChat.exe" > "%report%" 2>&1
+    set "WHALECHAT_TEST_EXE=%~dp0build\WhaleChat.PowerShell.dll"
+    call Build.cmd > "%report%" 2>&1
     if errorlevel 1 goto failed
 )
 "%ps%" -NoProfile -STA -ExecutionPolicy Bypass -File "tests\PreferenceConversation.ps1" > "%report%" 2>&1

@@ -1,7 +1,7 @@
 ﻿param([switch]$LiveCatalog,[switch]$Continuation,[switch]$OpenCatalog)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$release=Join-Path $root 'WhaleChat.exe'
+$release=Join-Path $root 'build/WhaleChat.PowerShell.dll'
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $release
 $asm=[WhaleChat.ChatStore].Assembly;$f=[Reflection.BindingFlags]'Instance,NonPublic';$st=[Reflection.BindingFlags]'Static,NonPublic'
 $books=$asm.GetType('WhaleChat.ReadingBook').GetField('Shelf',$st).GetValue($null)

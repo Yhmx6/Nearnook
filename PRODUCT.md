@@ -3,7 +3,7 @@
 ## Platform
 web
 
-Windows 桌面伴侣应用，正式 UI 使用 WPF 宿主内的 WebView2（design/companion-ui），原生 WPF 工作台保留管理能力。无框架 HTML/CSS/JavaScript 通过 DesktopGlass.cs 和 CompanionUiBridge.cs 连接既有 C# 会话、存储和成长模块。
+Windows 桌面伴侣应用，正式 UI 使用 WPF 宿主内的 WebView2（design/companion-ui），原生 WPF 工作台保留管理能力。无框架 HTML/CSS/JavaScript 通过 src/UI/DesktopGlass.cs 和 src/UI/CompanionUiBridge.cs 连接既有 C# 会话、存储和成长模块。
 
 ## 用户与核心任务
 人与同一位鲸鱼娘长期相处。2026-11-25 用户明确选择“陪伴与聊天优先，阅读、日记等自然融入”。日常打开即继续聊天；需要时找回照片、手记、阅读片段，理解和纠正记忆与成长依据。
@@ -16,3 +16,9 @@ Windows 桌面伴侣应用，正式 UI 使用 WPF 宿主内的 WebView2（design
 
 ## 本轮交付
 design/companion-ui 在正式 WebView2 中读取真实会话，支持聊天、手记、她、记忆与设置。外部浏览器打开同一入口时使用独立示例。使用 --classic 或设置中的诊断入口可打开原生工作台。docs/WhaleChat-UI重设计方案-20261125.md 记录全功能映射与正式接入方案。此目录的视觉规范适用于两个入口。
+
+## 构建与存档
+
+运行 `Build.cmd` 后可从根目录的 `WhaleChat.exe` 或原快捷方式启动。正式程序使用 .NET 8 Windows Desktop。项目以本地 SDK 和仓库内的 WebView2 组件构建。Windows PowerShell 5.1 的进程内回放使用同源编译的 `build/WhaleChat.PowerShell.dll`，合成密钥测试使用 `Build.cmd --fixture-keys` 生成的独立程序集。
+
+会话存档由 `conversation.json` 和同目录的 `media/` 共同组成。备份、搬家或恢复时请复制整个存档目录。旧版内联照片可以直接查看，首次成功保存后写为内容哈希引用。照片手记、暂停许可和澄清仍通过原照片身份关联。

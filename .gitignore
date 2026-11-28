@@ -1,4 +1,6 @@
 # Ignore large build outputs, local runtime caches, and backup folders
+bin/
+obj/
 build/
 界面版本/
 鐣岄潰鐗堟湰/
@@ -7,4 +9,20 @@ vendor - 副本 - 副本/
 *.bak
 *.tmp
 WhaleChat.exe
+WhaleChat.dll
 WhaleChat.pdb
+WhaleChat.deps.json
+WhaleChat.runtimeconfig.json
+Microsoft.Web.WebView2.Core.dll
+Microsoft.Web.WebView2.Wpf.dll
+
+
+/bin/
+/obj/
+/*.dll
+/WhaleChat.deps.json
+/WhaleChat.runtimeconfig.json
+/tests/StorageChecks/bin/
+/tests/StorageChecks/obj/
+/tools/PowerShellTests/bin/
+/tools/PowerShellTests/obj/

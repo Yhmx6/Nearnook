@@ -1,7 +1,7 @@
 ﻿param([string]$DataRoot=[IO.Path]::GetTempPath())
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$null=[Reflection.Assembly]::LoadFrom((Join-Path $root 'WhaleChat.exe'))
+$null=[Reflection.Assembly]::LoadFrom((Join-Path $root 'build/WhaleChat.PowerShell.dll'))
 $engine=[WhaleChat.LocalQwen]::new()
 if (!$engine.Installed) {$engine.Dispose(); throw 'The official Qwen3-Embedding-0.6B-Q8_0 weights and llama-server are not installed.'}
 $dir=Join-Path $DataRoot ([guid]::NewGuid().ToString('N'))

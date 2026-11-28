@@ -1,7 +1,7 @@
 ﻿param([switch]$Baseline)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $root 'tests/G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $root 'tests/G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $dir=Join-Path $root ('build/window-context-'+[guid]::NewGuid().ToString('N'))
 $checks=[Collections.Generic.List[object]]::new()
 function Probe($label,$ok,$observed){
@@ -134,7 +134,7 @@ try{
         Probe '重启后总共只提醒一次且对象名称准确' ($sent.Count -eq 1 -and $sent[0].Text.Contains('归帆的小船在晚潮出版社')) @($sent|ForEach-Object Text)
     }finally{$ss.Dispose()}
 }finally{$a.View.Close()}
-$report=[ordered]@{binary=(Get-FileHash (Join-Path $root 'WhaleChat.exe')).Hash;checks=$checks.ToArray()}
+$report=[ordered]@{binary=(Get-FileHash (Join-Path $root 'build/WhaleChat.PowerShell.dll')).Hash;checks=$checks.ToArray()}
 $name=if($Baseline){'WindowContext-Baseline.json'}else{'WindowContext-Acceptance.json'}
 $report|ConvertTo-Json -Depth 6|Set-Content -Encoding UTF8 (Join-Path $root "build/$name")
 $checks|ForEach-Object {Write-Host ($_.passed.ToString()+' '+$_.label)}

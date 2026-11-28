@@ -1,7 +1,7 @@
 ﻿# Windows PowerShell 5.1, STA. Exercise the normal WPF send/save/reopen path with synthetic data.
 param([switch]$FixtureKeys)
 $ErrorActionPreference='Stop'
-$testBinary = if ($FixtureKeys) { 'build\WhaleChat.Fixture.dll' } else { 'WhaleChat.exe' }
+$testBinary = if ($FixtureKeys) { 'build\WhaleChat.Fixture.dll' } else { 'build/WhaleChat.PowerShell.dll' }
 if ($FixtureKeys) { Write-Host 'Testing with synthetic, process-local tokens. User-profile DPAPI is tested separately.' }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Net.Http
 $null=[Reflection.Assembly]::LoadFrom((Join-Path (Split-Path $PSScriptRoot -Parent) $testBinary))

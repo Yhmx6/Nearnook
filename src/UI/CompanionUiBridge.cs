@@ -33,6 +33,7 @@ public sealed partial class ChatWindow {
     object UiSettings(){return new {revision=ConfigRevision(settings),settings.Enabled,settings.Model,settings.BaseUrl,settings.HasKey,settings.Protocol,settings.VisionEnabled,settings.ThinkingEnabled,qwen=semantic.Status};}
     object UiRole(){var r=session.ReadRoleplay();return new {token=Roleplay.Token(r),status=r==null?"ended":r.Status,name=r==null?"":r.Definition.Name};}
     object UiEditor(){return new {draft=draft.Text,busy=request!=null,photos=(draftPhotos??new string[0]).Select(PhotoUrl).ToArray(),
+        cancelled=Get<TextBlock>("Issue").Text=="已取消，文字留在输入框。",
         notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",savePending=awaitingSave!=null||pendingRoleAnswer!=null,
         mode=settings.Enabled?"在线 · "+settings.Model:"本地模拟对话",quiet=FollowUps.Quiet(history),activity=session.LastDecision.Outcome,role=UiRole()};}
     readonly Dictionary<string,int> delivered=new Dictionary<string,int>();

@@ -5,7 +5,7 @@
     [switch]$Baseline
 )
 $ErrorActionPreference='Stop'
-if(!$AssemblyPath){$AssemblyPath=Join-Path $ProjectRoot 'WhaleChat.exe'}
+if(!$AssemblyPath){$AssemblyPath=Join-Path $ProjectRoot 'build/WhaleChat.PowerShell.dll'}
 $release=(Resolve-Path -LiteralPath $AssemblyPath).Path
 $scratch=Join-Path ([IO.Path]::GetTempPath()) ('whale-reassign-'+[guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($scratch)|Out-Null

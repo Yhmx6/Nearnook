@@ -4,7 +4,7 @@ $root=Split-Path $PSScriptRoot -Parent
 $source=[IO.Path]::GetFullPath($Archive)
 $output=[IO.Path]::GetFullPath((Join-Path $root $Report))
 if($source -eq $output){throw 'Report must not overwrite the source archive'}
-$null=[Reflection.Assembly]::LoadFrom((Join-Path $root 'WhaleChat.exe'))
+$null=[Reflection.Assembly]::LoadFrom((Join-Path $root 'build/WhaleChat.PowerShell.dll'))
 $before=[IO.File]::ReadAllBytes($source)
 $store=[WhaleChat.ChatStore]::new($source)
 $first=$store.PreviewMigration();$second=$store.PreviewMigration()

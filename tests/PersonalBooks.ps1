@@ -1,7 +1,7 @@
 ﻿param([switch]$Capture,[string]$Report="PersonalBooks-Acceptance.json")
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$release=Join-Path $root 'WhaleChat.exe'
+$release=Join-Path $root 'build/WhaleChat.PowerShell.dll'
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $release
 $dir=Join-Path $root ('build/books-'+[guid]::NewGuid().ToString('N'));$file=Join-Path $dir 'conversation.json'
 $s=[WhaleChat.ChatStore]::new($file);$checks=[Collections.Generic.List[string]]::new()

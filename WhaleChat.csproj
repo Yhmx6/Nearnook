@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <UseWPF>true</UseWPF>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <DefineConstants>$(DefineConstants);DESKTOP_GLASS</DefineConstants>
+    <RestoreSources>$(MSBuildProjectDirectory)/vendor</RestoreSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs"/>
+    <InternalsVisibleTo Include="WhaleChat.StorageChecks"/>
+    <EmbeddedResource Include="src/UI/*.xaml" LogicalName="WhaleChat.%(Filename)%(Extension)"/>
+    <Reference Include="Microsoft.Web.WebView2.Core" HintPath="vendor/WebView2/lib/net462/Microsoft.Web.WebView2.Core.dll"/>
+    <Reference Include="Microsoft.Web.WebView2.Wpf" HintPath="vendor/WebView2/lib/net462/Microsoft.Web.WebView2.Wpf.dll"/>
+    <Content Include="vendor/WebView2/runtimes/**/WebView2Loader.dll;design/companion-ui/*.html;design/companion-ui/*.css;design/companion-ui/*.js;design/companion-ui/assets/**/*;Setup-Qwen.cmd;tools/Setup-Qwen.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

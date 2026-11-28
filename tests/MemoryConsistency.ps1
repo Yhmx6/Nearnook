@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $root 'tests/G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $root 'tests/G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $dir=Join-Path $root ('build/memory-consistency-'+[guid]::NewGuid().ToString('N'))
 $results=[ordered]@{}
 function Store($label){return [WhaleChat.ChatStore]::new((Join-Path $dir "$label/conversation.json"))}
@@ -132,7 +132,7 @@ try{
  Verify ($a.Contains('撤下') -and !((Diary) -join ' ').Contains('素描考试')) '普通归档过期后仍能明确撤回日记'
 }finally{$w.Close()}
 $results.checks=$checks
-$results.binary=(Get-FileHash (Join-Path $root 'WhaleChat.exe')).Hash
+$results.binary=(Get-FileHash (Join-Path $root 'build/WhaleChat.PowerShell.dll')).Hash
 $results.fixtures=$dir
 $results|ConvertTo-Json -Depth 5|Set-Content -Encoding utf8 (Join-Path $root 'build/MemoryConsistency-Acceptance.json')
 Write-Host ($checks.Count.ToString()+' checks passed '+$dir)

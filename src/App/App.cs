@@ -9,15 +9,7 @@ namespace WhaleChat
 {
     internal static class App
     {
-#if DESKTOP_GLASS
-        static System.Reflection.Assembly ResolveGlassSdk(object sender, ResolveEventArgs args)
-        {
-            string name = new System.Reflection.AssemblyName(args.Name).Name;
-            if (name != "Microsoft.Web.WebView2.Wpf" && name != "Microsoft.Web.WebView2.Core") return null;
-            string file = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "vendor", "WebView2", "lib", "net462", name + ".dll");
-            return File.Exists(file) ? System.Reflection.Assembly.LoadFrom(file) : null;
-        }
-#endif
+
         [STAThread]
         public static int Main(string[] args)
         {
@@ -50,7 +42,6 @@ namespace WhaleChat
 #if DESKTOP_GLASS
                     if (!Array.Exists(args, a => a == "--api-settings" || a == "--classic"))
                     {
-                        AppDomain.CurrentDomain.AssemblyResolve += ResolveGlassSdk;
                         chat.PrepareGlassStartup();
                     }
 #endif

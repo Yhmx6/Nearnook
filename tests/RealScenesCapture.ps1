@@ -1,7 +1,7 @@
 ﻿param([ValidateSet('Baseline','Release')][string]$Stage='Release',[switch]$Unseen,[switch]$Verify)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$binaryPath=if($Stage -eq 'Baseline'){Join-Path $root 'build/real-scenes-baseline/WhaleChat.exe'}else{Join-Path $root 'WhaleChat.exe'}
+$binaryPath=if($Stage -eq 'Baseline'){Join-Path $root 'build/real-scenes-baseline/WhaleChat.exe'}else{Join-Path $root 'build/WhaleChat.PowerShell.dll'}
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $binaryPath
 $cache=Join-Path $root 'build/real-scenes-data';$null=New-Item -Force -ItemType Directory $cache
 $archive=Join-Path $cache 'coco128.zip'
@@ -38,7 +38,7 @@ foreach($flip in 0,1){
     if($attempt -eq 1 -or $saved -ne $batch -or $chat.GetType().GetField('request',$flags).GetValue($chat)){throw 'Image turn did not commit cleanly'}
    }
    foreach($slot in 0,1){
-    $info=[ordered]@{id=$ids[$slot];batch=$batch;slot=$slot;key=$source.MessageId+':'+$slot+':'+[WhaleChat.PhotoJournal]::PhotoId($source.PhotoPreviews[$slot]);sha256=(Get-FileHash $paths[$slot]).Hash;description=$(if($source.PhotoDescriptions){$source.PhotoDescriptions[$slot]});cues=$(if($source.PhotoCues){@($source.PhotoCues[$slot])})}
+    $info=[ordered]@{id=$ids[$slot];batch=$batch;slot=$slot;key=$source.MessageId+':'+$slot+':'+[WhaleChat.PhotoJournal]::SourceId($source,$slot);sha256=(Get-FileHash $paths[$slot]).Hash;description=$(if($source.PhotoDescriptions){$source.PhotoDescriptions[$slot]});cues=$(if($source.PhotoCues){@($source.PhotoCues[$slot])})}
     $photos+=$info
    }
    $chat.GetType().GetField('settings',$flags).SetValue($chat,$offline);Say '我先去接杯水。' $false

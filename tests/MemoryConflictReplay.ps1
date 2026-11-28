@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-. (Join-Path $root 'tests/G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $root 'tests/G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $dir=Join-Path $root ('build/consistency-recheck-'+[guid]::NewGuid().ToString('N'))
 $results=[ordered]@{}
 function Store($label){return [WhaleChat.ChatStore]::new((Join-Path $dir "$label/conversation.json"))}
@@ -164,7 +164,7 @@ Assert-Case ($l.legacySourceFieldRemoved -and $l.pending.Contains('暂停') -and
 $d=$results.eventDate
 Assert-Case ($d.activeCount -eq 1 -and $d.expectedEventDate -ceq $d.storedEventDate -and $d.archived.Contains($d.expectedEventDate) -and $d.afterRestart.Contains('昨天')) '连续改口后重启，长期事件日与日记一致'
 $results.checks=$checks.ToArray()
-$results.binary=(Get-FileHash (Join-Path $root 'WhaleChat.exe')).Hash
+$results.binary=(Get-FileHash (Join-Path $root 'build/WhaleChat.PowerShell.dll')).Hash
 $results.fixtureDirectory=$dir
 $path=Join-Path $root 'build/MemoryConflictReplay-Acceptance.json'
 $results|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 $path

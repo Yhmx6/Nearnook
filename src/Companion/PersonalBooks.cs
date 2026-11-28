@@ -75,7 +75,7 @@ namespace WhaleChat
                 omitted.UnionWith(row.DiaryTurn.Sources);
             foreach(var m in PhotoJournal.Pages(rows).Where(m=>Available(m) && m.Journal.State=="saved" && m.Journal.Saved<=now).OrderByDescending(m=>m.Journal.Saved)){
                 var p=m.Journal;var src=ids[p.SourceId];
-                if(p.Saved==default(DateTime) || (!managePhotos && PhotoJournal.Held(rows,p,now)) || !PhotoJournal.ImageValid(src.PhotoPreviews[p.PhotoIndex]))continue;
+                if(p.Saved==default(DateTime) || (!managePhotos && PhotoJournal.Held(rows,p,now)) || !PhotoJournal.ImageValid(src.PhotoPreviews[p.PhotoIndex],src.ReadPath))continue;
                 Album.Add(new AlbumLeaf{Row=m,Source=src});
                 if(managePhotos && PhotoJournal.Held(rows,p,now))continue;
                 Diary.Add(new DiaryPassage{SourceId=m.MessageId,When=p.Saved,Day=m.DiaryDay??Day(p.Saved),Heading=m.DiaryDay==null?"旧照片手记":"留下的一张照片",

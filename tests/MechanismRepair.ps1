@@ -1,7 +1,7 @@
 ﻿param([string]$PreviousAudit)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $folder=Join-Path $root ('build/mechanism-repair-'+[guid]::NewGuid().ToString('N'))
 $checks=[Collections.Generic.List[string]]::new()
 function Verify($ok,$name){if(!$ok){throw "FAIL $name"};$checks.Add($name);Write-Host "PASS $name"}
@@ -88,4 +88,4 @@ if($PreviousAudit){
     $s.Save($s.Load())
     Verify ((Hash $p) -eq $after) '迁移后再次读取保存保持字节稳定'
 }
-[ordered]@{binary=(Hash (Join-Path $root 'WhaleChat.exe'));fixture=$folder;checks=$checks.ToArray()}|ConvertTo-Json -Depth 4|Set-Content -Encoding UTF8 (Join-Path $root 'build/MechanismRepair-Acceptance.json')
+[ordered]@{binary=(Hash (Join-Path $root 'build/WhaleChat.PowerShell.dll'));fixture=$folder;checks=$checks.ToArray()}|ConvertTo-Json -Depth 4|Set-Content -Encoding UTF8 (Join-Path $root 'build/MechanismRepair-Acceptance.json')

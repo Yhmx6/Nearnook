@@ -2,7 +2,7 @@
 param([string]$DataRoot = [IO.Path]::GetTempPath())
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Xaml
-$exe = Join-Path (Split-Path $PSScriptRoot -Parent) 'WhaleChat.exe'
+$exe = Join-Path (Split-Path $PSScriptRoot -Parent) 'build/WhaleChat.PowerShell.dll'
 $null = [Reflection.Assembly]::LoadFrom($exe)
 $folder = Join-Path $DataRoot ([guid]::NewGuid().ToString('N'))
 $file = Join-Path $folder 'conversation.json'

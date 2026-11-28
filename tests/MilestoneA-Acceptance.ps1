@@ -1,7 +1,7 @@
 ﻿param([string]$AssemblyPath,[switch]$Baseline)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-if(!$AssemblyPath){$AssemblyPath=Join-Path $root 'build/milestone-a/WhaleChat.exe'}
+if(!$AssemblyPath){$AssemblyPath=Join-Path $root 'build/WhaleChat.PowerShell.dll'}
 $tested=(Resolve-Path -LiteralPath $AssemblyPath).Path
 $scratch=Join-Path ([IO.Path]::GetTempPath()) ('whale-milestone-a-'+[guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($scratch)|Out-Null

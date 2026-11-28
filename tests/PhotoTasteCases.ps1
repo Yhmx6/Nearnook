@@ -3,7 +3,7 @@ param([switch]$Live)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Net.Http
 $project = Split-Path $PSScriptRoot -Parent
-$assembly = [Reflection.Assembly]::LoadFrom((Join-Path $project 'WhaleChat.exe'))
+$assembly = [Reflection.Assembly]::LoadFrom((Join-Path $project 'build/WhaleChat.PowerShell.dll'))
 $folder = Join-Path ([IO.Path]::GetTempPath()) ('WhaleChat-photo-' + [guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($folder)
 $store = [WhaleChat.ChatStore]::new((Join-Path $folder 'conversation.json'))

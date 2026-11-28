@@ -183,14 +183,30 @@
       bend: opts.bend,
     }).catch((e) => notice(e.message));
   }
+  function windowIcons(maximized) {
+    const controls = {
+      minimize: ["最小化", "M3 9h10"],
+      maximize: maximized ? ["还原窗口", "M5 5V2h9v9h-3 M2 5h9v9H2z"] : ["最大化", "M3 3h10v10H3z"],
+      close: ["关闭", "M3 3l10 10 M13 3L3 13"]
+    };
+    for (const button of document.querySelectorAll("[data-window]")) {
+      const [label, d] = controls[button.dataset.window];
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 16 16"><path d="' + d + '"/></svg>';
+    }
+  }
   function chrome() {
     const banner = $(".demo-banner");
     banner.className = "host-bar";
-    banner.innerHTML =
-      "<strong>WhaleChat</strong><span></span>" +
-      btn("最小化", () => cmd("window", "minimize")) +
-      btn("最大化 / 还原", () => cmd("window", "maximize")) +
-      btn("关闭", () => cmd("window", "close"));
+    banner.innerHTML = '<strong>WhaleChat</strong><span></span>';
+    for (const action of ["minimize", "maximize", "close"]) {
+      const button = document.createElement("button");
+      button.dataset.window = action;
+      button.onclick = () => cmd("window", action).catch(e => notice(e.message));
+      banner.append(button);
+    }
+    windowIcons(false);
     $("#glass-settings")?.remove();
     $(".brand").onclick = (e) => {
       e.preventDefault();
@@ -338,13 +354,13 @@
             "return-bar",
           )
         : "") +
-      '<div class="chat-scroll"><div class="messages"></div></div><button id="unread" hidden>有新消息 ↓</button><div class="composer-wrap"><div class="composer"><div class="attachments"></div><textarea id="draft" aria-label="聊天输入框" placeholder="和鲸鱼娘说说今天…"></textarea><div class="composer-tools">' +
+      '<div class="chat-scroll"><div class="messages"></div></div><button id="unread" hidden>有新消息 ↓</button><div class="composer-wrap"><div id="issue" role="status"></div><div class="composer"><div class="attachments"></div><textarea id="draft" aria-label="聊天输入框" placeholder="和鲸鱼娘说说今天…"></textarea><div class="composer-tools">' +
       btn("添加照片", () =>
         web.postMessageWithAdditionalObjects
           ? $("#photo-input").click()
           : cmd("photo"),
       ) +
-      '<button id="send" class="primary send">发送</button></div></div><div id="issue"></div></div>';
+      '<button id="send" class="primary send">发送</button></div></div></div>';
     $("#draft").oncompositionstart = () =>
       cmd("composition", "", "", { active: true });
     $("#draft").oncompositionend = () =>
@@ -388,7 +404,7 @@
       draft = "";
       if ($("#draft")) $("#draft").value = "";
     } catch (e) {
-      notice(e.message || "发送未完成");
+      if (!editor.notice || editor.cancelled || e.message !== editor.notice) notice(e.message || "发送未完成");
     } finally {
       sending = false;
       updateEditor();
@@ -400,11 +416,11 @@
       ? "停止"
       : editor.savePending
         ? "重试保存"
-        : editor.notice
+        : editor.notice && !editor.cancelled
           ? "重试发送"
           : "发送";
     $("#draft").readOnly = !!editor.busy || sending;
-    $("#issue").textContent = editor.notice || "";
+    $("#issue").textContent = editor.cancelled ? "" : editor.notice || "";
     $(".header-title small").textContent = [
       editor.mode,
       editor.quiet ? "安静模式" : editor.activity,
@@ -988,6 +1004,7 @@
       editor = m.editor;
       updateEditor();
     }
+    if (m.kind === "windowState") windowIcons(m.maximized);
     if (m.kind === "notice") notice(m.text);
     if (m.kind === "navigate")
       nav({ desk: "memory", growth: "her" }[m.page] || m.page || "chat");

@@ -1,4 +1,4 @@
-﻿param([string]$Binary='WhaleChat.exe')
+﻿param([string]$Binary='build/WhaleChat.PowerShell.dll')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent;$bin=(Resolve-Path (Join-Path $root $Binary)).Path
 $dir=Join-Path $root ('build/memory-profile-edges-'+[guid]::NewGuid().ToString('N'));$null=[IO.Directory]::CreateDirectory($dir)

@@ -1,19 +1,38 @@
 @echo off
 setlocal
-set "target=WhaleChat.exe"
-if not "%~1"=="" set "target=%~1"
 cd /d "%~dp0"
-set "kind=winexe"
-set "fixture="
-set "defines=/define:DESKTOP_GLASS"
-if /i "%~1"=="--fixture-keys" (
-    if not exist build mkdir build
-    set "target=build\WhaleChat.Fixture.dll"
-    set "kind=library"
-    set "defines=/define:WHALECHAT_FIXTURE_KEYS"
-    set "fixture=tests\FixtureKeys.cs"
+set "WHALECHAT_DOTNET=dotnet"
+if exist "%USERPROFILE%\.dotnet\dotnet.exe" (
+ set "DOTNET_ROOT=%USERPROFILE%\.dotnet"
+ set "WHALECHAT_DOTNET=%USERPROFILE%\.dotnet\dotnet.exe"
 )
-set "fx=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319"
-if not exist "%fx%\csc.exe" set "fx=%SystemRoot%\Microsoft.NET\Framework\v4.0.30319"
-"%fx%\csc.exe" /nologo /optimize+ /target:%kind% %defines% /platform:anycpu /codepage:65001 /out:"%target%" /resource:NativeGlass.xaml,WhaleChat.NativeGlass.xaml /resource:Window.xaml,WhaleChat.Window.xaml /resource:Near.xaml,WhaleChat.Near.xaml /resource:Books.xaml,WhaleChat.Books.xaml /r:System.Drawing.dll /r:System.Net.Http.dll /r:System.Security.dll /r:System.Web.Extensions.dll /r:System.Xaml.dll /r:System.Runtime.Serialization.dll /r:"%fx%\WPF\WindowsBase.dll" /r:"%fx%\WPF\PresentationCore.dll" /r:"%fx%\WPF\PresentationFramework.dll" App.cs NativeTheme.cs Chat.cs WhalePersona.cs CompanionProfile.cs LearningPolicy.cs MixedIntent.cs PhotoReference.cs PhotoComparison.cs LearningProposal.cs GrowthEngine.cs DevelopmentDirection.cs GrowthView.cs GrowthTimeline.cs ScopePolicy.cs RoleplaySession.cs RoleplayChat.cs RoleplayView.cs IdentityLedger.cs ContentProvenance.cs OwnTaste.cs Agency.cs DecisionLoop.cs CompanionSession.cs ReadingShelf.cs ClassicShelf.cs WorldShelf.cs ReadingDiscovery.cs WikiBooks.cs ReadingTaste.cs SlowReading.cs PhotoJournal.cs ReflectionEngine.cs JournalView.cs PersonalBooks.cs DiaryRecall.cs EverydayHistory.cs EverydayContinuity.cs EverydayClues.cs EverydayCare.cs EverydayReply.cs EverydaySimilarity.cs BooksView.cs ConversationMemory.cs PreferenceRecall.cs PreferenceLearning.cs DialogueLearning.cs LocalQwen.cs SemanticRecall.cs MemoryCycle.cs FollowUps.cs CompanionWishes.cs Character.cs PhotoTaste.cs PhotoAttachments.cs NearWindow.cs ModelApi.cs ModelProtocol.cs TurnPipeline.cs EverydayArchive.cs ChatWindow.cs DesktopIndex.cs ControlDesk.cs MemorySky.cs DesktopGlass.cs CompanionUiBridge.cs /r:vendor\WebView2\lib\net462\Microsoft.Web.WebView2.Core.dll /r:vendor\WebView2\lib\net462\Microsoft.Web.WebView2.Wpf.dll %fixture%
+if not exist build mkdir build
+if /i "%~1"=="--fixture-keys" goto fixture
+"%WHALECHAT_DOTNET%" build WhaleChat.csproj -c Release --nologo
+if errorlevel 1 exit /b 1
+"%WHALECHAT_DOTNET%" build tools\PowerShellTests\PowerShellTests.csproj -c Release --nologo
+if errorlevel 1 exit /b 1
+copy /b /y "tools\PowerShellTests\bin\Release\net48\WhaleChat.PowerShell.dll" "build\WhaleChat.PowerShell.dll" >nul
+if errorlevel 1 exit /b 1
+set "release=bin\Release\net8.0-windows"
+set "target=%~dp0WhaleChat.exe"
+if not "%~1"=="" set "target=%~f1"
+for %%f in ("%target%") do set "targetDir=%%~dpf"
+if not exist "%targetDir%." mkdir "%targetDir%."
+for %%f in (WhaleChat.dll WhaleChat.deps.json WhaleChat.runtimeconfig.json Microsoft.Web.WebView2.Core.dll Microsoft.Web.WebView2.Wpf.dll) do (
+ copy /b /y "%release%\%%f" "%targetDir%%%f" >nul || exit /b 1
+)
+if /i not "%targetDir%"=="%~dp0" (
+ for %%d in (design vendor tools) do (
+  robocopy "%release%\%%d" "%targetDir%%%d" /e /njh /njs /ndl /nfl /np >nul
+  if errorlevel 8 exit /b 1
+ )
+ copy /b /y "%release%\Setup-Qwen.cmd" "%targetDir%Setup-Qwen.cmd" >nul || exit /b 1
+)
+copy /b /y "%release%\WhaleChat.exe" "%target%" >nul || exit /b 1
+exit /b 0
+:fixture
+"%WHALECHAT_DOTNET%" build tools\PowerShellTests\PowerShellTests.csproj -c Release -p:FixtureKeys=true --nologo
+if errorlevel 1 exit /b 1
+copy /b /y "tools\PowerShellTests\bin\Release\net48\WhaleChat.Fixture.dll" "build\WhaleChat.Fixture.dll" >nul
 exit /b %errorlevel%

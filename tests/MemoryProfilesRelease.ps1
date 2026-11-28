@@ -1,4 +1,4 @@
-﻿param([string]$Binary='WhaleChat.exe',[string]$Tag='Release',[switch]$Online)
+﻿param([string]$Binary='build/WhaleChat.PowerShell.dll',[string]$Tag='Release',[switch]$Online)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $bin=(Resolve-Path (Join-Path $root $Binary)).Path

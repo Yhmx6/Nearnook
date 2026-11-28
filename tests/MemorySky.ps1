@@ -1,4 +1,4 @@
-﻿param([string]$AssemblyPath='WhaleChat.exe')
+﻿param([string]$AssemblyPath='build/WhaleChat.PowerShell.dll')
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName PresentationFramework,WindowsBase,PresentationCore,System.Net.Http
 $null=[Reflection.Assembly]::LoadFrom((Resolve-Path $AssemblyPath).Path)

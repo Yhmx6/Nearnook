@@ -18,6 +18,7 @@ foreach($item in $baseline.originalUserFiles){
 }
 $artifacts=@()
 $files=@(Get-ChildItem -LiteralPath $root -File|Where-Object {$_.Extension -in '.cs','.xaml','.exe','.html','.cmd'}|ForEach-Object FullName)
+$files+=@(Get-ChildItem (Join-Path $root src) -Recurse -File | ForEach-Object FullName)
 $files+=@('build\WhaleChat.Fixture.dll','docs\G2-Roleplay-Acceptance.md','docs\Growth-Learning-Implementation-Plan.md','build\G2-role-editor-440.png','build\G2-role-editor-1060.png','build\G2-role-chat-440.png','build\G2-role-chat-1060.png','build\G2-prd-440.png','build\G2-prd-1060.png')|ForEach-Object {Join-Path $root $_}
 foreach($file in $files){$artifacts+=[ordered]@{file=$file.Substring($root.Length+1);sha256=(Get-FileHash -LiteralPath $file).Hash}}
 $result=[ordered]@{version='0.26-g2';date='2026-11-24';status='g2-accepted';functionalChecks=814;prdChecks=24;suites=$suites;originalUserFiles=$userFiles;artifacts=$artifacts;limitations=@('G3-G7 pending','Automatic growth disabled','Text-only temporary roles; no NPC or scenario engine','Explicit outside markers and conservative mixed-message exclusion; open semantic classification deferred to G3','Production payload and late-response rejection checked with mock API; no live cloud quality evaluation','Human scoring and real seven-day trial deferred')}

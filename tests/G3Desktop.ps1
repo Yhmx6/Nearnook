@@ -1,7 +1,7 @@
 ﻿param([switch]$Live,[switch]$HelpersOnly,[string]$ReleaseAssembly)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
-$binary=if($Live){'WhaleChat.exe'}else{'build\WhaleChat.Fixture.dll'}
+$binary=if($Live){'build/WhaleChat.PowerShell.dll'}else{'build\WhaleChat.Fixture.dll'}
 $dll=if($ReleaseAssembly){(Resolve-Path -LiteralPath $ReleaseAssembly).Path}else{Join-Path $project $binary}
 Add-Type -AssemblyName PresentationFramework,System.Net.Http,System.Web.Extensions
 if($Live){$reference=Join-Path $project 'build\WhaleChat.G3Live.dll';Copy-Item -LiteralPath $dll -Destination $reference -Force;$dll=$reference}

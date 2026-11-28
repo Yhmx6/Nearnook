@@ -103,6 +103,9 @@ namespace WhaleChat
                 core.Settings.AreHostObjectsAllowed = false;
                 core.Settings.AreDefaultContextMenusEnabled = false;
                 core.SetVirtualHostNameToFolderMapping("ui.whalechat.test",assets,CoreWebView2HostResourceAccessKind.Deny);
+                string mediaDirectory=Path.Combine(store.DataDirectory,"media");
+                Directory.CreateDirectory(mediaDirectory);
+                core.SetVirtualHostNameToFolderMapping("media.whalechat.test",mediaDirectory,CoreWebView2HostResourceAccessKind.DenyCors);
                 core.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs e) { e.Cancel = e.Uri != GlassPage; };
                 core.NewWindowRequested += delegate(object sender, CoreWebView2NewWindowRequestedEventArgs e) { e.Handled = true; };
                 core.PermissionRequested += delegate(object sender, CoreWebView2PermissionRequestedEventArgs e) { e.State=CoreWebView2PermissionState.Deny; };
@@ -131,8 +134,7 @@ namespace WhaleChat
         WindowChrome workbenchChrome;
         void ToggleMaximize()
         {
-            if(View.WindowState==WindowState.Maximized)SystemCommands.RestoreWindow(View);
-            else SystemCommands.MaximizeWindow(View);
+            View.WindowState=View.WindowState==WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         }
         bool desktopBackdrop;
 
@@ -177,6 +179,8 @@ namespace WhaleChat
         static string PhotoUrl(string base64)
         {
             if(string.IsNullOrEmpty(base64))return null;
+            var name=MediaStore.FileName(base64);
+            if(name!=null)return "https://media.whalechat.test/"+name;
             try {return "data:image/jpeg;base64,"+Convert.ToBase64String(Convert.FromBase64String(base64));}
             catch(FormatException){return null;}
         }

@@ -22,6 +22,7 @@ namespace WhaleChat
     public static class PhotoJournal
     {
         public static string PhotoId(string data){using(var sha=SHA256.Create())return "photo_"+BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(data))).Replace("-","");}
+        public static string SourceId(Message source,int index) { return MediaStore.FileName(source.PhotoPreviews[index])!=null && source.PhotoIds!=null && index<source.PhotoIds.Length && source.PhotoIds[index]!=null ? source.PhotoIds[index] : PhotoId(source.PhotoPreviews[index]); }
         internal static bool Held(List<Message> rows,JournalPage page,DateTime now){
             var source=rows.FirstOrDefault(m=>m.MessageId==page.SourceId);
             return source==null || PhotoReference.Held(rows,source,page.PhotoIndex,now);
@@ -37,12 +38,12 @@ var last=rows.LastOrDefault(m=>m.PhotoTurn=="pause" || m.PhotoTurn=="resume");re
 
             var source=rows.FirstOrDefault(m=>m.MessageId==page.SourceId);
             return source!=null && source.Mine && !source.ContextBlocked && source.PhotoAllowed!=false && source.MemoryTier!="removed" && source.WishState!="cancelled" &&
-                source.PhotoPreviews!=null && page.PhotoIndex>=0 && page.PhotoIndex<source.PhotoPreviews.Length && PhotoId(source.PhotoPreviews[page.PhotoIndex])==page.PhotoId &&
+                source.PhotoPreviews!=null && page.PhotoIndex>=0 && page.PhotoIndex<source.PhotoPreviews.Length && SourceId(source,page.PhotoIndex)==page.PhotoId &&
                 (page.EvidenceId==null || rows.Any(m=>m.OwnChoice!=null && m.OwnChoice.Id==page.EvidenceId && !m.OwnChoice.Revoked));
         }
-        internal static bool ImageValid(string data) {
+        internal static bool ImageValid(string data,string storePath=null) {
             if(string.IsNullOrEmpty(data) || data.Length>100000)return false;
-            try{using(var stream=new MemoryStream(Convert.FromBase64String(data))){var image=BitmapDecoder.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);return image.Frames.Count>0 && image.Frames[0].PixelWidth>0;}}
+            try{using(var stream=new MemoryStream(MediaStore.Bytes(data,storePath))){var image=BitmapDecoder.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);return image.Frames.Count>0 && image.Frames[0].PixelWidth>0;}}
             catch(FormatException){return false;}catch(NotSupportedException){return false;}catch(IOException){return false;}catch(ArgumentException){return false;}
         }
         public static List<Message> Pages(List<Message> rows){
@@ -64,8 +65,8 @@ return rows.Where(m=>m.Journal!=null && m.Journal.State!="withdrawn" && Valid(ro
                 }
                 foreach(int slot in Enumerable.Range(0,source.PhotoPreviews.Length).OrderBy(i=>i!=index)){
                     string data=source.PhotoPreviews[slot];
-                    if(PhotoReference.Held(rows,source,slot,now) || !ImageValid(data))continue;
-                    string photo=PhotoId(data);
+                    if(PhotoReference.Held(rows,source,slot,now) || !ImageValid(data,source.ReadPath))continue;
+                    string photo=SourceId(source,slot);
                     if(rows.Any(m=>m.Journal!=null && m.Journal.PhotoId==photo))continue;
                     bool preferred=slot==index;
                     return new JournalPage{Id="page_"+photo,PhotoId=photo,SourceId=source.MessageId,PhotoIndex=slot,

@@ -59,7 +59,7 @@ namespace WhaleChat
                 if(Directory.Exists(path))throw new IOException("人格设定路径是目录，未覆盖原内容。");
                 return NormalizeLegacy(new PersonaCard(),DateTime.SpecifyKind(DateTime.MinValue,DateTimeKind.Utc),"initial");
             }
-            using(var stream=File.OpenRead(path))card=(PersonaCard)new DataContractJsonSerializer(typeof(PersonaCard)).ReadObject(stream);
+            using(var stream=ChatStore.OpenJson(path))card=(PersonaCard)new DataContractJsonSerializer(typeof(PersonaCard)).ReadObject(stream);
             if(card==null)throw new InvalidDataException("人格设定为空。");card.Validate();
             if(card.ProfileSchema==0) {
                 if(card.Deep!=null || card.ProfileHistory!=null || card.ProfileRevisionId!=null || card.ProfileVersion!=0)throw new InvalidDataException("人格设定版本标记缺失，未自动降级。");

@@ -102,7 +102,7 @@ namespace WhaleChat
             Get<Border>("AlbumFrame").Visibility=Get<Button>("FromAlbumToDiary").Visibility=p==null?Visibility.Collapsed:Visibility.Visible;
             if(!books.Diary.Any(entry=>entry.AlbumId==albumId))Get<Button>("FromAlbumToDiary").Visibility=Visibility.Collapsed;
             if(p!=null){
-                using(var stream=new MemoryStream(Convert.FromBase64String(leaf.Source.PhotoPreviews[p.PhotoIndex]))){
+                using(var stream=new MemoryStream(MediaStore.Bytes(leaf.Source.PhotoPreviews[p.PhotoIndex],leaf.Source.ReadPath))){
                     var image=new BitmapImage();image.BeginInit();image.CacheOption=BitmapCacheOption.OnLoad;image.StreamSource=stream;image.EndInit();image.Freeze();
                     Get<Image>("AlbumImage").Source=image;
                 }

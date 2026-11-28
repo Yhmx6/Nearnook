@@ -1,7 +1,7 @@
 ﻿param([ValidateSet('Baseline','Release')][string]$Stage='Release',[switch]$Transfer,[switch]$Unseen,[switch]$AllowPick,[switch]$MoreWords,[switch]$Verify,[string]$Capture)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$binaryPath=if($Stage -eq 'Baseline'){Join-Path $root 'build/real-scenes-baseline/WhaleChat.exe'}else{Join-Path $root 'WhaleChat.exe'}
+$binaryPath=if($Stage -eq 'Baseline'){Join-Path $root 'build/real-scenes-baseline/WhaleChat.exe'}else{Join-Path $root 'build/WhaleChat.PowerShell.dll'}
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $binaryPath
 if(!$Capture){$Capture=if($Unseen){$Stage+"-unseen"}else{$Stage}}
 if($Verify){$Capture+='-verify'}

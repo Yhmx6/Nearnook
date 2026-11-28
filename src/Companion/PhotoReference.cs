@@ -84,7 +84,7 @@ namespace WhaleChat
             return m.Mine && ScopePolicy.IsCompanion(m) && !m.ContextBlocked && m.PhotoAllowed!=false &&
                 m.MemoryTier!="removed" && m.PhotoPreviews!=null && m.PhotoPreviews.Length>0;
         }
-        internal static string Key(Message m,int index){return m.MessageId+":"+index+":"+PhotoJournal.PhotoId(m.PhotoPreviews[index]);}
+        internal static string Key(Message m,int index){return m.MessageId+":"+index+":"+PhotoJournal.SourceId(m,index);}
         static string[] Labels(Message m)
         {
             var labels=new string[m.PhotoPreviews.Length];

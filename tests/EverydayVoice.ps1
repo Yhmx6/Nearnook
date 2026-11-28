@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$AssemblyPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'WhaleChat.exe'),
+    [string]$AssemblyPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build/WhaleChat.PowerShell.dll'),
     [string]$ReportPath,
     [string]$ReplayFile,
     [switch]$Live

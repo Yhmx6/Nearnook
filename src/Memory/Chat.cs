@@ -104,6 +104,7 @@ namespace WhaleChat
         [DataMember(EmitDefaultValue = false)] public bool WishPrompted { get; set; }
         [DataMember(EmitDefaultValue = false)] public string PhotoReason { get; set; }
         [DataMember(EmitDefaultValue = false)] public string[] PhotoPreviews { get; set; }
+        [DataMember(EmitDefaultValue = false)] internal string[] PhotoIds;
         internal Message WithoutBranch()
         {
             var copy = (Message)MemberwiseClone();
@@ -175,10 +176,19 @@ namespace WhaleChat
         internal long BookWriteTime {get{return File.GetLastWriteTimeUtc(file).Ticks;}}
         public string CardPath { get { return Path.Combine(Path.GetDirectoryName(file), "persona.json"); } }
         public string ModelSettingsPath { get { return Path.Combine(Path.GetDirectoryName(file), "model-settings.json"); } }
+        internal static FileStream OpenJson(string path)
+        {
+            // Archives edited by Windows PowerShell may start with a UTF-8 BOM.
+            var stream=File.OpenRead(path);
+            try {
+                if(stream.ReadByte()!=0xef || stream.ReadByte()!=0xbb || stream.ReadByte()!=0xbf) stream.Position=0;
+                return stream;
+            } catch { stream.Dispose(); throw; }
+        }
         public List<Message> Load()
         {
             FileStream stream;
-            try { stream = File.OpenRead(file); }
+            try { stream = OpenJson(file); }
             catch (FileNotFoundException) { return new List<Message>(); }
             catch (DirectoryNotFoundException) { return new List<Message>(); }
             using (var input = stream)
@@ -211,7 +221,7 @@ namespace WhaleChat
         static string ExchangeDigest(Message user)
         {
             var values=new[]{user.Text,user.Scope,user.ScopeOriginalText,user.RoleplaySessionId,Roleplay.Json(user.ScopeSpans),
-                Roleplay.Json(user.PhotoPreviews),Roleplay.Json(user.PhotoChange),Roleplay.Json(user.DiaryTurn),
+                Roleplay.Json(user.PhotoPreviews == null ? null : user.PhotoPreviews.Select(p => MediaStore.ToBase64(p,user.ReadPath)).ToArray()),Roleplay.Json(user.PhotoChange),Roleplay.Json(user.DiaryTurn),
                 user.DiaryTurn==null?user.FollowUpSourceId:null,user.DiaryTurn==null?user.FollowUpTopic:null,Roleplay.Json(user.ContextSources)};
             if(user.Everyday!=null)values=values.Concat(new[]{Roleplay.Json(user.Everyday)}).ToArray();
             using(var sha=SHA256.Create())
@@ -235,10 +245,10 @@ namespace WhaleChat
                     }
                 }
                 string baseline=previous.Count==0?null:previous[0].ReadGeneration;
-                var savedIds=new HashSet<string>(previous.Select(m=>m.MessageId));
+                var byId=previous.ToDictionary(m=>m.MessageId);
                 foreach(var m in rows){
                     if(m.ReadGeneration==null){
-                        if(savedIds.Contains(m.MessageId))throw new ConversationConflictException();
+                        if(byId.ContainsKey(m.MessageId))throw new ConversationConflictException();
                         continue;
                     }
                     bool sameStore=string.Equals(m.ReadPath,file,StringComparison.OrdinalIgnoreCase);
@@ -257,7 +267,11 @@ namespace WhaleChat
                 if(next.Count>0){
                     // Preserve the legacy top-level array and byte-stable no-op saves.
                     bool migrated=previous.Count>0 && previous[0].StoreGeneration==null;
-                    bool changed=migrated || next.Count!=previous.Count || Roleplay.Json(previous)!=Roleplay.Json(next);
+                    foreach (var row in next.Where(m=>m.PhotoPreviews!=null)) {
+                        Message prior; byId.TryGetValue(row.MessageId,out prior);
+                        MediaStore.Store(row,file,prior);
+                    }
+                    bool changed=migrated || next.Count!=previous.Count || !previous.Zip(next,MessageGraph.Equal).All(equal=>equal);
                     if(changed){
                         if(migrated){
                             string backup=file+(previous[0].LegacyIdentity?".pre-identity.bak":".pre-generation.bak");

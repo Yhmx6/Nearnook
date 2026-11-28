@@ -13,7 +13,7 @@ foreach($case in $cases){
  Setup ($case.id+'-start');Seed 0 $field 1
  if($field -eq 'draft-sharing'){
   $rows=$store.Load();$photo=User 2 '测试照片';$photo.PhotoPreviews=@('synthetic-preview');$rows.Add($photo)
-  $page=[WhaleChat.JournalPage]::new();$page.Id='natural-draft';$page.SourceId=$photo.MessageId;$page.PhotoId=[WhaleChat.PhotoJournal]::PhotoId($photo.PhotoPreviews[0]);$page.Caption='旧窗上映着两层树影。';$page.State='draft';$page.Created=$base.AddDays(2)
+  $page=[WhaleChat.JournalPage]::new();$page.Id='natural-draft';$page.SourceId=$photo.MessageId;$page.PhotoId=[WhaleChat.PhotoJournal]::SourceId($photo,0);$page.Caption='旧窗上映着两层树影。';$page.State='draft';$page.Created=$base.AddDays(2)
   $source=User 2 '';$source.ConsoleEvent=$true;$source.Journal=$page;$rows.Add($source);Save $rows $base.AddDays(2)
  }
  if($case.id -eq 'R1'){

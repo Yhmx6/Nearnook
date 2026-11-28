@@ -1,4 +1,4 @@
-﻿param([switch]$Online,[string]$Binary='WhaleChat.exe',[string]$Report)
+﻿param([switch]$Online,[string]$Binary='build/WhaleChat.PowerShell.dll',[string]$Report)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root $Binary)

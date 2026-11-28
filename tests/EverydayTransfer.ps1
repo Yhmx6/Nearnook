@@ -6,7 +6,7 @@
     [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
-if (-not $AssemblyPath) { $AssemblyPath = Join-Path $ProjectRoot 'WhaleChat.exe' }
+if (-not $AssemblyPath) { $AssemblyPath = Join-Path $ProjectRoot 'build/WhaleChat.PowerShell.dll' }
 $assembly = (Resolve-Path -LiteralPath $AssemblyPath).Path
 $sandbox = Join-Path ([IO.Path]::GetTempPath()) ('whale-transfer-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($sandbox) | Out-Null

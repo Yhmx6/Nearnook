@@ -1,7 +1,7 @@
 ﻿param([ValidateSet('Diagnose','Local','Online','Repair','Transfer','DisagreementLocal','DisagreementOnline','DisagreementBaseline','DisagreementTransfer','DisagreementFinal','DisagreementRepair')][string]$Mode='Local')
 $ErrorActionPreference='Stop'
 $workspace=Split-Path $PSScriptRoot -Parent
-$binaryPath=if($Mode -eq 'DisagreementBaseline'){Join-Path $workspace 'build/disagreement-baseline/WhaleChat.exe'}elseif($Mode -eq 'Diagnose'){Join-Path $workspace 'build/natural-baseline/WhaleChat.exe'}else{Join-Path $workspace 'WhaleChat.exe'}
+$binaryPath=if($Mode -eq 'DisagreementBaseline'){Join-Path $workspace 'build/disagreement-baseline/WhaleChat.exe'}elseif($Mode -eq 'Diagnose'){Join-Path $workspace 'build/natural-baseline/WhaleChat.exe'}else{Join-Path $workspace 'build/WhaleChat.PowerShell.dll'}
 . (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly $binaryPath
 $legacy=$Mode -in @('Diagnose','Repair')
 $online=$Mode -notin @('Local','DisagreementLocal','DisagreementBaseline')

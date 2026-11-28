@@ -658,6 +658,7 @@ namespace WhaleChat
                         string feedbackField=SemanticLearning.FeedbackField(user);
                         settings.GrowthInstruction=!visionTurn && feedbackField!=null && !requestProfile.Deep.Learning.LockedDimensions.Contains(feedbackField)
                             ? SemanticLearning.Instruction(user,requestProfile.ProfileRevisionId) : null;
+                        settings.MediaStorePath = store.StorePath;
                         settings.TurnImages = visionTurn ? draftVision ?? draftPhotos : null;
                         settings.SentMemoryLabels = null;
                         settings.SentPreferences = settings.SentArchive = null;
@@ -842,7 +843,7 @@ namespace WhaleChat
                 if (message.PhotoPreviews != null)
                 {
                     var previews = new WrapPanel();
-                    PhotoAttachments.Show(previews,message.PhotoPreviews,110);
+                    PhotoAttachments.Show(previews,message.PhotoPreviews,110,store.StorePath);
                     group.Children.Add(previews);
                 }
                 group.Children.Add(bubble);
@@ -850,7 +851,7 @@ namespace WhaleChat
                     message.ContextSources.Contains(photoQuestion.MessageId+"@input") && message.Text.Contains("点") && !message.ContextBlocked){
                     var choices=new WrapPanel();
                     foreach(var item in PhotoReference.Options(history,photoQuestion.PhotoChange)){
-                        var preview=new WrapPanel();PhotoAttachments.Show(preview,new[]{item.Preview},78);
+                        var preview=new WrapPanel();PhotoAttachments.Show(preview,new[]{item.Preview},78,store.StorePath);
                         var button=new Button{Content=preview,ToolTip=item.Label??"选这张照片",Margin=new Thickness(2)};
                         System.Windows.Automation.AutomationProperties.SetName(button,"选照片 · "+(item.Label??(item.Index+1).ToString()));
                         string key=item.Key,requestId=photoQuestion.MessageId;

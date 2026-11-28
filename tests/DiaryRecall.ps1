@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'WhaleChat.exe')
+. (Join-Path $PSScriptRoot 'G3Desktop.ps1') -Live -HelpersOnly -ReleaseAssembly (Join-Path $root 'build/WhaleChat.PowerShell.dll')
 $dir=Join-Path $root ('build/diary-recall-'+[guid]::NewGuid().ToString('N'))
 $checks=[Collections.Generic.List[string]]::new()
 $s=[WhaleChat.ChatStore]::new((Join-Path $dir 'conversation.json'))
@@ -97,5 +97,5 @@ try{
  $day=$base.AddDays(1).ToLocalTime().ToString('yyyy-MM-dd')
  $a=Talk ($day+' 的日记写了什么？');Assert ($a.Contains('我在等它再响') -and !$a.Contains('安静的那一刻')) '按旧日期翻阅能保留当时的感受'
 }finally{$w.Close()}
-[ordered]@{binary=(Get-FileHash (Join-Path $root 'WhaleChat.exe')).Hash;checks=$checks;fixtures=$dir}|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $root 'build/DiaryRecall-Acceptance.json')
+[ordered]@{binary=(Get-FileHash (Join-Path $root 'build/WhaleChat.PowerShell.dll')).Hash;checks=$checks;fixtures=$dir}|ConvertTo-Json|Set-Content -Encoding utf8 (Join-Path $root 'build/DiaryRecall-Acceptance.json')
 Write-Host ($checks.Count.ToString()+' checks passed '+$dir)

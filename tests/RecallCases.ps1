@@ -1,6 +1,6 @@
 ﻿# Use Windows PowerShell 5.1. All data is synthetic.
 $ErrorActionPreference='Stop'
-$null=[Reflection.Assembly]::LoadFrom((Join-Path (Split-Path $PSScriptRoot -Parent) 'WhaleChat.exe'))
+$null=[Reflection.Assembly]::LoadFrom((Join-Path (Split-Path $PSScriptRoot -Parent) 'build/WhaleChat.PowerShell.dll'))
 $rows=New-Object 'System.Collections.Generic.List[WhaleChat.Message]'
 function Fact($key,$value,$days) {
     $row=[WhaleChat.Message]::new($true,"记住：$key=$value")

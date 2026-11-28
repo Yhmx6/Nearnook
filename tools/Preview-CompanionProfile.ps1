@@ -23,7 +23,7 @@ function Inventory {
  }
 }
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Runtime.Serialization
-$null=[Reflection.Assembly]::LoadFrom((Join-Path $root 'WhaleChat.exe'))
+$null=[Reflection.Assembly]::LoadFrom((Join-Path $root 'build/WhaleChat.PowerShell.dll'))
 $before=@(Inventory)
 $profilePath=Join-Path $source 'persona.json'
 $profile=[WhaleChat.CompanionProfiles]::Read($profilePath)

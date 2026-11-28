@@ -65,6 +65,7 @@ namespace WhaleChat
             return result;
         }
         internal List<Message> SemanticHits {get;set;}
+        internal string MediaStorePath {get;set;}
         internal string[] TurnImages { get; set; }
         [DataMember(EmitDefaultValue = false)] public bool ThinkingEnabled { get; set; }
         internal List<Message> SentArchive { get; set; }
@@ -103,7 +104,7 @@ namespace WhaleChat
         {
             try
             {
-                using (var file = File.OpenRead(path))
+                using (var file = ChatStore.OpenJson(path))
                 {
                     var result = (ModelSettings)new DataContractJsonSerializer(typeof(ModelSettings)).ReadObject(file);
                     if (result == null || string.IsNullOrWhiteSpace(result.Model) || (result.Enabled && !result.HasKey))
@@ -241,7 +242,7 @@ namespace WhaleChat
                 .Concat(archive.Select(IdentityLedger.MemoryReference)).Concat(settings.CharacterSources ?? new string[0]).Distinct().ToArray();
             settings.SentMemoryLabels = facts.Select(f => f.name + " · " + f.value)
                 .Concat(remembered.Select(m => m.name)).ToArray();
-            var images = settings.TurnImages;
+            var images = settings.TurnImages == null ? null : settings.TurnImages.Select(p=>MediaStore.ToBase64(p,settings.MediaStorePath)).ToArray();
             if (images == null || images.Length == 0) lines.Add(Line("user", text));
             else
             {

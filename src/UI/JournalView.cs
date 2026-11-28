@@ -18,7 +18,7 @@ namespace WhaleChat
                 if(row==null){panel.Children.Add(Text("这页的来源已撤回，目前不能打开。",17));return;}
                 var page=row.Journal;var source=session.Snapshot().First(m=>m.MessageId==page.SourceId);
                 panel.Children.Add(Text(page.Title,25));
-                var image=new WrapPanel();PhotoAttachments.Show(image,new[]{source.PhotoPreviews[page.PhotoIndex]},300);panel.Children.Add(image);
+                var image=new WrapPanel();PhotoAttachments.Show(image,new[]{source.PhotoPreviews[page.PhotoIndex]},300,source.ReadPath);panel.Children.Add(image);
                 panel.Children.Add(Passage(page.Caption,19));panel.Children.Add(Text(page.Reason,14));
                 if(row.Goal!=null)panel.Children.Add(new Expander{Header="为什么想做 · 经历怎样影响以后",Content=Text(Agency.Describe(session.Snapshot(),row,DateTime.UtcNow),14)});
                 panel.Children.Add(Text("保存于 "+page.Saved.ToLocalTime().ToString("yyyy-MM-dd HH:mm")+" · 题注第 "+page.CaptionVersion+" 版",12));

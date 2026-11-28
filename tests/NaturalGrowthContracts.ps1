@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 Add-Type -AssemblyName PresentationFramework,System.Web.Extensions
-$asm=[Reflection.Assembly]::LoadFrom((Join-Path $root 'WhaleChat.exe'))
+$asm=[Reflection.Assembly]::LoadFrom((Join-Path $root 'build/WhaleChat.PowerShell.dll'))
 $unpack=$asm.GetType('WhaleChat.DialogueLearning').GetMethod('UnpackWithGrowth',[Reflection.BindingFlags]'NonPublic,Static')
 function Verify($ok,$label){if(!$ok){throw "FAIL $label"};Write-Output "PASS: $label"}
 function Parse($content){$arguments=@($content.ToString(),$null,$null);$public=$unpack.Invoke($null,$arguments);[pscustomobject]@{public=$public;fields=$arguments[2]}}
