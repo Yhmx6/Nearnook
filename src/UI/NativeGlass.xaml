@@ -5,7 +5,8 @@
   <LinearGradientBrush x:Key="CutLine" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#0090B4D8" Offset="0"/><GradientStop Color="#3688B0DC" Offset="0.25"/><GradientStop Color="#2EA098E0" Offset="0.75"/><GradientStop Color="#0090B4D8" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="ConsoleFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3EF6FAFF" Offset="0"/><GradientStop Color="#2CE4F2FF" Offset="0.5"/><GradientStop Color="#34EAE8FF" Offset="1"/></LinearGradientBrush>
   <SolidColorBrush x:Key="Ink" Color="#16263B"/>
-  <SolidColorBrush x:Key="SecondaryInk" Color="#263D54"/>
+  <SolidColorBrush x:Key="SecondaryInk" Color="#1B3047"/>
+  <SolidColorBrush x:Key="HintFilm" Color="#42F5FAFF"/>
   <SolidColorBrush x:Key="AccentInk" Color="#245282"/>
   <SolidColorBrush x:Key="WarningInk" Color="#8E3B42"/>
   <SolidColorBrush x:Key="HoverFilm" Color="#B4D8E6F5"/>
@@ -17,12 +18,13 @@
   <SolidColorBrush x:Key="PrimaryInk" Color="#FFFFFF"/>
   <LinearGradientBrush x:Key="SelectedFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#B8FFFFFF" Offset="0"/><GradientStop Color="#92DCEEFF" Offset="0.5"/><GradientStop Color="#88E0DEFF" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="PaneFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#68F6FAFF" Offset="0"/><GradientStop Color="#48E2F0FC" Offset="1"/></LinearGradientBrush>
-  <LinearGradientBrush x:Key="SheetFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7AFFFFFF" Offset="0"/><GradientStop Color="#5CEBF5FF" Offset="0.5"/><GradientStop Color="#54EAEBFF" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="SheetFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#9EFFFFFF" Offset="0"/><GradientStop Color="#94EBF5FF" Offset="0.5"/><GradientStop Color="#8AEAEBFF" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="ControlFilm" StartPoint="0,0" EndPoint="0.5,1">
     <GradientStop Color="#A4FFFFFF" Offset="0"/><GradientStop Color="#52DFEAF6" Offset="1"/>
   </LinearGradientBrush>
   <SolidColorBrush x:Key="NightInk" Color="#F2F6FC"/>
   <SolidColorBrush x:Key="NightSecondaryInk" Color="#C2D4E8"/>
+  <SolidColorBrush x:Key="NightHintFilm" Color="#42102036"/>
   <SolidColorBrush x:Key="NightAccentInk" Color="#BCE4FF"/>
   <SolidColorBrush x:Key="NightWarningInk" Color="#FFB8BD"/>
   <SolidColorBrush x:Key="NightWorkspaceFilm" Color="#C11A304A"/>
@@ -34,7 +36,7 @@
   <LinearGradientBrush x:Key="NightCutLine" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#0090B4D8" Offset="0"/><GradientStop Color="#3688B0DC" Offset="0.25"/><GradientStop Color="#2EA098E0" Offset="0.75"/><GradientStop Color="#0090B4D8" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="NightGlassLine" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#B8E2F2FF" Offset="0"/><GradientStop Color="#247CB6E0" Offset="0.5"/><GradientStop Color="#6BFFD89A" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="NightConsoleFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#58162844" Offset="0"/><GradientStop Color="#48122038" Offset="0.5"/><GradientStop Color="#521E2448" Offset="1"/></LinearGradientBrush>
-  <LinearGradientBrush x:Key="NightSheetFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#78243B5C" Offset="0"/><GradientStop Color="#641A2C48" Offset="0.5"/><GradientStop Color="#6C242C52" Offset="1"/></LinearGradientBrush>
+  <LinearGradientBrush x:Key="NightSheetFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#9E243B5C" Offset="0"/><GradientStop Color="#941A2C48" Offset="0.5"/><GradientStop Color="#8A242C52" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="NightPaneFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#60203752" Offset="0"/><GradientStop Color="#481A2C48" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="NightSelectedFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#CF496984" Offset="0"/><GradientStop Color="#DB304E6B" Offset="1"/></LinearGradientBrush>
   <LinearGradientBrush x:Key="NightControlFilm" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#D037536F" Offset="0"/><GradientStop Color="#CE223D58" Offset="1"/></LinearGradientBrush>

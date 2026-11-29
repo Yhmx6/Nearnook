@@ -1,6 +1,7 @@
-﻿$ErrorActionPreference='Stop'
+﻿param([string]$EvidenceDirectory)
+$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$ev=Join-Path $root 'build/v32-embodied-presence'
+$ev=if($EvidenceDirectory){$EvidenceDirectory}else{Join-Path $root 'build/v32-embodied-presence'}
 $env:TEMP=Join-Path $ev 'temp';$env:TMP=$env:TEMP;$env:WHALECHAT_TEST_ROOT=$ev
 $env:WHALECHAT_QWEN_ROOT=Join-Path $env:TEMP 'qwen';$env:WHALECHAT_QWEN_DIR=$env:WHALECHAT_QWEN_ROOT
 [void][IO.Directory]::CreateDirectory($env:TEMP)
@@ -17,8 +18,8 @@ try{
  $prior=Get-Content (Join-Path $ev 'prior/results.json') -Raw -Encoding UTF8|ConvertFrom-Json
  if(!$prior.passed){throw '旧回归尚未全部通过'}
  foreach($p in $prior.suites.PSObject.Properties){$report.suites[$p.Name]=$p.Value}
- Run 'EmbodiedBargeIn' 'EmbodiedBargeIn.ps1'
- Run 'Glass32-Embodied' 'Glass32-Embodied.ps1'
+ Run 'EmbodiedBargeIn' 'EmbodiedBargeIn.ps1' @('-EvidenceDirectory',$ev)
+ Run 'Glass32-Embodied' 'Glass32-Embodied.ps1' @('-EvidenceDirectory',$ev)
  $report.suites['Glass32-Embodied.cjs']=0
  $report['session']=Get-Content "$ev/barge-in-session.json" -Raw -Encoding UTF8|ConvertFrom-Json
  $report['embodied']=Get-Content "$ev/embodied-checks.json" -Raw -Encoding UTF8|ConvertFrom-Json

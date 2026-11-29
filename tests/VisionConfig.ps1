@@ -70,7 +70,10 @@ try {
     $settings=([WhaleChat.ModelSettings]::new()).Change([WhaleChat.ModelSettings]::OfficialBase,[WhaleChat.ModelSettings]::Flash,'fixture-only',$true)
     OpenWindow ([WhaleChat.ChatApi]::new($http)) $settings
     Click $w ConsoleOpen;Click $w ApiToggle
-    Check ($null -eq $w.FindName('ApiCharacterConfig') -and $w.FindName('QwenStatus').IsVisible) 'device settings expose local retrieval'
+    $device=$w.FindName('QwenStatus').Parent
+    while($device -and $device -isnot [Windows.Controls.Expander]){$device=[Windows.LogicalTreeHelper]::GetParent($device)}
+    if($device){$device.IsExpanded=$true};$w.UpdateLayout()
+    Check ($null -eq $w.FindName('ApiCharacterConfig') -and $w.FindName('QwenStatus').IsVisible) 'expanded device settings expose local retrieval'
     Click $w ChatNav
     Click $w CharacterName
     $n=$w.OwnedWindows[0]

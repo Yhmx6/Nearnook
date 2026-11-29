@@ -7,6 +7,7 @@ $edition=if($LiquidMagnifier){'v30'}elseif($BorealTide){'v29'}elseif($SeaGlass){
 $evidence=if($LiquidMagnifier){Join-Path $root 'build/v30-liquid-magnifier'}elseif($BorealTide){Join-Path $root 'build/v29-boreal-tide'}elseif($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
 if($EvidenceDirectory){$evidence=$EvidenceDirectory}
 $dataRoot=if($BorealTide){$evidence}else{[IO.Path]::GetTempPath()}
+$oldCaptureRoot=$env:WHALECHAT_TEST_ROOT;$env:WHALECHAT_TEST_ROOT=$dataRoot
 $archive=Join-Path $dataRoot ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($archive)
 [void][IO.Directory]::CreateDirectory($evidence)
@@ -83,6 +84,8 @@ try{
  }
  if($BorealTide){. (Join-Path $PSScriptRoot 'Glass29-NativeInk.ps1')}
  function CaptureDesk([string]$name){
+ & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v33-settle $archive $evidence
+ if($LASTEXITCODE){throw '原生动画尚未完全落位'}
  $rect=$window.Current.BoundingRectangle
  $bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height);$g=[Drawing.Graphics]::FromImage($bmp)
  try{$dc=$g.GetHdc();try{$ok=[Glass26Window]::PrintWindow($app.MainWindowHandle,$dc,2)}finally{$g.ReleaseHdc($dc)}
@@ -126,4 +129,5 @@ try{
 }finally{
  if($app -and !$app.HasExited){[void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){$app.Kill()}}
  $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=$old
+ $env:WHALECHAT_TEST_ROOT=$oldCaptureRoot
 }

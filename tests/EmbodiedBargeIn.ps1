@@ -1,6 +1,7 @@
-﻿$ErrorActionPreference='Stop'
+﻿param([string]$EvidenceDirectory)
+$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$ev=Join-Path $root 'build/v32-embodied-presence'
+$ev=if($EvidenceDirectory){$EvidenceDirectory}else{Join-Path $root 'build/v32-embodied-presence'}
 $env:TEMP=Join-Path $ev 'temp';$env:TMP=$env:TEMP
 $env:WHALECHAT_QWEN_ROOT=Join-Path $env:TEMP 'qwen';$env:WHALECHAT_QWEN_DIR=$env:WHALECHAT_QWEN_ROOT
 [void][IO.Directory]::CreateDirectory($env:TEMP)

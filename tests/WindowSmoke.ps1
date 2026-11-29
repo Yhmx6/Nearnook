@@ -52,7 +52,10 @@ try {
         }
         $box.Text='还没写完'
         Click 'ConsoleOpen'; Check ($view.FindName('MemoryPanel').IsVisible -and !$box.IsVisible) 'memory owns the page'
-        Click 'ApiToggle'; $view.UpdateLayout(); Check ($view.FindName('QwenStatus').IsVisible -and $view.FindName('QwenStatus').Text) 'settings show current Qwen state on first entry'
+        Click 'ApiToggle'; $device=$view.FindName('QwenStatus').Parent
+        while($device -and $device -isnot [Windows.Controls.Expander]){$device=[Windows.LogicalTreeHelper]::GetParent($device)}
+        if($device){$device.IsExpanded=$true};$view.UpdateLayout()
+        Check ($view.FindName('QwenStatus').IsVisible -and $view.FindName('QwenStatus').Text) 'expanded device settings show current Qwen state on first entry'
         Click 'ChatNav'; Check ($box.IsVisible -and $box.Text -eq '还没写完' -and $store.Load().Count -eq 0) 'returning to chat restores unsent draft'
     }
     $view.Width=790

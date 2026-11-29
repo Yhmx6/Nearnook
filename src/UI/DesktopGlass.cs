@@ -318,6 +318,7 @@ namespace WhaleChat
                     glassReady=true; glassProfileDirty=true; ShowGlass(!DeskOpen && readable && !settingsUnreadable); NotifyGlass(true);return;
                 }
                 if (!glassReady || !Get<ContentControl>("GlassHost").IsVisible) return;
+                if(NativeCapture(action))return;
                 if(GlassSpeechMessage(action,data))return;
                 session.Touch(DateTime.UtcNow);
                 if(GlassWorkbenchMessage(action,data))return;

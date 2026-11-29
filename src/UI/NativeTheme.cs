@@ -169,14 +169,14 @@ namespace WhaleChat
                     window.Resources[key]=SystemColors.WindowTextBrush;
                 window.Resources["AccentInk"]=SystemColors.HotTrackBrush;
                 window.Resources["PrimaryBrush"]=SystemColors.HighlightBrush;window.Resources["PrimaryInk"]=SystemColors.HighlightTextBrush;
-                foreach(string key in new[]{"ConsoleFilm","SheetFilm","PaneFilm","ControlFilm","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm"})
+                foreach(string key in new[]{"ConsoleFilm","SheetFilm","PaneFilm","ControlFilm","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","HintFilm"})
                     window.Resources[key]=SystemColors.WindowBrush;
                 window.Resources["FocusLine"]=SystemColors.HighlightBrush;
                 window.Resources["CutLine"]=SystemColors.WindowTextBrush;
                 window.Resources["GlassLine"]=SystemColors.WindowTextBrush;
                 return;
             }
-            foreach(string key in new[]{"FocusLine","PrimaryBrush","PrimaryInk","Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine"})
+            foreach(string key in new[]{"FocusLine","PrimaryBrush","PrimaryInk","Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine","HintFilm"})
                 if(material.Night && theme.Contains("Night"+key))window.Resources[key]=theme["Night"+key];
                 else window.Resources.Remove(key);
             // A single tint behind the whole editor keeps adjacent sections on the same glass.
@@ -191,13 +191,11 @@ namespace WhaleChat
                 if(source==null)continue;
                 var brush=source.Clone();
                 brush.Opacity=1-(key=="SheetFilm"?.36:.58)*material.Transparency/100.0;
-                // Keep one continuous reading film over wet rocks after resizing.
-                // Multiplying two low alpha values left model-help text below AA.
+                // Preserve luminous multi-stop frost; readability belongs to ink and local hints.
                 if(key=="SheetFilm" && brush is GradientBrush sheet){
                     brush.Opacity=1;
-                    byte floor=(byte)Math.Round(255*(.84-.08*material.Transparency/100.0));
                     foreach(var stop in sheet.GradientStops){
-                        var color=stop.Color;color.A=Math.Max(color.A,floor);stop.Color=color;
+                        var color=stop.Color;color.A=(byte)Math.Round(Math.Max(0,Math.Min(255,color.A+(55-material.Transparency)*.8)));stop.Color=color;
                     }
                 }
                 window.Resources[key]=brush;

@@ -216,7 +216,7 @@
       </Border>
       <Grid>
         <DockPanel Name="SkyPage" Visibility="Collapsed">
-          <Border DockPanel.Dock="Top" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CutLine}" Padding="24,12"><WrapPanel>
+          <Border DockPanel.Dock="Top" BorderThickness="0" Background="{DynamicResource PaneFilm}" CornerRadius="18" Margin="8" Padding="16,12"><WrapPanel>
             <Label Content="搜索" Target="{Binding ElementName=SkySearch}"/><TextBox Name="SkySearch" Width="118" VerticalContentAlignment="Center"/>
             <ComboBox Name="SkyFilter" SelectedIndex="0" Margin="5,0" VerticalContentAlignment="Center"><ComboBoxItem Content="全部"/><ComboBoxItem Content="近期"/><ComboBoxItem Content="长期"/><ComboBoxItem Content="永久"/><ComboBoxItem Content="偏好"/></ComboBox>
             <ComboBox Name="SkyPicker" Width="135" Margin="0,0,5,0" ToolTip="按名称选择光点"/>
@@ -226,15 +226,15 @@
           <Grid Name="SkyLayout">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <Grid Name="SkyHost" Background="Transparent" ClipToBounds="True"/>
-            <ScrollViewer Name="SkySide" Grid.Column="1" Width="205" VerticalScrollBarVisibility="Auto" BorderBrush="{DynamicResource CutLine}" Background="Transparent"><StackPanel Margin="16">
+            <Border Background="{DynamicResource PaneFilm}" CornerRadius="18" Margin="8,0,4,8"><Grid Name="SkyHost" Background="Transparent" ClipToBounds="True"/></Border>
+            <Border Grid.Column="1" Background="{DynamicResource SheetFilm}" CornerRadius="18" Margin="4,0,8,8"><ScrollViewer Name="SkySide" Grid.Column="1" Width="205" VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent"><StackPanel Margin="16">
               <TextBlock Name="SkyTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
               <TextBlock Name="SkyMeta" Foreground="{DynamicResource SecondaryInk}" TextWrapping="Wrap" Margin="0,6"/>
               <TextBlock Name="SkyDescription" TextWrapping="Wrap"/>
               <TextBlock Name="SkyEvidence" TextWrapping="Wrap" Margin="0,8"/>
               <Button Name="SkyManage" Content="打开记忆详情" HorizontalAlignment="Left" Visibility="Collapsed"/>
               <TextBlock Name="SkyCount" TextWrapping="Wrap" Margin="0,12,0,2"/>
-            </StackPanel></ScrollViewer>
+            </StackPanel></ScrollViewer></Border>
           </Grid>
         </DockPanel>
         <DockPanel Name="RolePage" Visibility="Collapsed"><TextBlock Name="RoleResult" DockPanel.Dock="Bottom"/><ContentControl Name="RoleHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></DockPanel>
@@ -323,7 +323,7 @@
         <CheckBox Name="ApiVision" Content="支持图片识图（居中表示按模型自动判断）" IsThreeState="True" Margin="0,10,0,0"/>
         <Label Target="{Binding ElementName=ApiKey}" Content="API Key" Padding="0" Margin="0,10,0,3"/>
         <PasswordBox Name="ApiKey" Padding="6" MaxLength="4096"/>
-        <TextBlock Name="KeyHint" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}" Margin="0,4,0,0"/>
+        <Border Background="{DynamicResource HintFilm}" CornerRadius="7" Padding="6,3" Margin="0,4,0,0"><TextBlock Name="KeyHint" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}"/></Border>
         <TextBlock Name="ApiIssue" TextWrapping="Wrap" Foreground="{DynamicResource WarningInk}" Margin="0,5,0,0"/>
         <WrapPanel Margin="0,10,0,6">
           <Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="ApiApply" Content="保存设置"/>

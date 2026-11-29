@@ -1,7 +1,15 @@
 ﻿# Check native label contrast on the physical pixels captured by PrintWindow.
 # For each label take local background estimates from the whitespace between glyphs.
+function Wait-NativeInk($view) {
+    Start-Sleep -Milliseconds 320
+    $view.Dispatcher.Invoke([Action]{},[Windows.Threading.DispatcherPriority]::ApplicationIdle)
+    $view.UpdateLayout()
+}
 function Measure-NativeLabels($bitmap,$window,$rect,[string]$name,[string]$directory) {
-    $labels=if($name.StartsWith('07')) {
+    $night=$name.Contains('night')
+    $labels=if($name.StartsWith('10') -or $name.StartsWith('11')){
+        @('SkyTitle','SkyMeta','SkyDescription','SkyEvidence','SkyCount')
+    }elseif($name.StartsWith('07')) {
         @('OverviewMood','OverviewThought','OverviewWish','ThinkingStatus')
     }else{
         @('ApiEnabled','ApiModel','ApiVision','KeyHint','ApiApply')
@@ -28,7 +36,8 @@ function Measure-NativeLabels($bitmap,$window,$rect,[string]$name,[string]$direc
         if($id -in 'ApiEnabled','ApiVision'){$x+=52*$scale;$width-=52*$scale}
         $textWidth=[Math]::Min(100,$width-6)
         $midY=[int]($y+$box.Height*$scale*.5)
-        $brush=if($id -in 'ThinkingStatus','KeyHint'){'SecondaryInk'}elseif($id -eq 'ApiApply'){'PrimaryInk'}else{'Ink'}
+        $brush=if($id -in 'ThinkingStatus','KeyHint','SkyMeta'){'SecondaryInk'}elseif($id -eq 'ApiApply'){'PrimaryInk'}else{'Ink'}
+        if($night -and $brushes.ContainsKey('Night'+$brush)){$brush='Night'+$brush}
         $ink=$brushes[$brush]
         # Sample the same gradient in the button's vertical padding, clear of its glyph strokes.
         if($id -eq 'ApiApply'){$midY=[int]($y+5*$scale)}
@@ -42,7 +51,8 @@ function Measure-NativeLabels($bitmap,$window,$rect,[string]$name,[string]$direc
             }}
             if($pixels.Count){
                 $ordered=@($pixels|Sort-Object)
-                $bg=$ordered[[int][Math]::Floor(($ordered.Count-1)*.8)]
+                $quantile=if($night){.2}else{.8}
+                $bg=$ordered[[int][Math]::Floor(($ordered.Count-1)*$quantile)]
                 ([Math]::Max($bg,$fg)+.05)/([Math]::Min($bg,$fg)+.05)
             }
         }

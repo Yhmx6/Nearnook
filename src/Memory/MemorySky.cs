@@ -40,7 +40,13 @@ namespace WhaleChat
         internal List<MemoryStar> Stars = new List<MemoryStar>();
         internal MemoryStar Selected;
         internal Action<MemoryStar> Pick;
-        internal static readonly Color[] Colors = {Color.FromRgb(25,104,98), Color.FromRgb(46,91,144), Color.FromRgb(126,86,28), Color.FromRgb(101,73,126)};
+        internal Action OpenSelected;
+        internal MemoryStar Hovered;
+        internal static readonly Color[] Colors = {Color.FromRgb(22,124,128), Color.FromRgb(40,100,172), Color.FromRgb(168,106,30), Color.FromRgb(106,78,184)};
+        internal static readonly Color[] NightColors = {Color.FromRgb(92,230,223), Color.FromRgb(110,184,255), Color.FromRgb(255,208,122), Color.FromRgb(182,156,255)};
+        static readonly RadialGradientBrush[] Halos = Colors.Concat(NightColors).Select(Halo).ToArray();
+        static readonly DependencyProperty ToneInkProperty=DependencyProperty.Register("ToneInk",typeof(Brush),typeof(MemorySkyView),new FrameworkPropertyMetadata(Brushes.MidnightBlue,FrameworkPropertyMetadataOptions.AffectsRender));
+        internal bool Night { get {var ink=GetValue(ToneInkProperty) as SolidColorBrush;return ink!=null && (.2126*ink.Color.R+.7152*ink.Color.G+.0722*ink.Color.B)>160;} }
         readonly DispatcherTimer pulse = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         readonly System.Diagnostics.Stopwatch elapsed = new System.Diagnostics.Stopwatch();
         readonly List<KeyValuePair<MemoryStar,Point>> hits = new List<KeyValuePair<MemoryStar,Point>>();
@@ -50,28 +56,49 @@ namespace WhaleChat
         internal MemorySkyView()
         {
             Focusable = true;
-            ToolTip = "拖动旋转 · 滚轮缩放 · 点击光点查看关系";
-            pulse.Tick += delegate { if(elapsed.Elapsed.TotalSeconds >= 3) pulse.Stop(); InvalidateVisual(); };
+            SetResourceReference(ToneInkProperty,"Ink");
+            Cursor=Cursors.Arrow;
+            ToolTip = "拖动旋转 · 滚轮缩放 · 方向键选择 · Home 归位 · Enter 查看详情";
+            pulse.Tick += delegate { if(elapsed.Elapsed.TotalSeconds >= 3 || !SystemParameters.ClientAreaAnimation || SystemParameters.HighContrast) pulse.Stop(); InvalidateVisual(); };
             IsVisibleChanged += delegate { if(!IsVisible) pulse.Stop(); };
             MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e) {
                 Focus(); press = previous = e.GetPosition(this); dragging = false; CaptureMouse();
             };
             MouseMove += delegate(object sender, MouseEventArgs e) {
-                if(!IsMouseCaptured) return;
                 var p=e.GetPosition(this);
+                if(!IsMouseCaptured) { Hover(p);return; }
                 if ((p-press).Length > 3) dragging = true;
-                if (dragging) Rotate(p-previous);
+                if (dragging) {Hovered=null;Cursor=Cursors.SizeAll;Rotate(p-previous);}
                 previous=p;
             };
             MouseLeftButtonUp += delegate(object sender, MouseButtonEventArgs e) {
                 if(!IsMouseCaptured) return;
-                ReleaseMouseCapture();
-                if(dragging) return;
+                bool moved=dragging;ReleaseMouseCapture();dragging=false;
                 var p=e.GetPosition(this);
-                var hit=hits.OrderBy(h=>(h.Value-p).LengthSquared).FirstOrDefault();
-                if(Pick!=null) Pick(hit.Key!=null && (hit.Value-p).Length<=13 ? hit.Key : null);
+                Hover(p);if(moved)return;
+                Choose(Hit(p));
             };
+            MouseLeave+=delegate {if(!IsMouseCaptured){Hovered=null;Cursor=Cursors.Arrow;InvalidateVisual();}};
+            LostMouseCapture+=delegate {dragging=false;Hovered=null;Cursor=Cursors.Arrow;InvalidateVisual();};
+            KeyDown+=delegate(object sender,KeyEventArgs e){if(Navigate(e.Key))e.Handled=true;};
             MouseWheel += delegate(object sender,MouseWheelEventArgs e) { zoom=Math.Max(.55,Math.Min(2.7, zoom*Math.Pow(1.15,e.Delta/120.0))); InvalidateVisual(); e.Handled=true; };
+        }
+        internal MemoryStar Hit(Point p)
+        {
+            MemoryStar found=null;double distance=13*13;
+            foreach(var hit in hits){double d=(hit.Value-p).LengthSquared;if(d<=distance){distance=d;found=hit.Key;}}
+            return found;
+        }
+        internal void Hover(Point p){var next=Hit(p);Cursor=next==null?Cursors.Arrow:Cursors.Hand;if(Hovered!=next){Hovered=next;InvalidateVisual();}}
+        void Choose(MemoryStar star){Selected=star;Pick?.Invoke(star);InvalidateVisual();}
+        internal bool Navigate(Key key)
+        {
+            if(key==Key.Home || key==Key.D0 || key==Key.NumPad0){ResetCamera();return true;}
+            if(key==Key.Enter){if(Selected!=null && Stars.Contains(Selected))OpenSelected?.Invoke();return true;}
+            int direction=key==Key.Right||key==Key.Down?1:key==Key.Left||key==Key.Up?-1:0;
+            if(direction==0)return false;
+            if(Stars.Count>0){int i=Stars.IndexOf(Selected);Choose(Stars[(i<0?(direction>0?0:Stars.Count-1):(i+direction+Stars.Count)%Stars.Count)]);}
+            return true;
         }
         internal void Rotate(Vector motion)
         {
@@ -80,8 +107,9 @@ namespace WhaleChat
             InvalidateVisual();
         }
         internal void ResetCamera() {yaw=pitch=0; zoom=1; InvalidateVisual();}
-        internal void Replay() { pulse.Stop(); if(IsVisible && Stars.Any(n=>n.Recalled)) {elapsed.Restart();pulse.Start();} InvalidateVisual(); }
+        internal void Replay() { pulse.Stop(); if(IsVisible && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && Stars.Any(n=>n.Recalled)) {elapsed.Restart();pulse.Start();} InvalidateVisual(); }
         static SolidColorBrush Paint(Color c,byte alpha) {var b=new SolidColorBrush(Color.FromArgb(alpha,c.R,c.G,c.B));b.Freeze();return b;}
+        static RadialGradientBrush Halo(Color color){var b=new RadialGradientBrush();foreach(var stop in new[]{new GradientStop(Color.FromArgb(95,color.R,color.G,color.B),0),new GradientStop(Color.FromArgb(28,color.R,color.G,color.B),.48),new GradientStop(Color.FromArgb(0,color.R,color.G,color.B),1)})b.GradientStops.Add(stop);b.Freeze();return b;}
         internal static Point3D Position(int kind,int seed)
         {
             var rand=new Random(seed);
@@ -97,9 +125,11 @@ namespace WhaleChat
             double scale=.49*Math.Min(ActualWidth,ActualHeight)*zoom*2.8/(2.8-depth);
             return new Point(ActualWidth/2+x*scale,ActualHeight/2+y*scale);
         }
-        void Caption(DrawingContext dc,string text,Point p,Brush brush)
+        void Caption(DrawingContext dc,string text,Point p,Brush brush,bool pill=false)
         {
-            dc.DrawText(new FormattedText(text,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface(NativeTheme.UiFont,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal),12,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip),p);
+            var label=new FormattedText(text,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,new Typeface(NativeTheme.UiFont,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal),12,brush,VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            if(pill){p.X=Math.Max(8,Math.Min(p.X,ActualWidth-label.Width-14));p.Y=Math.Max(6,Math.Min(p.Y,ActualHeight-label.Height-8));var fill=SystemParameters.HighContrast?SystemColors.WindowBrush:Paint(Night?Color.FromRgb(22,38,64):Color.FromRgb(244,250,255),235);dc.DrawRoundedRectangle(fill,null,new Rect(p.X-7,p.Y-4,label.Width+14,label.Height+8),10,10);}
+            dc.DrawText(label,p);
         }
         protected override void OnRender(DrawingContext dc)
         {
@@ -107,6 +137,8 @@ namespace WhaleChat
             hits.Clear();
             var ink=TryFindResource("Ink") as Brush ?? Brushes.MidnightBlue;
             var secondary=TryFindResource("SecondaryInk") as Brush ?? Brushes.SlateGray;
+            var palette=Night?NightColors:Colors;
+            if(Hovered!=null && !Stars.Contains(Hovered)){Hovered=null;Cursor=Cursors.Arrow;}
             // A transparent plot keeps the shared console glass visible and receives mouse input between stars.
             dc.DrawRectangle(Brushes.Transparent,null,new Rect(RenderSize));
             var locations = new Dictionary<MemoryStar,Point>();
@@ -125,7 +157,7 @@ namespace WhaleChat
                 var origin=locations[Selected];
                 foreach(var star in Stars.Where(n=>n!=Selected)) {
                     int link=Selected.Link(star); if(link==0) continue;
-                    var pen=new Pen(Paint(Colors[Selected.Kind],148),1);
+                    var pen=new Pen(Paint(palette[Selected.Kind],148),1);
                     if(link==1) pen.DashStyle=DashStyles.Dot;
                     dc.DrawLine(pen,origin,locations[star]);
                 }
@@ -138,24 +170,30 @@ namespace WhaleChat
             }
             foreach(var star in Stars.OrderBy(s=>depths[s])) {
                 var p=locations[star]; hits.Add(new KeyValuePair<MemoryStar,Point>(star,p));
-                var color=Colors[star.Kind];
-                double radius=3.6+depths[star];
-                dc.DrawEllipse(Paint(color,28),null,p,radius+4,radius+4);
+                var color=palette[star.Kind];
+                double perspective=2.8/(2.8-depths[star]),radius=3.6*perspective;
+                dc.DrawEllipse(Halos[(Night?4:0)+star.Kind],null,p,10*perspective,10*perspective);
                 bool related=Selected==null || star==Selected || Selected.Link(star)>0 || star.Recalled;
                 dc.DrawEllipse(Paint(color,related?(byte)242:(byte)105),null,p,radius,radius);
                 if(star.Recalled) {
-                    dc.DrawEllipse(null,new Pen(Brushes.DarkGoldenrod,1.5),p,radius+5,radius+5);
+                    dc.DrawEllipse(Halos[(Night?4:0)+2],new Pen(Paint(palette[2],235),1.5),p,radius+5,radius+5);
                     if(pulse.IsEnabled) {
                         dc.DrawLine(new Pen(Paint(color,65),1),p,center);
-                        dc.DrawEllipse(Brushes.DarkGoldenrod,null,p+(center-p)*t,2.5,2.5);
+                        var head=p+(center-p)*t;
+                        dc.DrawEllipse(Halos[(Night?4:0)+2],null,head,8,8);
+                        dc.DrawEllipse(Paint(palette[2],255),null,head,2.5,2.5);
                     }
                 }
+                if(star==Selected || star.Recalled)dc.DrawEllipse(Brushes.White,null,p,1.4,1.4);
+                if(star==Hovered)dc.DrawEllipse(null,new Pen(Paint(Night?Color.FromRgb(230,246,255):Color.FromRgb(102,148,171),230),1.2),p,radius+7,radius+7);
                 if(star==Selected) {
                     dc.DrawEllipse(null,new Pen(ink,1.5),p,radius+8,radius+8);
-                    string title=star.Title??"";
-                    if(title.Length>11) title=title.Substring(0,11)+"…";
-                    Caption(dc,title,new Point(Math.Max(2,Math.Min(p.X+10,ActualWidth-90)), Math.Max(2,p.Y-21)),ink);
                 }
+            }
+            // Labels are drawn last so no constellation edge crosses their glyphs.
+            foreach(var star in Stars.Where(s=>s==Selected || s==Hovered)){
+                string title=star.Title??"";if(title.Length>16)title=title.Substring(0,16)+"…";
+                var p=locations[star];Caption(dc,title,new Point(p.X+13,p.Y-27),ink,true);
             }
             if(Stars.Count==0) Caption(dc,"暂无匹配的记忆",new Point(Math.Max(4,center.X-42),Math.Max(4,center.Y-10)),secondary);
         }
@@ -187,6 +225,7 @@ namespace WhaleChat
             Get<Button>("SkyReplay").Click+=delegate {sky.Replay();};
             Get<ComboBox>("SkyPicker").SelectionChanged+=delegate {SelectStar(Get<ComboBox>("SkyPicker").SelectedItem as MemoryStar);};
             sky.Pick=SelectStar;
+            sky.OpenSelected=delegate {var button=Get<Button>("SkyManage");if(button.IsEnabled && button.IsVisible)button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));};
             Get<Button>("SkyManage").Click+=delegate {
                 var item=sky.Selected; if(item==null) return;
                 ShowMemory(true);
@@ -199,7 +238,8 @@ namespace WhaleChat
                 bool narrow=layout.ActualWidth<540;
                 var side=Get<ScrollViewer>("SkySide");
                 Grid.SetColumn(side,narrow?0:1);Grid.SetRow(side,narrow?1:0);
-                side.BorderThickness=narrow?new Thickness(0,1,0,0):new Thickness(1,0,0,0);
+                side.BorderThickness=new Thickness(0);
+                var surface=side.Parent as Border;if(surface!=null){Grid.SetColumn(surface,narrow?0:1);Grid.SetRow(surface,narrow?1:0);}
                 side.Width=narrow?double.NaN:205;side.MaxHeight=narrow?Math.Min(170,layout.ActualHeight*.47):double.PositiveInfinity;
             };
         }
