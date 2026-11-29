@@ -50,7 +50,7 @@ namespace WhaleChat
         TextBox correctionEditor;
         string correctionSource;
         static readonly string[] fields={"initiative","directness","exploration","draft-sharing"};
-        static readonly string[] categories={"全部记录","伴侣设定","成长候选","跨日成长","人格枝条","自我练习","用户纠正"};
+        static readonly string[] categories={"全部记录","她的设定","成长候选","跨日成长","人格枝条","自我练习","用户纠正"};
         void ConfigureTimeline()
         {
             var tabs=Get<TabControl>("CharacterTabs");
@@ -125,7 +125,7 @@ namespace WhaleChat
             int pages=Math.Max(1,(selected.Count+TimelinePageSize-1)/TimelinePageSize);
             timelinePage=Math.Max(0,Math.Min(timelinePage,pages-1));previous.IsEnabled=timelinePage>0;next.IsEnabled=timelinePage+1<pages;
             count.Text=(timelinePage+1)+" / "+pages+" 页 · "+selected.Count+" 条";
-            if(moments.All(m=>m.Category=="伴侣设定"))panel.Children.Add(Wrap("还没有自主成长记录。符合条件的反馈和选择会出现在这里。"));
+            if(moments.All(m=>m.Category=="她的设定"))panel.Children.Add(Wrap("还没有自主成长记录。符合条件的反馈和选择会出现在这里。"));
             else if(selected.Count==0)panel.Children.Add(Wrap("这个范围内没有记录，可更换分支或记录类型。"));
             foreach(var m in selected.Skip(timelinePage*TimelinePageSize).Take(TimelinePageSize)){
                 var header=new StackPanel();
@@ -164,7 +164,7 @@ namespace WhaleChat
             link.Expanded+=delegate(object sender,RoutedEventArgs e){
                 if(e.OriginalSource!=link || link.Content!=null)return;
                 var box=new StackPanel{Margin=new Thickness(10,0,0,8)};
-                box.Children.Add(Wrap((source.ConsoleEvent?"记录":source.Mine?"你的原话":"鲸鱼娘的原话")+" · "+source.MessageId+" · v"+source.Revision));
+                box.Children.Add(Wrap((source.ConsoleEvent?"记录":source.Mine?"你的原话":"DeepSeek娘的原话")+" · "+source.MessageId+" · v"+source.Revision));
                 string value=source.Text;
                 if(source.Reading!=null)value=SlowReading.Position(source,data.Rows)+"。"+source.Reading.Feeling;
                 else if(source.Practice!=null)value=source.Practice.Note??source.ActivityDescription;
@@ -219,8 +219,8 @@ namespace WhaleChat
             foreach(var r in profile.ProfileHistory){
                 var previous=profile.ProfileHistory.FirstOrDefault(v=>v.Id==r.ParentId);
                 bool current=r.Id==profile.ProfileRevisionId;
-                list.Add(new Moment{Time=r.When,Category="伴侣设定",Actor=r.Number==0?"基线":"用户",Current=current,State=current?"当前设定":"历史设定",
-                    Title=(r.RestoredFrom!=null?"恢复伴侣设定":"伴侣设定")+" · v"+r.Number,Details=panel=>{
+                list.Add(new Moment{Time=r.When,Category="她的设定",Actor=r.Number==0?"基线":"用户",Current=current,State=current?"当前设定":"历史设定",
+                    Title=(r.RestoredFrom!=null?"恢复她的设定":"她的设定")+" · v"+r.Number,Details=panel=>{
                         if(r.RestoredFrom!=null){var original=profile.ProfileHistory.FirstOrDefault(v=>v.Id==r.RestoredFrom);panel.Children.Add(Wrap("从版本 "+(original==null?r.RestoredFrom:original.Number.ToString())+" 恢复，已另存为新修订。"));}
                         var before=previous==null?null:Values(previous.Snapshot);
                         var changes=Values(r.Snapshot).Where(p=>before==null || before[p.Key]!=p.Value).ToList();
@@ -243,19 +243,19 @@ namespace WhaleChat
             foreach(var m in rows){
                 if(m.Reading!=null && m.Reading.InfluenceProfile!=null && (data.Eligible.Contains(m.MessageId) || used.Contains(m.MessageId))){
                     bool current=data.Eligible.Contains(m.MessageId) && !used.Contains(m.MessageId);
-                    list.Add(new Moment{Time=m.When,Category="成长候选",Actor="鲸鱼娘",Field="exploration",Current=current,
+                    list.Add(new Moment{Time=m.When,Category="成长候选",Actor="DeepSeek娘",Field="exploration",Current=current,
                         State=current?"观察中":data.Eligible.Contains(m.MessageId)?"已用于修订":"历史依据",Title="重读《"+SlowReading.Book(m.Reading.Book,rows).Title+"》",
                         Details=panel=>AddSource(panel,"她的阅读短笺",m.MessageId,data,profile)});
                 }
                 if(m.Proposal!=null){
                     var p=m.Proposal;bool valid=data.Eligible.Contains(p.SourceId);
-                    list.Add(new Moment{Time=m.When,Category="成长候选",Actor="鲸鱼娘",Field=p.Field,Current=valid && !used.Contains(p.SourceId),State=!valid?"历史依据":used.Contains(p.SourceId)?"已用于修订":"观察中",
+                    list.Add(new Moment{Time=m.When,Category="成长候选",Actor="DeepSeek娘",Field=p.Field,Current=valid && !used.Contains(p.SourceId),State=!valid?"历史依据":used.Contains(p.SourceId)?"已用于修订":"观察中",
                         Title=p.Field=="situated-choice"?"一次自主选择":GrowthEngine.Label(p.Field)+"的反馈",Details=panel=>{
                             panel.Children.Add(Wrap("适用情境 · "+p.Condition+"。这是一条观察。"));AddSource(panel,"原始依据",p.SourceId,data,profile);}});
                 }
                 if(m.Growth!=null){
                     var r=m.Growth;bool live=active.Contains(r.Id);
-                    list.Add(new Moment{Time=m.When,Category="跨日成长",Field=r.Field,Actor=r.Stage=="withdrawn" || r.Stage=="rejected"?"修订记录":"鲸鱼娘",Current=live,State=live?"当前生效":r.Stage=="withdrawn"?"已撤回":r.Stage=="rejected"?"已否决":"历史阶段",
+                    list.Add(new Moment{Time=m.When,Category="跨日成长",Field=r.Field,Actor=r.Stage=="withdrawn" || r.Stage=="rejected"?"修订记录":"DeepSeek娘",Current=live,State=live?"当前生效":r.Stage=="withdrawn"?"已撤回":r.Stage=="rejected"?"已否决":"历史阶段",
                         Title=GrowthEngine.Label(r.Field)+" · "+StageLabel(r.Stage),Details=panel=>{
                             panel.Children.Add(Wrap("基线偏移 "+r.Before.ToString("0.###")+" → "+r.After.ToString("0.###")));
                             panel.Children.Add(Wrap(r.Reason+"。适用情境 · "+string.Join("、",r.Contexts)));
@@ -283,7 +283,7 @@ namespace WhaleChat
                     var choice=m.OwnChoice;
                     var stance=tastes.FirstOrDefault(t=>t.Domain==choice.Domain && t.Subject==choice.Options[choice.Selected]);
                     bool usable=!m.ContextBlocked && !choice.Revoked && stance!=null && stance.Support.Any(s=>s.MessageId==m.MessageId);
-                    list.Add(new Moment{Time=m.When,Category="人格枝条",Actor="鲸鱼娘",Current=usable && stance.Stage!="休眠" && stance.Stage!="已淡去",
+                    list.Add(new Moment{Time=m.When,Category="人格枝条",Actor="DeepSeek娘",Current=usable && stance.Stage!="休眠" && stance.Stage!="已淡去",
                         State=choice.Revoked || m.ContextBlocked?"已撤回":"选择记录",Title=choice.Revoked || m.ContextBlocked?"一次已撤回的选择":choice.Domain+" · 选了《"+choice.Options[choice.Selected]+"》",
                         Details=panel=>{
                             if(usable){panel.Children.Add(Wrap("当时的判断 · "+choice.Reason));panel.Children.Add(Wrap("当前枝条 · "+stance.Direction+"，"+stance.Stage));
@@ -293,23 +293,23 @@ namespace WhaleChat
                 }
                 if(m.Reflection!=null){
                     var n=m.Reflection;bool live=reflections.Contains(n) && ReflectionEngine.Stage(n,DateTime.UtcNow)=="有效";
-                    list.Add(new Moment{Time=m.When,Category="人格枝条",Actor="鲸鱼娘",Current=live,State=n.Withdrawn?"已撤回":live?"当前生效":"历史枝条",
+                    list.Add(new Moment{Time=m.When,Category="人格枝条",Actor="DeepSeek娘",Current=live,State=n.Withdrawn?"已撤回":live?"当前生效":"历史枝条",
                         Title=n.Withdrawn?"已撤回的反思":n.Statement,Details=panel=>{
                             panel.Children.Add(Wrap("第 "+n.Version+" 次整理 · "+(n.Withdrawn?"来源已失效":n.Reason)));
                             foreach(var id in n.Supports)AddSource(panel,"支持依据",id,data,profile);
                             foreach(var id in n.Counters)AddSource(panel,"反例",id,data,profile);}});
                 }else if(m.Branch!=null && ScopePolicy.IsCompanion(m)){
                     GrowthBranch branch;bool latest=branches.TryGetValue(m.MessageId,out branch) && branch.Sources.Last().MessageId==m.MessageId;
-                    list.Add(new Moment{Time=m.When,Category="人格枝条",Actor="鲸鱼娘",Current=latest && branch.Stage!="休眠",
+                    list.Add(new Moment{Time=m.When,Category="人格枝条",Actor="DeepSeek娘",Current=latest && branch.Stage!="休眠",
                         State=latest?branch.Stage:"历史观察",Title=m.Branch,
                         Details=panel=>AddSource(panel,"当时的对话",m.MessageId,data,profile)});
                 }
                 if(m.Practice!=null){
                     var p=m.Practice;bool valid=!m.ContextBlocked && liveSeries.Contains(p.Series) && Agency.ValidGoal(rows,m);
-                    list.Add(new Moment{Time=m.When,Category="自我练习",Field=p.Field,Actor="鲸鱼娘",Current=valid && (m.ActivityState=="ready" || m.ActivityState=="running" || m.ActivityState=="paused"),State=valid?"已提出":"已失效",
+                    list.Add(new Moment{Time=m.When,Category="自我练习",Field=p.Field,Actor="DeepSeek娘",Current=valid && (m.ActivityState=="ready" || m.ActivityState=="running" || m.ActivityState=="paused"),State=valid?"已提出":"已失效",
                         Title=DevelopmentDirection.TitleFor(p.Executor),Details=panel=>{panel.Children.Add(Wrap(valid?m.Goal.Basis:"这项练习的依据已失效。"));AddSource(panel,"练习材料",p.MaterialId,data,profile);}});
                     bool latest=rows.Last(x=>x.Practice!=null && x.Practice.Series==p.Series).MessageId==m.MessageId;
-                    if(p.Saved.HasValue || p.Assessment=="stop")list.Add(new Moment{Time=p.Saved??m.When,Category="自我练习",Field=p.Field,Actor="鲸鱼娘",Current=valid && latest && p.Saved.HasValue && p.Feedback!="stop" && p.Feedback!="revise",State=valid?(p.Saved.HasValue?"已保存":"已放下"):"已失效",
+                    if(p.Saved.HasValue || p.Assessment=="stop")list.Add(new Moment{Time=p.Saved??m.When,Category="自我练习",Field=p.Field,Actor="DeepSeek娘",Current=valid && latest && p.Saved.HasValue && p.Feedback!="stop" && p.Feedback!="revise",State=valid?(p.Saved.HasValue?"已保存":"已放下"):"已失效",
                         Title=DevelopmentDirection.TitleFor(p.Executor)+" · 结果",Details=panel=>{
                             if(valid){panel.Children.Add(Wrap(p.Note??p.Explanation));if(p.Note!=null)panel.Children.Add(Wrap(p.Explanation));panel.Children.Add(Wrap("当前下一步 · "+m.Goal.NextStep));}
                             AddSource(panel,"练习材料",p.MaterialId,data,profile);AddSource(panel,"相反选择",p.CounterSource,data,profile);}});

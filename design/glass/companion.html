@@ -34,7 +34,7 @@ header{position:relative;top:auto;flex:none}
 #compose{position:relative;inset:auto;flex:none;margin:0}
 @media(forced-colors:active){html[data-scene-tone] :is(body,header,form,article,button){background:Canvas;color:CanvasText}}
 </style>
-<main><header><h1>大肥鱼 · 双端接续</h1><p id="status" role="status">正在连接本机陪伴会话…</p></header><form id="pair" hidden><p>粘贴本次配对链接或配对码。关闭桌面同步后旧配对即失效。</p><input id="pairToken" type="password" autocomplete="off" aria-label="配对码"><button>连接</button></form><section id="messages" aria-label="陪伴对话"></section><form id="compose"><p class="notice" id="notice" role="status"></p><textarea id="draft" maxlength="4000" aria-label="给鲸鱼娘的消息" placeholder="接着和她聊聊…"></textarea><div class="actions"><button type="button" id="discard" hidden>取消未确认发送</button><button id="send">发送</button></div></form></main>
+<main><header><h1>大肥鱼 · 双端接续</h1><p id="status" role="status">正在连接本机陪伴会话…</p></header><form id="pair" hidden><p>粘贴本次配对链接或配对码。关闭桌面同步后旧配对即失效。</p><input id="pairToken" type="password" autocomplete="off" aria-label="配对码"><button>连接</button></form><section id="messages" aria-label="陪伴对话"></section><form id="compose"><p class="notice" id="notice" role="status"></p><textarea id="draft" maxlength="4000" aria-label="给DeepSeek娘的消息" placeholder="接着和她聊聊…"></textarea><div class="actions"><button type="button" id="discard" hidden>取消未确认发送</button><button id="send">发送</button></div></form></main>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id);let token=new URLSearchParams(location.hash.slice(1)).get('token')||sessionStorage.getItem('whalePair')||'',version='',pending=null,busy=false;
 history.replaceState(null,'',location.pathname);if(token)sessionStorage.setItem('whalePair',token);

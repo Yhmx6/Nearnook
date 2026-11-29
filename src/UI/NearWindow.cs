@@ -83,7 +83,7 @@ namespace WhaleChat
             sections.SetBinding(ComboBox.SelectedIndexProperty,new System.Windows.Data.Binding("SelectedIndex"){
                 Source=tabs,Mode=System.Windows.Data.BindingMode.TwoWay});
             Get<DockPanel>("RoleShell").SizeChanged+=delegate { LayoutSections(); };
-            View.Title = "鲸鱼娘 · 角色配置";
+            View.Title = "DeepSeek娘 · 角色配置";
             View.Width = Math.Min(960,Math.Min(owner.ActualWidth>0?owner.ActualWidth:owner.Width,SystemParameters.WorkArea.Width));
             View.Height = Math.Min(View.Height,Math.Min(owner.ActualHeight>0?owner.ActualHeight:owner.Height,SystemParameters.WorkArea.Height));
             View.MinWidth = Math.Min(365,SystemParameters.WorkArea.Width);
@@ -137,7 +137,7 @@ namespace WhaleChat
         {
             readOnlyOverview=true;
             LayoutSections();
-            View.Title = "鲸鱼娘 · 近况";
+            View.Title = "DeepSeek娘 · 近况";
             Get<TextBlock>("CharacterTitle").Text = "近况";
             var status = Get<TabItem>("StatusTab");
             foreach (TabItem tab in Get<TabControl>("CharacterTabs").Items)

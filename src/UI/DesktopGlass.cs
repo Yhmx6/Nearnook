@@ -617,7 +617,7 @@ namespace WhaleChat
                 }
                 foreach(var b in s.Branches.Where(b=>b.Sources.Count>0))add(b.Sources.Last().When,"兴趣枝条",b.Name+" · "+b.Stage,b.Sources.Last().Text,new Dictionary<string,object>{{"source",b.Sources.Last().MessageId},{"branch",b.Name}});
                 foreach(var b in s.OwnTastes.Where(b=>b.Support.Count>0))add(b.Support.Last().When,"自主审美",b.Label,b.Direction+" · "+b.Stage+"（支持 "+b.Support.Count+"）",new Dictionary<string,object>{{"source",b.Support.Last().OwnChoice.SourceId},{"evidenceId",b.Support.Last().OwnChoice.Id}});
-                foreach(var r in card.ProfileHistory??new List<CompanionProfileRevision>())add(r.When,"伴侣设定","人格设定 · Rev "+r.Number,r.Actor,new Dictionary<string,object>{{"revisionId",r.Id},{"current",r.Id==card.ProfileRevisionId}});
+                foreach(var r in card.ProfileHistory??new List<CompanionProfileRevision>())add(r.When,"她的设定","人格设定 · Rev "+r.Number,r.Actor,new Dictionary<string,object>{{"revisionId",r.Id},{"current",r.Id==card.ProfileRevisionId}});
                 var reflection=ReflectionEngine.Current(history,DateTime.UtcNow).Where(r=>ReflectionEngine.Stage(r,DateTime.UtcNow)=="有效").OrderByDescending(r=>r.LatestEvidence).FirstOrDefault();
                 var supports=reflection==null?new string[0]:reflection.Supports??new string[0];
                 var supportIds=new HashSet<string>(supports);

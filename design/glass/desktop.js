@@ -349,7 +349,7 @@
     draftInput.readOnly = live && (busy || submitting);
     sendBtn.disabled = !live || (submitting && !busy);
     attachmentButton.disabled = !live || busy || submitting;
-    draftInput.placeholder = live ? "和鲸鱼娘说点什么…" : "角色预览 · 会话尚未接入";
+    draftInput.placeholder = live ? "和DeepSeek娘说点什么…" : "角色预览 · 会话尚未接入";
     whale.inFlight = busy;
     whale.status = notice || "";
     showHeader();showCompanionControls();showTyping();
@@ -566,14 +566,15 @@
     }
     if(!photos && diaryDay){const filter=el("div","workbench-actions");filter.append(el("span","",diaryDay+" 的日记"));actionPill(filter,"查看全部日期",()=>{diaryDay="";renderBooks();});sheet.append(filter);}
     if(photos) for(const p of album.filter(p=>(!photoMonth||p.date.startsWith(photoMonth))&&matchesBook(p))) {
-      const button = el("button","photo-card polaroid-card"); button.type = "button";
+      const button = el("article","photo-card polaroid-card");
       const image = el("img",""); image.src=p.src; image.alt=p.title;
-      const media=el("div","photo-card-media"); media.append(image); button.append(media);
+      const media=el("div","photo-card-media"); media.append(image);
+      const preview=el("button","photo-preview bare-control");preview.type="button";preview.setAttribute("aria-label","查看照片："+p.title);preview.append(media);preview.onclick=()=>showAlbum(p);button.append(preview);
       const body = el("div","photo-card-body");
       body.append(el("div","photo-card-title",p.title),el("div","photo-card-caption entry-prose",p.caption),el("div","photo-card-foot",p.date));
-      body.append(el("small","album-stamp","已入册"));button.append(body);
-      button.dataset.albumId=p.id;button.onclick=()=>showAlbum(p);
-      const card=el("article","album-entry");card.append(button);sheet.append(card);sourceButton(card,p.source);
+      const footer=el("div","album-footer");footer.append(el("small","album-stamp","已入册"));sourceButton(footer,p.source);body.append(footer);button.append(body);
+      button.dataset.albumId=p.id;button.onclick=e=>{if(!e.target.closest("button"))showAlbum(p);};
+      const card=el("article","album-entry");card.append(button);sheet.append(card);
     } else {
       const entries=[...(bookFilter==="日记短笺"?[]:reading),...(bookFilter==="共读摘录"?[]:diary)].sort((a,b)=>(b.day||"").localeCompare(a.day||""));
       for(const d of entries.filter(d=>(!diaryDay || d.day===diaryDay)&&matchesBook(d))){
@@ -603,7 +604,7 @@
     const persona = state.growthTab === "persona";
     const sheet = collection(growthContent,persona?"persona-grid":"timeline-list","查看依据与修订","growth");
     if(persona)directory(sheet,learningEnabled?"成长学习 · 开启":"成长学习 · 暂停",["人格卡","成长历程"],"人格卡",v=>document.querySelector('[data-growth-tab="'+(v==="人格卡"?"persona":"timeline")+'"]').click());
-    else {directory(sheet,"成长手帐",["全部历程","跨日成长","成长候选","兴趣枝条","自主审美","伴侣设定"],growthFilter,v=>{growthFilter=v;growthBranch='';renderGrowth();});renderPortrait(sheet);}
+    else {directory(sheet,"成长手帐",["全部历程","跨日成长","成长候选","兴趣枝条","自主审美","她的设定"],growthFilter,v=>{growthFilter=v;growthBranch='';renderGrowth();});renderPortrait(sheet);}
     if(persona) facts.forEach((f,i)=>tile(sheet,"persona-card",["她自己 · 本体底色","她眼中的你 · 相处印象","双方关系 · 共同脉络"][i],f));
     else for (const moment of moments.filter(m=>(growthFilter==="全部历程"||m.kind===growthFilter)&&(!growthBranch||m.branch===growthBranch))) {
       // The desktop bridge sends profile revisions as a title and an actor identifier.
@@ -621,7 +622,7 @@
       const edge=el("span","wc-card-edge");edge.setAttribute("aria-hidden","true");
       entry.prepend(edge,el("small","growth-kind",moment.kind));
       if(moment.delta)entry.append(el("p","workbench-meta","基线偏移 · "+moment.delta+" · "+moment.contexts));
-      if(moment.current)entry.append(el("p","workbench-meta","当前伴侣设定"));
+      if(moment.current)entry.append(el("p","workbench-meta","当前她的设定"));
       const actions=el("div","workbench-actions");entry.append(actions);sourceButton(actions,moment.source);
       const fields=command=>({command,target:moment.series,revision:profileRevisionId});
       if(moment.live){
@@ -948,6 +949,7 @@
       const entries=[];const add=(category,label,action,value,detail='')=>entries.push({category,label,action,value,detail});
       for(const [label,value] of [['对话','chat'],['潮汐手记 · 照片','photos'],['潮汐手记 · 日记与阅读','diary'],['潮汐手记 · 她的书架','shelf'],['成长历程','growth']])add('页面与工作台',label,'view',value);
       for(const [label,value] of [['角色配置','role'],['模型连接','api'],['记忆星图','sky'],['本机检索与设备','devices']])add('页面与工作台','控制台 · '+label,'desk',value);
+      add('页面与工作台','打开灵动动效展板','gallery','');
       for(const b of shelfBooks)add('书架与共读',b.title,'book',b.id,[b.author,b.region,b.genre,`已读 ${b.read} / ${b.total} 节`].join(' · '));
       for(const d of diary)add('手记与照片',d.day+' · '+d.title,'diary',d.diaryId,'日记 · '+d.summary);
       for(const p of album)add('手记与照片',p.title||'照片手记','photo',p.id,'照片 · '+(p.caption||p.sourceText||''));
@@ -961,6 +963,7 @@
       closeModal();const {action,value}=command;
       const books=tab=>{booksQuery='';booksSearch.value='';diaryDay='';photoMonth='';bookFilter='全部';shelfFilter='全部书目';state.booksTab=tab;switchNav('books');renderBooks();};
       if(action==='view'){if(['photos','diary','shelf'].includes(value))books(value);else {if(value==='growth'){state.growthTab='timeline';growthFilter='全部历程';growthBranch='';}switchNav(value);} }
+      else if(action==='gallery')window.WhaleEffects.openGallery();
       else if(action==='desk'){switchNav('desk');post('deskSection',value);}
       else if(action==='book'){const b=shelfBooks.find(b=>b.id===value);if(b){books('shelf');openReader(b);}}
       else if(action==='photo'){const p=album.find(p=>p.id===value);if(p){books('photos');showAlbum(p);}}

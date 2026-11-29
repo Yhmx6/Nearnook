@@ -25,7 +25,7 @@ namespace WhaleChat
 
         internal static bool HasVoice(PersonaCard card)
         {
-            return card.Deep != null && card.Deep.Name == "DeepSeek娘" &&
+            return card.Deep != null && (card.Deep.Name == "DeepSeek娘" || card.Deep.Name == "鲸鱼娘") &&
                 (card.Nature ?? "").Contains("亲昵打趣");
         }
 

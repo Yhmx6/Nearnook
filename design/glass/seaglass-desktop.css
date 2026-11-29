@@ -53,8 +53,8 @@
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){#appWindow [data-wc-glass]{backdrop-filter:none!important}}
 
 .album-entry{min-width:0;position:relative}.album-entry>.photo-card{width:100%}
-.album-entry>.msg-source{position:absolute;bottom:18px;right:12px}
-.album-entry .photo-card-foot{padding-inline-end:calc(4em + 34px)}
+
+
 html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .album-entry .photo-card-foot{
   color:var(--wc-ink-1)
 }

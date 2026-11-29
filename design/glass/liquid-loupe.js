@@ -1,7 +1,7 @@
 /* Shared foreground loupe. Business state stays on the original native buttons. */
 (() => {
   'use strict';
-  const mounted=new Map();
+  const mounted=new Map(),wheelHolds=new Map();
   const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
   const solid=matchMedia('(prefers-reduced-transparency:reduce),(forced-colors:active),(prefers-contrast:more)');
   const quiet=()=>reducedMotion.matches || solid.matches || document.documentElement.dataset.motion==='reduced';
@@ -24,14 +24,16 @@
     const viewport=document.createElement('div');viewport.className='wc-loupe-viewport';viewport.setAttribute('aria-hidden','true');viewport.inert=true;
     const clone=document.createElement('div');clone.className='wc-loupe-clone';viewport.append(clone);group.append(marker,viewport);
     let last=null,from,to,base,p=1,v=0,holding=false,pointer=null,scrubbed=false,syncFrame=0;
+    let wheelLift=0,wheelTimer=0,wheelDelta=0,wheelAt=-Infinity,wheelTick=-Infinity;
+    const wheelKey=(group.closest('.view-panel')?.id||'shell')+':'+(group.id||[...group.classList].filter(c=>c!=='glass-group').join('.'));
     const buttons=()=>[...group.children].filter(e=>e.tagName==='BUTTON');
     const active=()=>buttons().find(e=>e.matches('.active,[aria-pressed=true],[aria-selected=true]'));
     function syncMirror(){
       syncFrame=0;clone.replaceChildren();
       for(const button of buttons()){
         const copy=button.cloneNode(true);
-        copy.querySelectorAll('.lg-surface,.glass-marker,canvas').forEach(e=>e.remove());
-        const originals=[button,...button.querySelectorAll('*')].filter(e=>!e.closest('.lg-surface,.glass-marker,canvas'));
+        copy.querySelectorAll('.lg-surface,.glass-marker,canvas,.wc-ripple-clip').forEach(e=>e.remove());
+        const originals=[button,...button.querySelectorAll('*')].filter(e=>!e.closest('.lg-surface,.glass-marker,canvas,.wc-ripple-clip'));
         [copy,...copy.querySelectorAll('*')].forEach((node,i)=>{
           for(const attr of [...node.attributes])if(attr.name==='id'||attr.name==='name'||attr.name==='for'||attr.name==='tabindex'||attr.name.startsWith('aria-')||attr.name.startsWith('data-')||attr.name.startsWith('on'))node.removeAttribute(attr.name);
           if(!originals[i])return;
@@ -49,7 +51,7 @@
       const lerp=k=>from[k]+(to[k]-from[k])*p;
       base={x:lerp('x'),y:lerp('y'),w:lerp('w'),h:lerp('h')};
       const moving=Math.abs(1-p)>.008||Math.abs(v)>.02;
-      const flight=quiet()?0:holding?1:moving?Math.min(1,Math.sin(Math.min(1,Math.max(0,p))*Math.PI)*1.05+Math.min(.65,Math.abs(v)*.09)):0;
+      const flight=quiet()?0:Math.max(wheelLift,holding?1:moving?Math.min(1,Math.sin(Math.min(1,Math.max(0,p))*Math.PI)*1.05+Math.min(.65,Math.abs(v)*.09)):0);
       const dx=to.x-from.x,dy=to.y-from.y,vertical=Math.abs(dy)>Math.abs(dx);
       const stretch=flight?Math.min(vertical?14:22,Math.hypot(dx,dy)*Math.abs(v)*.035):0;
       const w=base.w*(1+.28*flight)+(vertical?-stretch*.18:stretch),h=base.h*(1+.36*flight)+(vertical?stretch:-stretch*.18);
@@ -63,6 +65,22 @@
       viewport.style.setProperty('--loupe-veil',String(Math.min(1,flight*2.2)));
     }
     const spring=createSpring(1,(value,velocity)=>{p=value;v=velocity;paint();});
+    const wheelSpring=createSpring(0,value=>{wheelLift=Math.max(0,Math.min(1,value));paint();});
+    function wheel(e){
+      const choices=buttons().filter(b=>!b.disabled&&b.getAttribute('aria-disabled')!=='true'&&b.offsetWidth&&(!group.matches('.nav-rail')||['chat','books','growth'].includes(b.dataset.nav)));
+      if(choices.length<2)return;
+      const raw=Math.abs(e.deltaY)>=Math.abs(e.deltaX)?e.deltaY:e.deltaX;if(!raw)return;
+      e.preventDefault();e.stopPropagation();
+      const delta=raw*(e.deltaMode===1?16:e.deltaMode===2?group.clientHeight:1),now=performance.now();
+      if(now-wheelTick>220||Math.sign(delta)!==Math.sign(wheelDelta))wheelDelta=0;
+      wheelTick=now;wheelHolds.set(wheelKey,now+360);clearTimeout(wheelTimer);wheelSpring.set(1,{immediate:true});
+      wheelTimer=setTimeout(()=>wheelSpring.set(0),360);
+      if(now-wheelAt<135){wheelDelta=0;return;}
+      wheelDelta+=delta;if(Math.abs(delta)<80&&Math.abs(wheelDelta)<45)return;
+      const index=choices.indexOf(active()),next=Math.max(0,Math.min(choices.length-1,(index<0?0:index)+Math.sign(wheelDelta)));
+      wheelDelta=0;wheelAt=now;
+      if(choices[next]!==active()){choices[next].click();move();syncMirror();paint();}
+    }
     function move(immediate=false){
       const button=active();if(!button||!button.offsetWidth)return;
       const next={x:button.offsetLeft,y:button.offsetTop,w:button.offsetWidth,h:button.offsetHeight};
@@ -81,9 +99,13 @@
     function release(e){if(e?.pointerId!==undefined&&e.pointerId!==pointer)return;if(!holding)return;holding=false;pointer=null;move();paint();}
     function click(e){if(scrubbed && e.isTrusted){e.preventDefault();e.stopImmediatePropagation();scrubbed=false;}}
     group.addEventListener('pointerdown',down);group.addEventListener('lostpointercapture',release);group.addEventListener('click',click,true);
+    group.addEventListener('wheel',wheel,{passive:false});
     window.addEventListener('pointermove',drag);window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);window.addEventListener('blur',release);
-    const api={move,refresh(){syncMirror();move(true);},dispose(){spring.stop();resize.disconnect();observer.disconnect();cancelAnimationFrame(syncFrame);group.removeEventListener('pointerdown',down);group.removeEventListener('lostpointercapture',release);group.removeEventListener('click',click,true);window.removeEventListener('pointermove',drag);window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);window.removeEventListener('blur',release);marker.remove();viewport.remove();mounted.delete(group);}};
-    mounted.set(group,api);syncMirror();move(true);return api;
+    const api={move,refresh(){syncMirror();move(true);},dispose(){spring.stop();wheelSpring.stop();clearTimeout(wheelTimer);group.removeEventListener('wheel',wheel);resize.disconnect();observer.disconnect();cancelAnimationFrame(syncFrame);group.removeEventListener('pointerdown',down);group.removeEventListener('lostpointercapture',release);group.removeEventListener('click',click,true);window.removeEventListener('pointermove',drag);window.removeEventListener('pointerup',release);window.removeEventListener('pointercancel',release);window.removeEventListener('blur',release);marker.remove();viewport.remove();mounted.delete(group);}};
+    mounted.set(group,api);syncMirror();move(true);
+    const remaining=(wheelHolds.get(wheelKey)||0)-performance.now();
+    if(remaining>0){wheelSpring.set(1,{immediate:true});wheelTimer=setTimeout(()=>wheelSpring.set(0),remaining);}
+    return api;
   }
   const refresh=()=>mounted.forEach(api=>api.refresh());
   reducedMotion.addEventListener('change',refresh);solid.addEventListener('change',refresh);

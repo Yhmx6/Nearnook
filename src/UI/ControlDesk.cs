@@ -210,7 +210,7 @@ namespace WhaleChat
             int index=chat.IndexOf(r.Row);
             if(index<0) return;
             var context=chat.Skip(Math.Max(0,index-2)).Take(Math.Min(index,2)+3);
-            Get<TextBox>("RecordSource").Text=string.Join("\n",context.Select(m=>(m==r.Row?"▶ ":"")+(m.Mine?"你":"鲸鱼娘")+" · "+PreferenceMemory.Source(m)));
+            Get<TextBox>("RecordSource").Text=string.Join("\n",context.Select(m=>(m==r.Row?"▶ ":"")+(m.Mine?"你":"DeepSeek娘")+" · "+PreferenceMemory.Source(m)));
         }
         void EditRecord(bool forget)
         {

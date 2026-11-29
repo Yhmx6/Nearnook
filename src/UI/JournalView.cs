@@ -11,7 +11,7 @@ namespace WhaleChat
     {
         internal static Window Open(Window owner,CompanionSession session,string id) {
             var panel=new StackPanel{Margin=new Thickness(22)};
-            var window=new Window{Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,Title="鲸鱼娘 · 照片手记",Width=620,Height=700,MinWidth=360,MinHeight=400,Content=new ScrollViewer{Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
+            var window=new Window{Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,Title="DeepSeek娘 · 照片手记",Width=620,Height=700,MinWidth=360,MinHeight=400,Content=new ScrollViewer{Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
             NativeTheme.Attach(window,owner);
             Action render=delegate {
                 var row=session.ReadJournal(id);panel.Children.Clear();

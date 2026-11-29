@@ -203,7 +203,7 @@ namespace WhaleChat
             draftVision = null;
             PhotoAttachments.Show(Get<WrapPanel>("PendingPhotos"),previews,40);
             Get<Button>("RemovePhotos").Visibility = previews == null ? Visibility.Collapsed : Visibility.Visible;
-            Get<TextBlock>("Hint").Text = previews == null ? "和鲸鱼娘说点什么…" :
+            Get<TextBlock>("Hint").Text = previews == null ? "和DeepSeek娘说点什么…" :
                 settings.Enabled && settings.SupportsFlashImages ? "发送给当前模型识图，也可以提问…" : "本地模式可配文字；在线识图请启用图片能力";
             UpdateEditor();
         }
@@ -836,7 +836,7 @@ namespace WhaleChat
                 }
                 var group = new StackPanel { Tag = message, HorizontalAlignment = message.Mine ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                     Margin = new Thickness(message.Mine ? 38 : 0, 3, message.Mine ? 0 : 38, 9), MaxWidth = 520 };
-                var stamp = Label((message.Mine ? "我" : message.Proactive ? "鲸鱼娘 · 回访" : "鲸鱼娘") + "  ·  " + local.ToString("HH:mm"), 11, Muted);
+                var stamp = Label((message.Mine ? "我" : message.Proactive ? "DeepSeek娘 · 回访" : "DeepSeek娘") + "  ·  " + local.ToString("HH:mm"), 11, Muted);
                 if(message.Scope=="roleplay")stamp.Text+=" · 剧情";else if(message.Scope=="out_of_character")stamp.Text+=" · 戏外";else if(message.Scope=="unknown")stamp.Text+=" · 未归属，不学习";
                 stamp.TextAlignment = message.Mine ? TextAlignment.Right : TextAlignment.Left;
                 stamp.Margin = new Thickness(2, 0, 2, 3);

@@ -159,7 +159,7 @@ namespace WhaleChat
             if (Paused(rows,branch)) return "\n用户暂停了摄影话题。只应答本轮明确的问题，不追问照片或提起以前的摄影话题。";
             var reason = branch.Sources.Last(m => m.PhotoReason != null).PhotoReason;
             var taste = CurrentUserTaste(rows);
-            return "\n摄影审美：鲸鱼娘偏爱" + Own(branch) + "。" + reason +
+            return "\n摄影审美：DeepSeek娘偏爱" + Own(branch) + "。" + reason +
                 (taste == null ? "" : " 用户自己表达的选择是" + taste.PreferenceValue + "。");
         }
     }

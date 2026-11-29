@@ -93,7 +93,7 @@ namespace WhaleChat
             var visible=history.Where(IndexableMessage);
             if(needle.Length==0){
                 var last=visible.LastOrDefault();
-                AddIndexRow("鲸鱼娘",last==null?"开始聊天":last.Text,delegate{CloseDesktopIndex();if(Searching)ToggleSearch(false);});
+                AddIndexRow("DeepSeek娘",last==null?"开始聊天":last.Text,delegate{CloseDesktopIndex();if(Searching)ToggleSearch(false);});
             }
             foreach(var leaf in indexedBooks.Album.Where(x=>MatchesIndex(x.Label+" "+x.Row.Journal.Caption,needle)).Take(12)){
                 string id=leaf.Key;
@@ -108,7 +108,7 @@ namespace WhaleChat
             if(needle.Length>0){
                 foreach(var match in visible.Where(m=>MatchesIndex(m.ScopeOriginalText??m.Text,needle)).Reverse().Take(40)){
                     string id=match.MessageId;
-                    AddIndexRow((match.Mine?"你":"鲸鱼娘")+" · "+match.When.ToLocalTime().ToString("MM-dd HH:mm"),match.ScopeOriginalText??match.Text,delegate{LocateIndexMessage(id);});
+                    AddIndexRow((match.Mine?"你":"DeepSeek娘")+" · "+match.When.ToLocalTime().ToString("MM-dd HH:mm"),match.ScopeOriginalText??match.Text,delegate{LocateIndexMessage(id);});
                 }
             }
             if(list.Children.Count==0)list.Children.Add(Label("没有找到相关记录",13,Muted));

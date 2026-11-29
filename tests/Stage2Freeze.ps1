@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop';$manifestFile=(Resolve-Path -LiteralPath $Manifest
 $root=Split-Path (Split-Path $manifestFile -Parent) -Parent
 $entries=[IO.File]::ReadAllText($manifestFile)|ConvertFrom-Json
 $files=@(Get-ChildItem -LiteralPath "$root/src" -Filter '*.cs' -File -Recurse)+@(Get-ChildItem -LiteralPath "$root/src/UI" -Filter '*.xaml' -File)
-$files+=@('Build.cmd','Open-PRD.cmd','Preview-Migration.cmd','Setup-Qwen.cmd'|ForEach-Object {Get-Item -LiteralPath (Join-Path $root $_)})
+$files+=@('Build.cmd','Open-PRD.cmd','Open-EffectsGallery.cmd','Preview-Migration.cmd','Setup-Qwen.cmd'|ForEach-Object {Get-Item -LiteralPath (Join-Path $root $_)})
 $files+=@(Get-ChildItem -LiteralPath $root -Filter 'Test-*.cmd' -File)
 $expected=@($files|ForEach-Object {$_.FullName.Substring($root.Length+1).Replace('\','/')}|Sort-Object -Unique)
 $actual=@($entries|ForEach-Object {$_.file.Replace('\','/')}|Sort-Object -Unique)

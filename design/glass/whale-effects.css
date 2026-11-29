@@ -1,0 +1,28 @@
+/* Effects decorate a separate layer: native labels and hit targets remain unchanged. */
+#appWindow .album-entry{display:flex;min-width:0}
+#appWindow .album-entry>.photo-card{display:flex;flex-direction:column;width:100%;height:100%;box-sizing:border-box;text-align:left}
+html:root #appWindow .album-entry button.photo-preview{display:block;width:100%;padding:0;border:0;background:transparent;border-radius:12px!important;overflow:hidden;cursor:zoom-in}
+#appWindow .album-entry .photo-card-body{display:flex;flex:1;flex-direction:column;width:100%;box-sizing:border-box;padding:14px 16px}
+#appWindow .album-entry .photo-card-foot{padding:0;height:auto;min-height:24px;align-self:flex-start}
+#appWindow .album-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
+#appWindow .album-footer .msg-source{position:static;margin:0;flex-shrink:0;height:34px;min-height:34px;align-self:center}
+#appWindow .album-footer .album-stamp{align-self:center}
+.wc-ripple-host{position:relative}
+.wc-ripple-clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:4}
+.wc-water-ripple{position:absolute;left:var(--ripple-x,50%);top:var(--ripple-y,50%);width:var(--ripple-size,120px);height:var(--ripple-size,120px);border:1px solid rgba(150,224,255,.65);border-radius:50%;box-shadow:inset 0 0 2px 1px #fff9,0 0 8px #92dcff50;pointer-events:none;animation:wcWaterRipple 520ms cubic-bezier(.2,.85,.32,1) both}
+.wc-water-ripple::after{content:"";position:absolute;inset:14%;border:1px solid #edfaffbb;border-radius:50%}
+@keyframes wcWaterRipple{from{transform:translate(-50%,-50%) scale(.06);opacity:.9}to{transform:translate(-50%,-50%) scale(1.65);opacity:0}}
+.wc-page-wave{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
+.wc-page-wave .wc-water-ripple{animation-duration:680ms;border-width:2px;box-shadow:0 0 28px #b9ecff40,inset 0 0 18px #fff4}
+.wc-bubble-rise{animation:wcBuoyantRise 560ms cubic-bezier(.2,.85,.32,1)}
+.wc-bubble-halo{position:absolute;inset:-5px;border:1px solid #99dcff9c;border-radius:inherit;pointer-events:none;animation:wcBubbleHalo 560ms ease-out both}
+@keyframes wcBuoyantRise{0%{translate:0 9px;scale:.96}65%{translate:0 -2px;scale:1.012}100%{translate:0 0;scale:1}}
+@keyframes wcBubbleHalo{from{scale:.96;opacity:.8}to{scale:1.12;opacity:0}}
+#effectsGalleryDialog{width:min(1240px,calc(100vw - 36px));height:calc(100vh - 44px);max-height:none;padding:0;border:0;border-radius:24px;background:#e9f4fb;color:#132942;overflow:hidden;box-shadow:0 24px 80px #05152e60}
+#effectsGalleryDialog::backdrop{background:#0b193455;backdrop-filter:blur(8px)}
+#effectsGalleryDialog>header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(120deg,#edfaff,#e9e8fa,#fff1df)}
+#effectsGalleryDialog>header button{border:0;border-radius:999px;width:34px;height:34px;background:#fff9;color:#132942;font-size:22px}
+#effectsGalleryDialog iframe{width:100%;height:calc(100% - 48px);border:0;display:block}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.wc-ripple-clip,.wc-page-wave,.wc-bubble-halo{display:none!important}.wc-bubble-rise{animation:none!important}}
+html[data-motion=reduced] :is(.wc-ripple-clip,.wc-page-wave,.wc-bubble-halo){display:none!important}
+html[data-motion=reduced] .wc-bubble-rise{animation:none!important}

@@ -1,6 +1,6 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="大肥鱼 · 鲸鱼娘" Width="1050" Height="720" MinWidth="440" MinHeight="440"
+        Title="大肥鱼 · DeepSeek娘" Width="1050" Height="720" MinWidth="440" MinHeight="440"
         WindowStartupLocation="CenterScreen" Background="#E2EBF4"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Window.Resources>
@@ -112,7 +112,7 @@
           </Canvas></Viewbox>
         </Border>
         <StackPanel VerticalAlignment="Center">
-            <Button Name="CharacterName" Content="鲸鱼娘" ToolTip="查看她的近况" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="{DynamicResource Ink}" FontSize="20" FontWeight="SemiBold"/>
+            <Button Name="CharacterName" Content="DeepSeek娘" ToolTip="查看她的近况" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="{DynamicResource Ink}" FontSize="20" FontWeight="SemiBold"/>
           <TextBlock Name="ModelStatus" Text="本地模拟对话" Foreground="{DynamicResource SecondaryInk}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
         </StackPanel>
       </DockPanel>
@@ -152,7 +152,7 @@
           <Button Name="CancelRequest" DockPanel.Dock="Right" Content="取消请求" Visibility="Collapsed" VerticalAlignment="Bottom"/>
           <Button Name="AttachPhotos" DockPanel.Dock="Left" Content="照片" ToolTip="选择一到两张照片；可在 API 设置中启用图片识图" Margin="0,0,6,0" VerticalAlignment="Bottom"/>
             <Grid Margin="0,0,10,0">
-              <TextBlock Name="Hint" Text="和鲸鱼娘说点什么…" Margin="2,7" Foreground="{DynamicResource SecondaryInk}" IsHitTestVisible="False"/>
+              <TextBlock Name="Hint" Text="和DeepSeek娘说点什么…" Margin="2,7" Foreground="{DynamicResource SecondaryInk}" IsHitTestVisible="False"/>
               <TextBox Name="Draft" FontSize="15" MinHeight="36" MaxHeight="100" Padding="2,6" Background="Transparent" BorderThickness="0"
                        TextWrapping="Wrap" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"/>
             </Grid>

@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="鲸鱼娘的相册与日记" Width="680" Height="710" MinWidth="340" MinHeight="340" WindowStartupLocation="CenterOwner"
+ Title="DeepSeek娘的相册与日记" Width="680" Height="710" MinWidth="340" MinHeight="340" WindowStartupLocation="CenterOwner"
  Background="#E2EBF4" Foreground="{DynamicResource Ink}" UseLayoutRounding="True">
  <Window.Resources>
   <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>

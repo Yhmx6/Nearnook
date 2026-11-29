@@ -32,7 +32,7 @@ namespace WhaleChat
                 {
                     if (!owner)
                     {
-                        MessageBox.Show("聊天窗口已经打开，可从任务栏切换。", "鲸鱼娘", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show("聊天窗口已经打开，可从任务栏切换。", "DeepSeek娘", MessageBoxButton.OK, MessageBoxImage.Information);
                         return 0;
                     }
                     var application = new Application();
@@ -51,7 +51,7 @@ namespace WhaleChat
             catch (Exception error)
             {
                 MessageBox.Show("无法打开聊天窗口。\n" + error.GetBaseException().Message,
-                    "鲸鱼娘", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    "DeepSeek娘", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return 1;
             }
         }

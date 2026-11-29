@@ -34,7 +34,7 @@ namespace WhaleChat
             lock(gate){
                 if(disposed)throw new ObjectDisposedException("CompanionSession");
                 string stamp=SyncVersion;
-                return new JavaScriptSerializer().Serialize(new {version=stamp,unchanged=stamp==sinceVersion,name=string.IsNullOrWhiteSpace(Card.Deep?.Name)?"鲸鱼娘":Card.Deep.Name,busy=responding || activeSyncRequest!=null,
+                return new JavaScriptSerializer().Serialize(new {version=stamp,unchanged=stamp==sinceVersion,name=string.IsNullOrWhiteSpace(Card.Deep?.Name)?"DeepSeek娘":Card.Deep.Name,busy=responding || activeSyncRequest!=null,
                     messages=stamp==sinceVersion?new object[0]:Messages.Where(m=>!m.ConsoleEvent && !m.ContextBlocked && ScopePolicy.IsCompanion(m)).Select(m=>(object)new {id=m.MessageId,mine=m.Mine,text=m.Text}).ToArray()});
             }
         }
