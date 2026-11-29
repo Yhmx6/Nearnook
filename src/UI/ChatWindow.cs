@@ -133,7 +133,26 @@ namespace WhaleChat
             Get<Button>("CancelRequest").Click += delegate { if (request != null) session.Interrupt("用户取消当前请求",DateTime.UtcNow); };
             Get<Button>("ManageRole").Click+=delegate{ShowRoleDesk();if(near!=null)((TabItem)near.View.FindName("RoleplayTab")).IsSelected=true;};
             Get<Button>("ExitRole").Click+=delegate{try{var role=session.ReadRoleplay();if(role!=null)session.ChangeRoleplay("end",null,role.Token,Guid.NewGuid().ToString("N"));RoleChanged();}catch(Exception e){Report("退出角色未保存，请重试。",e,false);}};
-            View.Closed += delegate { closed = true; session.Dispose(); if (connectionTest != null) connectionTest.Cancel(); };
+            View.Closed += delegate {
+                closed = true;
+                if (connectionTest != null) connectionTest.Cancel();
+                CloseSyncPreview();
+                ++companionSyncEpoch;
+                companionSync?.Dispose(); companionSync = null;
+                if (near != null) {
+                    var auxiliary = near.View;
+                    near = null; embeddedRole = false;
+                    try { auxiliary.Close(); } catch (InvalidOperationException) { /* Already closing with its owner. */ }
+                }
+                var app = Application.Current;
+                var windows = app != null && app.MainWindow == View
+                    ? app.Windows.Cast<Window>().ToArray() : View.OwnedWindows.Cast<Window>().ToArray();
+                foreach (var window in windows) {
+                    if (window == View) continue;
+                    try { window.Close(); } catch (InvalidOperationException) { /* Already closing. */ }
+                }
+                session.Dispose();
+            };
             Get<Button>("ApiToggle").Click += delegate { if (!ApiOpen) ShowApi(true); };
             Get<Button>("ApiApply").Click += delegate { ApplyApi(); };
             Get<Button>("ApiTest").Click += delegate { TestApi(); };

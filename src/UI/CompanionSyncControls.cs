@@ -35,7 +35,6 @@ namespace WhaleChat
             };
             enable.Checked+=delegate{restart();};enable.Unchecked+=delegate{restart();};lan.Checked+=delegate{restart();};lan.Unchecked+=delegate{restart();};
             copy.Click+=delegate{if(companionSync!=null)try{Clipboard.SetText(companionSync.PairingLink);status.Text="配对链接已复制 · 请只交给你自己的设备";}catch{status.Text="剪贴板暂不可用，请稍后再试。";}};
-            View.Closed+=delegate{CloseSyncPreview();companionSync?.Dispose();};
         }
         async Task<SyncResult> SubmitSync(SyncTurn input,int epoch)
         {

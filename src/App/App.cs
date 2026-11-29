@@ -3,12 +3,17 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 
 namespace WhaleChat
 {
     internal static class App
     {
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int dwProcessId);
+        const int ASFW_ANY = -1;
 
         [STAThread]
         public static int Main(string[] args)
@@ -27,16 +32,40 @@ namespace WhaleChat
                 string id;
                 using (var sha = SHA256.Create())
                     id = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(file.ToUpperInvariant()))).Replace("-", "");
-                bool owner;
-                using (var guard = new Mutex(true, @"Local\WhaleChat-" + id, out owner))
+                using (var guard = new Mutex(false, "Local\\WhaleChat-" + id))
                 {
+                    bool owner;
+                    try { owner = guard.WaitOne(1200, false); }
+                    catch (AbandonedMutexException) { owner = true; }
                     if (!owner)
                     {
-                        MessageBox.Show("聊天窗口已经打开，可从任务栏切换。", "DeepSeek娘", MessageBoxButton.OK, MessageBoxImage.Information);
+                        try {
+                            using (var activate = EventWaitHandle.OpenExisting("Local\\WhaleChat-Activate-" + id)) {
+                                AllowSetForegroundWindow(ASFW_ANY);
+                                activate.Set();
+                            }
+                        } catch (WaitHandleCannotBeOpenedException) {
+                            MessageBox.Show("聊天窗口已经打开，可从任务栏切换。", "DeepSeek娘", MessageBoxButton.OK, MessageBoxImage.Information);
+                        }
                         return 0;
                     }
-                    var application = new Application();
+                    try {
+                    using (var activate = new EventWaitHandle(false, EventResetMode.AutoReset, "Local\\WhaleChat-Activate-" + id)) {
+                    var application = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
                     var chat = new ChatWindow(new ChatStore(file), new LocalDemo());
+                    application.MainWindow = chat.View;
+                    var registration = ThreadPool.RegisterWaitForSingleObject(activate, delegate {
+                        try {
+                            chat.View.Dispatcher.BeginInvoke(new Action(delegate {
+                                if (chat.View.Dispatcher.HasShutdownStarted || !chat.View.IsLoaded) return;
+                                if (chat.View.WindowState == WindowState.Minimized) chat.View.WindowState = WindowState.Normal;
+                                chat.View.Show();
+                                chat.View.Activate();
+                                SetForegroundWindow(new WindowInteropHelper(chat.View).Handle);
+                            }));
+                        } catch (InvalidOperationException) { /* Dispatcher already shutting down. */ }
+                    }, null, Timeout.Infinite, false);
+                    try {
                     if (Array.IndexOf(args,"--api-settings") >= 0)
                         chat.View.Loaded += delegate { chat.OpenApiSettings(); };
 #if DESKTOP_GLASS
@@ -46,6 +75,9 @@ namespace WhaleChat
                     }
 #endif
                     return application.Run(chat.View);
+                    } finally { registration.Unregister(null); }
+                    }
+                    } finally { guard.ReleaseMutex(); }
                 }
             }
             catch (Exception error)
