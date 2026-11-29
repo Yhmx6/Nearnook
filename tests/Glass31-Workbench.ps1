@@ -1,7 +1,8 @@
-﻿$ErrorActionPreference='Stop'
+﻿param([string]$EvidenceDirectory)
+$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $SeaGlass=$true;$BorealTide=$true;$LiquidMagnifier=$false
-$EvidenceDirectory=Join-Path $root 'build/v31-glass-workbench'
+if(!$EvidenceDirectory){$EvidenceDirectory=Join-Path $root 'build/v31-glass-workbench'}
 $isolatedTemp=Join-Path $EvidenceDirectory 'temp'
 [void][IO.Directory]::CreateDirectory($isolatedTemp)
 $env:TEMP=$isolatedTemp;$env:TMP=$isolatedTemp

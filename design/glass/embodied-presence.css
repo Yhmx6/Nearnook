@@ -1,0 +1,30 @@
+/* A small state signal on the existing companion, not a second visual shell. */
+html{--presence-ink:#306c7b;--presence-ring:#7ab9c9;--speech-beat:.55}
+html[data-presence-mood=warm]{--presence-ring:#c9ad7a}html[data-presence-mood=mist]{--presence-ring:#91a2b4}
+html[data-presence=listening]{--presence-ring:#71baa9}html[data-presence=recalling]{--presence-ring:#c7a35f}html[data-presence=thinking]{--presence-ring:#a2a4cf}html[data-presence=quiet]{--presence-ring:#9eafc2}
+#railAvatarBtn{position:relative}
+#railAvatarBtn[data-presence],.header-avatar[data-presence]{outline:2px solid var(--presence-ring);outline-offset:2px;transition:outline-color .3s,box-shadow .3s}
+#railAvatarBtn[data-presence=listening],#railAvatarBtn[data-presence=recalling],#railAvatarBtn[data-presence=thinking]{animation:wcPresence 2.6s ease-in-out infinite}
+.presence-caption{display:inline-block;margin-left:8px;font-size:11px;line-height:1.35;color:var(--ink-primary);font-weight:600;vertical-align:middle}
+.presence-waves{position:absolute;right:-2px;bottom:1px;display:none;align-items:center;gap:2px;height:14px;padding:2px 4px;border-radius:8px;background:#e9f3fc;pointer-events:none}
+[data-presence=speaking]>.presence-waves{display:flex}.presence-waves i{display:block;width:2px;height:10px;background:#305a75;transform:scaleY(var(--speech-beat));transition:transform 90ms}.presence-waves i:nth-child(2){height:13px}.presence-waves i:last-child{height:7px}
+#messageList .msg-row[data-presence=speaking] .msg-bubble{outline:1px solid var(--presence-ring);outline-offset:2px}
+.speech-delivery{display:block;max-width:100%;font-size:11px;line-height:1.5;margin-top:5px;padding:2px 8px;border-radius:9px;background:#e7f0f8;color:#263d54;align-self:flex-start;overflow-wrap:anywhere}
+.coastal-controls{display:grid;gap:7px;margin-top:12px}.audio-level-strip{display:flex;gap:6px;flex-wrap:wrap}.audio-level-strip button{flex:1;min-width:58px}.coastal-controls .coastal-status{font-size:11px;color:var(--ink-primary)}
+#appWindow #wallpaperUpload{color:var(--ink-primary)!important}
+#appWindow #quickCompanionPopover{pointer-events:auto}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row.user .bubble-text{color:#0b1a2b!important}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #modalSheet .msg-source{color:#16263b!important}
+#appWindow #modalSheet .workbench-actions>.msg-source{padding:6px 14px;min-height:30px}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #coastPhasePicker{background:rgba(22,38,64,.86)}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #coastPhasePicker>button{color:#edf5ff!important}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #coastPhasePicker>button[aria-pressed=true]{background:#304c68;color:#fff!important}
+.audio-level-strip [aria-pressed=true],[data-voice-toggle][aria-pressed=true]{box-shadow:inset 0 0 0 1px #578499!important;background:#d7eaf2!important;color:#173448!important}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) .speech-delivery{background:#243a54;color:#edf5ff}
+@keyframes wcPresence{0%,100%{box-shadow:0 0 0 2px transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--presence-ring) 36%,transparent)}}
+@media(prefers-reduced-motion:reduce){#railAvatarBtn[data-presence],.presence-waves i,.header-avatar[data-presence]{animation:none!important;transition:none!important}.presence-waves i{transform:none!important}}
+html[data-motion=reduced] #railAvatarBtn[data-presence],html[data-motion=reduced] .presence-waves i,html[data-motion=reduced] .header-avatar[data-presence]{animation:none!important;transition:none!important}
+html[data-motion=reduced] .presence-waves i{transform:none!important}
+@media(prefers-reduced-transparency:reduce){.speech-delivery,.presence-waves{backdrop-filter:none!important}}
+@media(forced-colors:active){#railAvatarBtn[data-presence],.header-avatar[data-presence]{outline-color:Highlight;animation:none!important}.presence-caption,.speech-delivery,.presence-waves{color:CanvasText!important;background:Canvas!important}.presence-waves i{background:CanvasText}.audio-level-strip [aria-pressed=true],[data-voice-toggle][aria-pressed=true]{outline:1px solid Highlight;background:Canvas!important;color:CanvasText!important}}
+@media(max-width:560px){.presence-caption{font-size:10px}#wallpaperDialog .coastal-controls{margin-top:8px}}

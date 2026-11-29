@@ -308,10 +308,10 @@ html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .reading
 #appWindow #view-growth .archive-directory{flex-wrap:wrap;gap:6px}
 #appWindow #view-growth .archive-directory>button{font-size:12px}
 html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .archive-directory{background:rgba(19,35,57,.78);border-radius:18px;padding:12px 8px;backdrop-filter:blur(16px)}
-#appWindow #modalSheet .sheet-body>img{max-height:30vh;object-fit:contain;flex-shrink:0}
+#appWindow #modalSheet .sheet-body>.lightbox-img{max-height:320px;object-fit:cover;flex-shrink:0;background:transparent!important;border:0!important;border-radius:18px}
 html:root #appWindow :is(.archive-directory>button,.archive-directory>strong,.subview-header .seg-btn){color:var(--ink-primary)}
 html:root #appWindow .timeline-item .photo-card-foot{color:var(--ink-primary)}
-#appWindow #modalSheet .workbench-actions{position:sticky;bottom:0;padding:8px 0;background:var(--wc-crystal);border-radius:16px;backdrop-filter:blur(16px)}
+#appWindow #modalSheet .workbench-actions{position:sticky;bottom:0;padding:4px 0 0;background:transparent!important;border-radius:16px;backdrop-filter:none}
 html:root #appWindow #modalSheet .close-btn{background:#edf5fc;color:#20354b}
 html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #modalSheet .close-btn{background:#192b43;color:#f0f6fc}
 html:root #appWindow #chatFilterBar{position:relative;z-index:5;margin:8px 18px;border:0;border-radius:999px;background:rgba(240,248,255,.94);box-shadow:0 6px 20px -10px rgba(18,44,76,.24);backdrop-filter:blur(16px);padding:6px 10px;gap:6px}

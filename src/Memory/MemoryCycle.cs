@@ -356,7 +356,8 @@ namespace WhaleChat
         }
         internal static string Dated(Message m,DateTime now)
         {
-            return Day(m.When)==Day(now)?m.Text:"["+m.When.ToLocalTime().ToString("yyyy-MM-dd HH:mm")+"] "+m.Text;
+            string delivered=EmbodiedVoice.ContextText(m);
+            return Day(m.When)==Day(now)?delivered:"["+m.When.ToLocalTime().ToString("yyyy-MM-dd HH:mm")+"] "+delivered;
         }
         public static string Respond(Message u,List<Message> h) { return Respond(u,h,null); }
         internal static string Respond(Message u,List<Message> h,List<Message> selected)

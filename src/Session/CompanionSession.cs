@@ -97,6 +97,7 @@ namespace WhaleChat
         public IDisposable BeginTurn()
         {
             lock(gate){if(disposed || responding)throw new InvalidOperationException("会话当前不可接受新发言。");
+                SealSpeech();
                 SettleProfileChanges();
                 PauseActivities("用户开始发言",DateTime.UtcNow);responding=true;
                 Remember(new SessionDecision{Kind="Respond",Reason="优先回应用户当前输入",When=DateTime.UtcNow});return new Turn(this);}

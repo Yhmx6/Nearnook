@@ -1,7 +1,7 @@
-﻿param()
+﻿param([string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
-$ev=Join-Path $root 'build/v31-glass-workbench'
+$ev=if($EvidenceDirectory){$EvidenceDirectory}else{Join-Path $root 'build/v31-glass-workbench'}
 $temp=Join-Path $ev 'temp'
 [void][IO.Directory]::CreateDirectory($temp)
 [void][IO.Directory]::CreateDirectory((Join-Path $ev 'build'))
@@ -42,7 +42,7 @@ try{
   }
   $report.assets=$files.Count
   if(Test-Path "$ev/group-coverage.jsonl"){Set-Content "$ev/group-coverage.jsonl" '' -NoNewline}
-  Suite 'Glass31-Workbench'
+  Suite 'Glass31-Workbench' @('-EvidenceDirectory',$ev)
   $report.suites['Glass31-Workbench.cjs']=$report.suites['Glass31-Workbench']
   $report['workbench']=@('checks','narrow','restart','save-failure','save-retry'|ForEach-Object {
     $check=Get-Content "$ev/workbench-$_.json" -Raw -Encoding UTF8|ConvertFrom-Json

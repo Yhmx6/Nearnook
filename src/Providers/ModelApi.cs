@@ -275,7 +275,7 @@ namespace WhaleChat
             var selected=new List<Message>();int budget=12000;
             var scoped=Roleplay.History(history,settings.RoleplaySessionId);
             for(int i=scoped.Count-1;i>0;i-=2){var a=scoped[i];var u=scoped[i-1];if(a.Mine||!u.Mine)break;int size=a.Text.Length+u.Text.Length;if(size>budget)break;budget-=size;selected.Insert(0,a);selected.Insert(0,u);}
-            foreach(var m in selected)lines.Add(Line(m.Mine?"user":"assistant",m.Text));
+            foreach(var m in selected)lines.Add(Line(m.Mine?"user":"assistant",EmbodiedVoice.ContextText(m)));
             lines.Add(Line("user",text));settings.SentArchive=new List<Message>();settings.SentPreferences=new List<Message>();settings.SentMemoryLabels=new string[0];settings.SentContextReferences=selected.Select(IdentityLedger.Reference).ToArray();
             var body=new Dictionary<string,object>{{"model",settings.Model},{"messages",lines},{"stream",false},{"max_tokens",768}};
             if(new Uri(settings.BaseUrl).Host=="api.deepseek.com"&&settings.Model==ModelSettings.Flash)body["thinking"]=new{type="disabled"};

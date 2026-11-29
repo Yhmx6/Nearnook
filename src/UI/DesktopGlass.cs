@@ -107,6 +107,7 @@ namespace WhaleChat
                 Get<Button>("WorkbenchMaximize").Click += delegate { ToggleMaximize(); };
                 Get<Button>("WorkbenchClose").Click += delegate { SystemCommands.CloseWindow(View); };
                 core.Settings.AreHostObjectsAllowed = false;
+                if(SpeechTestDriver)await core.AddScriptToExecuteOnDocumentCreatedAsync("window.whaleSpeechTestDriver='deterministic';");
                 core.Settings.AreDefaultContextMenusEnabled = false;
                 core.SetVirtualHostNameToFolderMapping("ui.whalechat.test",assets,CoreWebView2HostResourceAccessKind.Deny);
                 string mediaDirectory=Path.Combine(store.DataDirectory,"media");
@@ -317,6 +318,7 @@ namespace WhaleChat
                     glassReady=true; glassProfileDirty=true; ShowGlass(!DeskOpen && readable && !settingsUnreadable); NotifyGlass(true);return;
                 }
                 if (!glassReady || !Get<ContentControl>("GlassHost").IsVisible) return;
+                if(GlassSpeechMessage(action,data))return;
                 session.Touch(DateTime.UtcNow);
                 if(GlassWorkbenchMessage(action,data))return;
                 switch(action) {
@@ -485,6 +487,7 @@ namespace WhaleChat
                         for(int i=first;i<rows.Count;i+=20){
                             var messages=rows.Skip(i).Take(20).Select(m=> new {
                                 id=m.MessageId, sender=m.Mine?"user":"bot", text=m.Text??"",
+                                spokenLength=m.SpokenLength,speechState=m.SpeechState,speechInterrupted=m.SpeechInterrupted,
                                 day=m.When.ToLocalTime().ToString("yyyy年M月d日"), time=m.When.ToLocalTime().ToString("HH:mm"),
                                 scope=m.Scope, proactive=m.Proactive, photos=(m.PhotoPreviews??new string[0]).Select((p,k)=>new {src=PhotoUrl(p),title="照片 "+(k+1)}).Where(p=>p.src!=null).ToArray()
                             }).ToArray();

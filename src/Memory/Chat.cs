@@ -73,6 +73,10 @@ namespace WhaleChat
         [DataMember(EmitDefaultValue = false)] public bool ConsoleEvent { get; set; }
         [DataMember] public bool Mine { get; set; }
         [DataMember] public string Text { get; set; }
+        [DataMember(EmitDefaultValue=false)] public int SpokenLength { get; set; }
+        [DataMember(EmitDefaultValue=false)] public string SpeechState { get; set; }
+        [DataMember(EmitDefaultValue=false)] public bool SpeechInterrupted { get; set; }
+        [DataMember(EmitDefaultValue=false)] public string SpeechRunId { get; set; }
         [DataMember] public DateTime When { get; set; }
         [DataMember(EmitDefaultValue = false)] public string PreferenceKey { get; set; }
         [DataMember(EmitDefaultValue = false)] public string PreferenceValue { get; set; }

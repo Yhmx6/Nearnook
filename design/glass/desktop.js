@@ -3,6 +3,7 @@
   if (!document.documentElement.classList.contains("desktop-live")) return;
   const channel = window.chrome.webview;
   const post = (action, value = "") => {
+    if(action==='send' || action==='manage' || action==='window' && value!=='maximize' || action==='page' && value!=='chat')window.WhaleEmbodied?.stop(action==='send'?'send':'interrupted');
     if ((action === "manage") && !busy) {
       channel.postMessage({action:"handoff", value:threads.whale.draftText});
     }
@@ -277,10 +278,11 @@
   document.addEventListener("pointerdown",e=>{if(!quick.hidden && !quick.contains(e.target) && !quickButton.contains(e.target))setQuick(false);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape" && !quick.hidden){setQuick(false);quickButton.focus();}});
   function shortcut(action,value,expected){
+    if(action==='quickQuiet' && !expected){window.WhaleEmbodied?.stop();window.WhaleCoastalAudio?.setQuiet(true);}
     channel.postMessage({action,value,expected:String(expected)});
   }
   function control(parent,label,fn,pressed){
-    const btn=document.createElement("button");btn.type="button";btn.className="bare-control";btn.textContent=label;
+    const btn=document.createElement("button");btn.type="button";btn.className="workbench-action bare-control";btn.textContent=label;
     btn.disabled=busy||submitting;if(pressed!=null)btn.setAttribute("aria-pressed",String(pressed));
     btn.onclick=fn;parent.append(btn);
   }
@@ -304,6 +306,7 @@
       roleControls(actions);
     }
     const body=quick.querySelector(".popover-body");body.replaceChildren();
+    window.WhaleEmbodied?.quick(body);
     function section(title){
       const row=el("div","quick-section");row.append(el("strong","",title));const group=el("div","quick-actions");row.append(group);body.append(row);return group;
     }
@@ -350,6 +353,7 @@
     whale.inFlight = busy;
     whale.status = notice || "";
     showHeader();showCompanionControls();showTyping();
+    window.WhaleEmbodied?.update({busy,recalling,thought,quiet:!!companion.quiet,mood:whale.presence.mood,live});
     renderSendState();
     if (live && retry && notice) {
       const button = document.createElement("button");
@@ -425,7 +429,7 @@
     openRawImageModal(p.title,p.src);
     const content=modalSheet.querySelector(".sheet-body");
     content.append(el("p","workbench-meta","入册时间 · "+p.savedAt+" · 题注第 "+p.captionVersion+" 版"),el("p","diary-body entry-prose",p.caption),el("p","workbench-meta",p.reason));
-    if(p.sourceText)content.append(el("blockquote","entry-prose",p.sourceText));
+    if(p.sourceText && p.sourceText.trim()!==p.title.trim())content.append(el("blockquote","entry-prose",p.sourceText));
     if(p.agencyNote){const details=el("details","agency-note");details.append(el("summary","","为什么想留这一页"),el("p","entry-prose",p.agencyNote));content.append(details);}
     const actions=el("div","workbench-actions");content.append(actions);sourceButton(actions,p.source);
     if(p.diaryDay)actionPill(actions,"查看当天日记",()=>{closeModal();diaryDay=p.diaryDay;state.booksTab="diary";bookFilter="全部";booksQuery="";booksSearch.value="";switchNav("books");renderBooks();booksContent.closest('.subview-scroll')?.scrollTo(0,0);},"photo-diary");
@@ -721,6 +725,7 @@
   renderMessages = (scroll, animateArrival) => {
     originalMessages(scroll, animateArrival);
     messageTools();
+    window.WhaleEmbodied?.decorate(activeThread===whale?whale.messages:[]);
     showTyping();
     if (activeThread !== whale || !hasOlder) return;
     const button = document.createElement("button");
@@ -802,7 +807,7 @@
           renderMessages(follow && !earlierHeight, !firstSnapshot);
           if (earlierHeight) messageList.scrollTop += messageList.scrollHeight - earlierHeight;
         }
-        earlierHeight = 0; renderIndex(); firstSnapshot = false; break;
+        earlierHeight = 0; renderIndex(); window.WhaleEmbodied?.history(whale.messages,firstSnapshot);firstSnapshot = false; break;
       }
       case "editor": {
         companion=data.companion||{};recalling=data.recalling;
@@ -819,9 +824,10 @@
         if(activeThread === whale) renderAttachments();
         updateEditor(); document.querySelector(".stage-root").classList.add("connected"); break;
       }
-      case "thinking": thought=data.text;thoughtStatus=data.status;showHeader();showTyping();break;
+      case "thinking": thought=data.text;thoughtStatus=data.status;showHeader();showTyping();window.WhaleEmbodied?.update({thought,busy,recalling});break;
       case "profile":
         whale.person.facts = data.facts; whale.presence = {mood:data.mood,thought:data.thought};
+        window.WhaleEmbodied?.update({mood:data.mood});
         showHeader();if(profileDialog.open && activeThread === whale) renderAvatarPresence();
         break;
       case "locate": locateMessage(data.id); break;
@@ -866,8 +872,10 @@
         }));break;
       case "deskSection": syncDeskHeader(data.section,data.revision);break;
       case "notice": showToast(data.text); break;
+      case "speechReceipt": window.WhaleEmbodied?.receipt(data);break;
     }
   });
+  window.WhaleEmbodied?.init({post:data=>channel.postMessage(data),toast:showToast});
   selectThread("whale");
   post("ready");
 })();
