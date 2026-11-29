@@ -140,7 +140,7 @@
  window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);resize.disconnect();main?.dispose();renderers.forEach(r=>r.dispose());});
  $('copyPhysics').onclick=async()=>{const value='WhaleEffects.gravityBubble(stage, '+JSON.stringify({...params(),mode:$('physicsMode').value})+')';try{await navigator.clipboard.writeText(value);$('copyPhysics').textContent='参数已复制';}catch{const input=document.createElement('textarea');input.value=value;document.body.append(input);input.select();const ok=document.execCommand('copy');input.remove();$('copyPhysics').textContent=ok?'参数已复制':'请选择下方参数复制';if(!ok)$('copyPhysics').nextElementSibling.textContent=value;}};
  // Button ripples are delegated globally, avoiding duplicate pointer and click waves.
- $('pageDemo').onclick=()=>WhaleEffects.pageWave($('pageDemo'));$('sendDemo').onclick=()=>WhaleEffects.bubbleSendRipple($('demoBubble'));
+ $('pageDemo').onclick=event=>WhaleEffects.pageWave(event.currentTarget,event.detail?event.clientX:undefined,event.detail?event.clientY:undefined);$('sendDemo').onclick=()=>WhaleEffects.bubbleSendRipple($('demoBubble'));
  const loupe=$('galleryLoupe');loupe.addEventListener('click',e=>{const b=e.target.closest('button');if(b?.parentElement!==loupe)return;for(const other of loupe.querySelectorAll(':scope>button')){other.classList.toggle('active',other===b);other.setAttribute('aria-pressed',String(other===b));}});WhaleEffects.loupe(loupe);
  WhaleEffects.aurora($('auroraDemo'));WhaleEffects.feather($('featherDemo'));WhaleEffects.dewdrop($('domeDemo'));$('domeDemo').onclick=()=>WhaleEffects.bubbleSendRipple($('domeDemo'));$('featherToggle').onclick=()=>$('featherDemo').classList.toggle('feather-off');
 

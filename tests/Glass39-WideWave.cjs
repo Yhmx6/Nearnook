@@ -16,13 +16,13 @@ module.exports=async({ev,wait,check,shot,out,errors})=>{
  check(waveOptics.interiorMaxDelta===0,'deep interior matches calm water exactly: no circular additive halo');
  const styles=await g(`(async()=>{const lenses=await Promise.all([w.WhaleEffects.buttonRipple(w.document.querySelector('#rippleDemo')),w.WhaleEffects.pageWave(w.document.querySelector('#pageDemo')),w.WhaleEffects.bubbleSendRipple(w.document.querySelector('#demoBubble'))]);return lenses.map(el=>{const c=w.getComputedStyle(el);return {duration:+el.dataset.duration,border:parseFloat(c.borderTopWidth),shadow:c.boxShadow,background:c.backgroundImage}})})()`);
  check(styles.every(s=>s.shadow==='none'&&s.background==='none'),'all application ripple rings have no glow or radial fill');
- check(styles.map(s=>s.duration).join(',')==='1220,1620,1320','button/page/bubble durations 1220/1620/1320ms');
+ check(styles.map(s=>s.duration).join(',')==='1950,2500,2100','button/page/demo durations 1950/2500/2100ms');
  check(styles.every(s=>s.border===0),'refractive wave replaces painted border rings');
  await g("w.document.querySelector('#slowWaterWave').click()");
  await wait("document.querySelector('#effectsGalleryDialog iframe').contentWindow.WhaleGallery.state.wave>4",'broad wave attack');
  const midWave=await g('w.WhaleGallery.state');check(midWave.y===272&&midWave.previewWave,'slow preview plays on the already merged water surface');
  await shot('06-wide-slow-water-wave');
- await pause(1700);check(await g("!w.document.querySelector('.wc-refract-lens,.wc-ui-ripple-mask')"),'longer effects clean up without orphan layers');
+ await pause(2550);check(await g("!w.document.querySelector('.wc-refract-lens,.wc-ui-ripple-mask')"),'longer effects clean up without orphan layers');
  await g("w.WhaleGallery.launch({mode:'A',speed:2})");await wait("!document.querySelector('#effectsGalleryDialog iframe').contentWindow.WhaleGallery.state.playing",'4.8-second cycle at 2x',4000);
  check(await g("w.WhaleGallery.state.y===272&&w.WhaleGallery.state.wave===0&&w.WhaleGallery.state.time>=3.05"),'longer cycle ends at flat calm with no residual wave');
  await g("(w.document.documentElement.dataset.motion='reduced',w.WhaleGallery.slowWave(),w.WhaleEffects.buttonRipple(w.document.querySelector('#rippleDemo')))");

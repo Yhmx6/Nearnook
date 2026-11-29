@@ -14,7 +14,7 @@ html:root #appWindow .album-entry button.photo-preview{display:block;width:100%;
 @keyframes wcWaterRipple{from{transform:translate(-50%,-50%) scale(.08);opacity:.9}to{transform:translate(-50%,-50%) scale(2.15);opacity:0}}
 .wc-page-wave{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
 .wc-page-wave .wc-water-ripple{animation-duration:1080ms;animation-timing-function:cubic-bezier(.16,.80,.26,1);border-width:3.5px;background:none;box-shadow:none}
-.wc-bubble-rise{animation:wcBuoyantRise 1320ms cubic-bezier(.18,.84,.28,1)}
+.wc-bubble-rise{animation:wcBuoyantRise 2100ms cubic-bezier(.18,.84,.28,1)}
 .wc-bubble-halo{position:absolute;inset:-12px;border:2.2px solid rgba(142,214,250,.52);background:none;box-shadow:none;border-radius:inherit;pointer-events:none;animation:wcBubbleHalo 880ms cubic-bezier(.18,.84,.28,1) both}
 @keyframes wcBuoyantRise{0%{translate:0 13px;scale:.945}62%{translate:0 -3px;scale:1.018}100%{translate:0 0;scale:1}}
 @keyframes wcBubbleHalo{from{scale:.96;opacity:.8}to{scale:1.24;opacity:0}}

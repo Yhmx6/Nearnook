@@ -2784,7 +2784,6 @@ const whaleNavMotion = (() => {
         if (keyInput) keyInput.value = "";
       }
       state.activeNav = nav;
-      if(previousNav!==nav)window.WhaleEffects?.pageWave(document.querySelector(`[data-nav="${nav}"]`));
 
       document.querySelectorAll(".rail-item, .compact-tab").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.nav === nav);
@@ -2878,15 +2877,16 @@ const whaleNavMotion = (() => {
       document.getElementById("profileThought").textContent = activeThread.presence.thought;
     }
 
-    function openAvatarProfile(event) {
+    function showAvatarProfile(opener) {
       if (profileDialog.open) return;
-      profileOpener = event.currentTarget;
+      profileOpener = opener;
       renderAvatarPresence();
       profileDialog.showModal();
       profileDialog.querySelector(".dialog-foreground").scrollTop = 0;
 
     }
 
+    function openAvatarProfile(event) { showAvatarProfile(event.currentTarget); }
     document.getElementById("railAvatarBtn").addEventListener("click", openAvatarProfile);
     document.getElementById("compactProfileBtn").addEventListener("click", openAvatarProfile);
     document.getElementById("avatarProfileClose").addEventListener("click", () => profileDialog.close());
@@ -5151,7 +5151,6 @@ injectStyles(); return {Surface,createSpring,createGlass,renderLensMap,
       }
 
       messageList.innerHTML = html;
-      if(newArrival)window.WhaleEffects?.bubbleSendRipple(messageList.querySelector(".msg-arrived .msg-bubble"));
 
       messageList.querySelectorAll("[data-msg-photo]").forEach(btn => {
         btn.addEventListener("click", () => {

@@ -654,7 +654,7 @@
   let activeDeskSection="memory",sentWallpaper,openProfileAfterDesk=false;
   for(const [section,label] of Object.entries(sectionLabels)){
     const button=el("button","seg-btn",label);
-    button.type="button";button.dataset.section=section;
+    button.type="button";button.dataset.section=section;button.dataset.deskSection=section;
     button.onclick=()=>{if(section!==activeDeskSection)post("deskSection",section);};
     deskTabs.append(button);
   }
@@ -679,7 +679,10 @@
       sentWallpaper=undefined;
       if(openProfileAfterDesk){
         openProfileAfterDesk=false;
-        requestAnimationFrame(()=>document.getElementById("railAvatarBtn").click());
+        requestAnimationFrame(() => {
+          showAvatarProfile(document.getElementById("railAvatarBtn"));
+          if (activeThread === whale) post("profile");
+        });
       }
       return;
     }
