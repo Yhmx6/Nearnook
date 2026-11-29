@@ -1,4 +1,4 @@
-﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v39',[switch]$Coalescence)
+﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v39',[switch]$Coalescence,[switch]$WideWave,[string]$ExecutablePath="")
 $ErrorActionPreference='Stop';$clock=[Diagnostics.Stopwatch]::StartNew()
 $root=Split-Path $PSScriptRoot -Parent
 $env:WHALECHAT_TEST_ROOT=Join-Path $EvidenceDirectory 't';$env:TEMP=$env:WHALECHAT_TEST_ROOT;$env:TMP=$env:TEMP
@@ -24,14 +24,15 @@ $reply=[WhaleChat.Message]::new($false,'让海风轻轻经过，留下这一刻�
 $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start();$port=$listener.LocalEndpoint.Port;$listener.Stop()
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1 --mute-audio"
 try {
- $app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',$archive) -WindowStyle Hidden -PassThru
+ if(!$ExecutablePath){$ExecutablePath=Join-Path $root 'WhaleChat.exe'}
+ $app=Start-Process $ExecutablePath -ArgumentList @('--data-dir',$archive) -WindowStyle Hidden -PassThru
  for($i=0;$i -lt 80 -and $app.MainWindowHandle -eq [IntPtr]::Zero;$i++){$app.Refresh();Start-Sleep -Milliseconds 50}
  if($app.MainWindowHandle -eq [IntPtr]::Zero){throw 'Isolated window not ready'}
  Move-TestWindow $app.MainWindowHandle 1600 1000
  $bounds=Get-TestWindowPhysicalBounds $app.MainWindowHandle
  if($bounds.Left -lt $testMonitor.Left -or $bounds.Right -gt $testMonitor.Right -or $bounds.Top -lt $testMonitor.Top -or $bounds.Bottom -gt $testMonitor.Bottom){throw 'Physical window escaped selected monitor'}
  $bounds|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'window-bounds.json')
- [string[]]$extra=@(if($Coalescence){'--coalescence'})
+ [string[]]$extra=@(if($WideWave){'--wide-wave'}elseif($Coalescence){'--coalescence'})
  & node (Join-Path $PSScriptRoot 'Glass39-FastCheck.cjs') $port $EvidenceDirectory @extra
  if($LASTEXITCODE){throw 'Glass39 targeted WebView check failed'}
  $bounds=Get-TestWindowPhysicalBounds $app.MainWindowHandle

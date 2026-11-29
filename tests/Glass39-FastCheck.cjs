@@ -29,6 +29,7 @@ async function main(){
  try {
  await call('Runtime.enable');await call('Log.enable');
  await wait('window.WhaleWorkbench?.ready','host ready');
+ if(process.argv.includes('--wide-wave')){await require('./Glass39-WideWave.cjs')({ev,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'wide-wave-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  if(process.argv.includes('--coalescence')){await require('./Glass39-Coalescence.cjs')({ev,call,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'coalescence-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  await ev(`window.v39Csp=[];document.addEventListener('securitypolicyviolation',e=>v39Csp.push(e.violatedDirective));WhaleWorkbench.run({action:'view',value:'photos'});WhaleScenery.choose('day')`);
  await wait("document.querySelectorAll('.album-entry .photo-card').length===2",'two real photo cards');

@@ -24,7 +24,7 @@
    if(u_mode>.5){c=vec2(mix(192.,450.,clamp((u_center.y-154.)/118.,0.,1.)),165.+u_cross);c2=vec2(466.,165.);b2=vec2(86.,40.);r2=40.;gap=c2.x-86.-(c.x+108.);}
    float strength=u_pull*9.5*(1.-smoothstep(3.,38.,gap))*smoothstep(-14.,2.,gap);
    if(u_mode<.5){float g=exp(-pow((p.x-c.x)/46.,2.));p1.y-=strength*g*smoothstep(-10.,12.,p.y-c.y);p2.y+=strength*g;
-     float dx=abs(p.x-c.x);p2.y-=sin(dx*.09-u_time*9.)*exp(-dx*.012)*u_wave;
+     float dx=abs(p.x-c.x);p2.y-=sin(dx*.045-u_time*4.8)*exp(-dx*.0058)*u_wave;
    }else{float g=exp(-pow((p.y-c.y)/28.,2.));p1.x-=strength*g*smoothstep(-14.,20.,p.x-c.x);p2.x+=strength*g;}
    return smin(rounded(p1-c,vec2(108.,26.),26.),rounded(p2-c2,b2,r2),22.*u_viscosity);
  }
@@ -37,10 +37,18 @@
    if(d>2.){color=vec4(base*(1.-.06*exp(-d/5.)),1.);return;}
    float z=dome(d),eps=.65;
    vec3 n=normalize(vec3(-(dome(field(p+vec2(eps,0.)))-z)*18./eps,-(dome(field(p+vec2(0.,eps)))-z)*18./eps,1.));
+   float caustic=0.;
+   if(d<0.&&u_wave>.02){
+     vec2 origin=u_mode<.5?vec2(u_center.x,224.):vec2(466.,165.);
+     vec2 radial=p-origin;float rWave=length(radial),bandX=rWave-(50.+u_time*48.);
+     float band=exp(-pow(bandX/20.4,2.)); // 34px full width at half maximum.
+     vec2 waveNormal=radial/max(rWave,1.)*sin(bandX/20.4)*band*u_wave*.13;
+     n=normalize(vec3(n.xy+waveNormal,n.z));caustic=band*u_wave*.065;
+   }
    vec2 bend=n.xy*.048;vec3 refracted=vec3(background(uv+bend+n.xy*.0025).r,background(uv+bend).g,background(uv+bend-n.xy*.0025).b);
    float fresnel=smoothstep(-2.4,-.4,d),light=pow(max(dot(n,normalize(vec3(-.45,-.65,.6))),0.),22.);
    float contact=max(n.y,0.)*(1.-z)*.15;
-   vec3 water=refracted*(.98-contact)+vec3(.014,.024,.03)+fresnel*(.13+.25*max(-n.y,0.))+light*.65;
+   vec3 water=refracted*(.98-contact)+vec3(.014,.024,.03)+fresnel*(.13+.25*max(-n.y,0.))+light*.65+caustic*vec3(.88,.97,1.);
    color=vec4(mix(base,clamp(water,0.,1.),cover),1.);
  }`;
  const image=new Image();let imageReady=false,main,frame=0,last=0,elapsed=0,playing=false,drag=null,serial=0;
@@ -50,7 +58,7 @@
    let cx=s.x,cy=s.y,x1=x,y1=y,x2=x,y2=y,c2x=360,c2y=344,bx=331.2,by=120,r=24,gap=BORDER-(cy+26);
    if(s.mode==='B'){cx=192+258*clamp((cy-154)/118);cy=165+(s.cross||0);c2x=466;c2y=165;bx=86;by=40;r=40;gap=c2x-bx-(cx+108);}
    const strength=s.pull*9.5*(1-smooth(3,38,gap))*smooth(-14,2,gap);
-   if(s.mode==='A'){const g=Math.exp(-(((x-cx)/46)**2));y1-=strength*g*smooth(-10,12,y-cy);y2+=strength*g;const dx=Math.abs(x-cx);y2-=Math.sin(dx*.09-s.time*9)*Math.exp(-dx*.012)*s.wave;}
+   if(s.mode==='A'){const g=Math.exp(-(((x-cx)/46)**2));y1-=strength*g*smooth(-10,12,y-cy);y2+=strength*g;const dx=Math.abs(x-cx);y2-=Math.sin(dx*.045-s.time*4.8)*Math.exp(-dx*.0058)*s.wave;}
    else {const g=Math.exp(-(((y-cy)/28)**2));x1-=strength*g*smooth(-14,20,x-cx);x2+=strength*g;}
    const a=rounded(x1-cx,y1-cy,108,26,26),b=rounded(x2-c2x,y2-c2y,bx,by,r),k=22*s.viscosity,h=clamp(.5+.5*(b-a)/k);
    return b+(a-b)*h-k*h*(1-h);
@@ -76,10 +84,12 @@
      for(let py=0;py<h;py++)for(let px=0;px<w;px++){
        const x=(px+.5)/w*W,y=(py+.5)/h*H,d=field(x,y,s),i=(py*w+px)*4,out=pixels.data;
        if(debug){out[i]=d<0?255:0;out[i+1]=clamp(.5+d/128)*255;out[i+2]=0;out[i+3]=255;continue;}
-       if(d>2||d<-24){for(let c=0;c<3;c++)out[i+c]=source[i+c]*(d>2?1-.06*Math.exp(-d/5):.98)+(d<-24?[.014,.024,.03][c]*255:0);out[i+3]=255;continue;}
-       const z=dome(d),dx=-(dome(field(x+.65,y,s))-z)*18/.65,dy=-(dome(field(x,y+.65,s))-z)*18/.65,norm=Math.hypot(dx,dy,1),nx=dx/norm,ny=dy/norm,nz=1/norm;
+       if(d>2||(d<-24&&s.wave<=.02)){for(let c=0;c<3;c++)out[i+c]=source[i+c]*(d>2?1-.06*Math.exp(-d/5):.98)+(d<-24?[.014,.024,.03][c]*255:0);out[i+3]=255;continue;}
+       const z=dome(d),dx=-(dome(field(x+.65,y,s))-z)*18/.65,dy=-(dome(field(x,y+.65,s))-z)*18/.65,norm=Math.hypot(dx,dy,1);
+       let nx=dx/norm,ny=dy/norm,nz=1/norm,caustic=0;
+       if(d<0&&s.wave>.02){const rx=x-(s.mode==='A'?s.x:466),ry=y-(s.mode==='A'?224:165),rWave=Math.hypot(rx,ry),bandX=rWave-(50+s.time*48),band=Math.exp(-((bandX/20.4)**2)),slope=Math.sin(bandX/20.4)*band*s.wave*.13;nx+=rx/Math.max(rWave,1)*slope;ny+=ry/Math.max(rWave,1)*slope;const length=Math.hypot(nx,ny,nz);nx/=length;ny/=length;nz/=length;caustic=band*s.wave*.065;}
        const cover=1-smooth(-.75,.75,d),rim=smooth(-2.4,-.4,d),glint=Math.max(0,(-.45*nx-.65*ny+.6*nz)/Math.hypot(.45,.65,.6))**22,shadow=Math.max(ny,0)*(1-z)*.15;
-       for(let c=0;c<3;c++){const bend=.048+[.0025,0,-.0025][c],refract=sample(px+nx*bend*w,py+ny*bend*h,c)/255,water=clamp(refract*(.98-shadow)+[.014,.024,.03][c]+rim*(.13+.25*Math.max(-ny,0))+glint*.65);out[i+c]=source[i+c]*(1-cover)+water*255*cover;}out[i+3]=255;
+       for(let c=0;c<3;c++){const bend=.048+[.0025,0,-.0025][c],refract=sample(px+nx*bend*w,py+ny*bend*h,c)/255,water=clamp(refract*(.98-shadow)+[.014,.024,.03][c]+rim*(.13+.25*Math.max(-ny,0))+glint*.65+caustic*[.88,.97,1][c]);out[i+c]=source[i+c]*(1-cover)+water*255*cover;}out[i+3]=255;
      }ctx.putImageData(pixels,0,0);
    }
    function probe(s){draw(s,true);const w=canvas.width,h=canvas.height,data=new Uint8Array(w*h*4);if(gl)gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);else data.set(ctx.getImageData(0,0,w,h).data);
@@ -91,9 +101,10 @@
    function opticsProbe(s){if(!gl)return null;draw(s);const a=new Uint8Array(canvas.width*canvas.height*4),b=new Uint8Array(a.length);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,a);draw(s,2);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,b);let changed=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)changed++;draw(s);return {changedPixels:changed,totalPixels:a.length/4};}
    return {canvas,status,draw,probe,opticsProbe,dispose(){if(gl){gl.deleteTexture(texture);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}source=null;pixels=null;}};
  }
- function updateLabel(){const c=state.mode==='B'?{x:192+258*clamp((state.y-154)/118),y:165+(state.cross||0)}:{x:state.x,y:state.y};$('dropletLabel').style.left=(c.x/W*100)+'%';$('dropletLabel').style.top=(Math.min(279,c.y)/H*100)+'%';$('dropletLabel').textContent=state.text||$('bubbleWords').value;$('phaseLabel').textContent=labels[state.step-1];$('physicsStage').dataset.phase=['approach','neck','arch','calm'][state.step-1];for(const b of document.querySelectorAll('[data-freeze]'))b.setAttribute('aria-pressed',String(+b.dataset.freeze===state.step));}
+ function updateLabel(){const c=state.mode==='B'?{x:192+258*clamp((state.y-154)/118),y:165+(state.cross||0)}:{x:state.x,y:state.y};$('dropletLabel').style.left=(c.x/W*100)+'%';$('dropletLabel').style.top=(Math.min(279,c.y)/H*100)+'%';$('dropletLabel').textContent=state.text||$('bubbleWords').value;$('phaseLabel').textContent=state.previewWave&&state.wave>.02?'宽幅潮纹 · 慢放中':labels[state.step-1];$('physicsStage').dataset.phase=['approach','neck','arch','calm'][state.step-1];for(const b of document.querySelectorAll('[data-freeze]'))b.setAttribute('aria-pressed',String(+b.dataset.freeze===state.step));}
  function paint(){if(!main)return;main.draw(state);updateLabel();}
  function freeze(step){playing=false;cancelAnimationFrame(frame);frame=0;state={...snapshot(step,$('physicsMode').value),text:$('bubbleWords').value};paint();return state;}
+ function slowWave(){if(!$('fourStages').hidden)fourStages();$('physicsMode').value='A';freeze(4);if(WhaleEffects.disabled())return;state.previewWave=true;state.speed=.65;elapsed=1.75;history=['calm'];playing=true;last=performance.now();frame=requestAnimationFrame(tick);}
  function stepOf(y){return y<177?1:y<210?2:y<255?3:4;}
  function launch(stage,options={}){if(stage!==$('physicsStage'))throw Error('Pass the physics stage');serial++;elapsed=0;history=['approach'];state={...snapshot(1,options.mode||$('physicsMode').value),...options,y:120,step:1,wave:0,time:0};$('physicsMode').value=state.mode;playing=true;
    if(WhaleEffects.disabled()){state.y=272;state.step=4;history.push('calm');finish();paint();return;}
@@ -101,7 +112,7 @@
  }
  function finish(){playing=false;completed.push({id:serial,mode:state.mode,states:history.slice()});if(completed.length>24)completed.shift();const row=document.createElement('span');row.className='settled-row';row.textContent=state.text||$('bubbleWords').value;$('settledMessages').replaceChildren(row);}
  function tick(now){frame=0;const raw=Math.max(0,now-last),dt=Math.min(.04,raw/1000);if(raw>0)frameTimes.push(raw);if(frameTimes.length>300)frameTimes.shift();last=now;
-   if(playing){elapsed+=dt*state.speed;if(WhaleEffects.disabled())elapsed=3.6;const t=clamp(elapsed/2.8),ease=t*t*(3-2*t);state.y=120+152*ease;state.step=stepOf(state.y);const name=['approach','neck','arch','calm'][state.step-1];if(history.at(-1)!==name)history.push(name);state.time=elapsed;state.wave=WhaleEffects.disabled()?0:Math.sin(Math.min(1,Math.max(0,elapsed-2))*Math.PI)*Math.exp(-Math.max(0,elapsed-2)*2)*state.amplitude*2;if(elapsed>=3.6){state.y=272;state.wave=0;finish();}}
+   if(playing){elapsed+=dt*state.speed;if(WhaleEffects.disabled())elapsed=4.8;const t=clamp(elapsed/3.2),ease=t*t*(3-2*t);state.y=state.previewWave?272:120+152*ease;state.step=stepOf(state.y);const name=['approach','neck','arch','calm'][state.step-1];if(history.at(-1)!==name)history.push(name);const wTime=Math.max(0,elapsed-1.75);state.time=wTime;state.wave=WhaleEffects.disabled()?0:(1-Math.exp(-wTime*5))*Math.exp(-wTime*.95)*state.amplitude*6.8;if(elapsed>=4.8){state.y=272;state.wave=0;finish();}}
    paint();if(playing)frame=requestAnimationFrame(tick);
  }
  function eventPoint(e){const r=$('waterCanvas').getBoundingClientRect();return {x:(e.clientX-r.x)/r.width*W,y:(e.clientY-r.y)/r.height*H};}
@@ -117,9 +128,9 @@
  // Standalone file origins are opaque: the embedded bytes are the same JPEG.
  image.src=location.protocol==='file:'?$('physicsStage').dataset.fileBg:'wallpapers/coast-day.jpg';
  Object.assign(WhaleEffects,{gravityBubble:launch,loupe:el=>WhaleLoupe.track(el),aurora:el=>el.classList.add('wc-aurora'),feather:el=>el.classList.add('feather-demo'),dewdrop:el=>el.dataset.wcGlass='bubble'});
- window.WhaleGallery={launch:options=>launch($('physicsStage'),options),freeze,fourStages,get ready(){return imageReady;},get state(){return {...state,playing};},get backend(){return main?.status.backend;},get active(){return playing?[state]:[];},completed,probe:step=>main.probe(snapshot(step,'A')),opticsProbe:()=>main.opticsProbe(snapshot(2,'A')),fallbackProbe(){const c=document.createElement('canvas');c.style.cssText='width:360px;height:165px;position:absolute;left:0;top:0;visibility:hidden';document.body.append(c);const r=renderer(c,true),proof=r.probe(snapshot(2,'A'));r.dispose();c.remove();return proof;},get timing(){return {frames:frameTimes.length,medianMs:frameTimes.length?[...frameTimes].sort((a,b)=>a-b)[Math.floor(frameTimes.length/2)]:0};}};
+ window.WhaleGallery={launch:options=>launch($('physicsStage'),options),freeze,fourStages,slowWave,get ready(){return imageReady;},get state(){return {...state,playing};},get backend(){return main?.status.backend;},get active(){return playing?[state]:[];},completed,probe:(step,overrides={})=>main.probe({...snapshot(step,'A'),...overrides}),opticsProbe:(step=2,overrides={})=>main.opticsProbe({...snapshot(step,'A'),...overrides}),fallbackProbe(step=2,overrides={}){const c=document.createElement('canvas');c.style.cssText='width:360px;height:165px;position:absolute;left:0;top:0;visibility:hidden';document.body.append(c);const r=renderer(c,true),proof=r.probe({...snapshot(step,'A'),...overrides});r.dispose();c.remove();return proof;},get timing(){return {frames:frameTimes.length,medianMs:frameTimes.length?[...frameTimes].sort((a,b)=>a-b)[Math.floor(frameTimes.length/2)]:0};}};
  $('launchBubble').onclick=()=>launch($('physicsStage'));$('bubbleWords').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();launch($('physicsStage'));}});
- document.querySelectorAll('[data-freeze]').forEach(b=>b.onclick=()=>{if(!$('fourStages').hidden)fourStages();freeze(+b.dataset.freeze);});$('showFourStages').onclick=fourStages;$('physicsMode').onchange=()=>freeze(1);
+ document.querySelectorAll('[data-freeze]').forEach(b=>b.onclick=()=>{if(!$('fourStages').hidden)fourStages();freeze(+b.dataset.freeze);});$('showFourStages').onclick=fourStages;$('slowWaterWave').onclick=slowWave;$('physicsMode').onchange=()=>freeze(1);
  for(const key of ['pull','viscosity','speed','amplitude'])$(key).oninput=()=>{const value=+$(key).value;$(key+'Value').textContent=value.toFixed(1);state[key]=value;paint();renderers.forEach((r,i)=>r.draw(snapshot(i+1,'A')));};
  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0;}else if(playing){last=performance.now();frame=requestAnimationFrame(tick);}});
  window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);resize.disconnect();main?.dispose();renderers.forEach(r=>r.dispose());});
