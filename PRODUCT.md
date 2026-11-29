@@ -2,7 +2,7 @@
 
 ## 正式桌面入口
 
-双击根目录的 `WhaleChat.exe` 或原快捷方式，进入 Boreal Sea-Glass 桌面。v37 增加中英手写笔记、双轴海雾羽化、极光流光与页内双端预览；正常窗口仍为 1050×720，自动化只使用副屏。延续 v36 历史回归与冻结清单，保留 v35 的 Ctrl+K 全局速览与只读成长摘要，延续 v34 书架和双端接续、v33 记忆星图、v32 声息与 v31 工作台。正式资源位于 `design/glass/`，以 .NET 8 WPF 与 WebView2 承载。网页通过 `src/UI/DesktopGlass.cs` 连接真实会话和工作台。
+双击根目录的 `WhaleChat.exe` 或原快捷方式，进入 Boreal Sea-Glass 桌面。v38 统一五级圆角、12px外沿与34px工具栏，中文清松2补字版主字体配Charm英文手札，双端同主题；延续 v37 中英手写笔记、双轴海雾羽化、极光流光与页内双端预览；正常窗口仍为 1050×720，自动化只使用副屏。延续 v36 历史回归与冻结清单，保留 v35 的 Ctrl+K 全局速览与只读成长摘要，延续 v34 书架和双端接续、v33 记忆星图、v32 声息与 v31 工作台。正式资源位于 `design/glass/`，以 .NET 8 WPF 与 WebView2 承载。网页通过 `src/UI/DesktopGlass.cs` 连接真实会话和工作台。
 
 ## 用户与核心任务
 
@@ -81,3 +81,10 @@ v32 总入口为 `tests/Glass32-Acceptance.ps1`，证据位于 `build/v32-embodi
 运行 `Build.cmd` 后可从根目录的 `WhaleChat.exe` 或原快捷方式启动。正式程序使用 .NET 8 Windows Desktop。项目以本地 SDK 和仓库内的 WebView2 组件构建。Windows PowerShell 5.1 的进程内回放使用同源编译的 `build/WhaleChat.PowerShell.dll`，合成密钥测试使用 `Build.cmd --fixture-keys` 生成的独立程序集。
 
 会话存档由 `conversation.json` 和同目录的 `media/` 共同组成。备份、搬家或恢复时请复制整个存档目录。旧版内联照片可以直接查看，首次成功保存后写为内容哈希引用。照片手记、暂停许可和澄清仍通过原照片身份关联。
+
+
+## v38 · 凝露同心几何与清秀手札
+
+60/60仓库套件与全部桌面专项退出0，双构建零警告零错误；42资源同步、94文件重新冻结、282 Name/7 UIA及49/49导航不变。四时新样本最低5.08:1，双端最低7.46:1。正常1050×720不变；验收使用副屏物理坐标。清松2 Max作为中文主字体，Klee仅稀有字备用；Windows10使用WindowChrome/CSS圆角，Windows11 DWM需相应平台。证据：build/v38/results.json、REVIEW.md、screens/与font-specimen.png。
+
+提交前定点修整：成长时间线的系统规则/审计文案使用更纱UI，个人心声保留手写；双端消息独立滚动，输入卡占据独立布局行。实际中文指定句仅清松2字体渲染，819个源码汉字均由主字体覆盖。

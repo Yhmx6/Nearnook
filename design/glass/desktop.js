@@ -162,7 +162,7 @@
   function syncShellLens() {
     const root=document.documentElement;
     const optics={...materialDefaults,...globalOptics};
-    const radius=root.classList.contains("window-maximized")?0:14;
+    const radius=root.classList.contains("window-maximized")?0:18;
     const blur=opticalBlur(shellScene,frost);
     const accessible=reduced.matches || shellHighContrast.matches;
     if(accessible || root.hasAttribute("data-wall-motion")){
@@ -514,7 +514,7 @@
       rows = el("div","collection-rows");
       const directory=el("nav","archive-directory");directory.setAttribute("aria-label","手帐目录");sheet.append(directory,rows);
       parent.replaceChildren(sheet);
-      manage(parent,label,route);
+      manage(sheet,label,route);
     } else {
       // The outer sheet owns the mounted lens. Refresh only its foreground.
       rows = sheet.querySelector(":scope > .collection-rows");

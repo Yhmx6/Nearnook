@@ -46,7 +46,7 @@ namespace WhaleChat
                 };
                 browser.CoreWebView2.NavigationCompleted+=async delegate(object sender,Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs args){
                     if(!args.IsSuccess || syncPreview!=surface)return;
-                    try { await browser.CoreWebView2.ExecuteScriptAsync("(()=>{const back=document.createElement('button');back.textContent='‹ 返回工作台';back.style.cssText='position:fixed;top:12px;left:16px;z-index:10000;border:0;border-radius:999px;padding:8px 14px;background:#e5f1f9;color:#132942;font:500 14px sans-serif;cursor:pointer';back.onclick=()=>chrome.webview.postMessage('closePreview');document.body.prepend(back);document.body.style.paddingTop='60px';})()"); } catch(Exception error){System.Diagnostics.Trace.WriteLine(error);}
+                    try { await browser.CoreWebView2.ExecuteScriptAsync("document.documentElement.dataset.sceneTone='"+glassSceneTone+"';(()=>{const back=document.createElement('button');back.textContent='‹ 返回工作台';back.style.cssText='position:fixed;top:12px;left:16px;z-index:10000;border:0;border-radius:999px;height:34px;padding:0 14px;background:var(--wc-control-base);color:var(--wc-ink-1);font:500 14px var(--wc-font-ui);cursor:pointer';back.onclick=()=>chrome.webview.postMessage('closePreview');document.body.prepend(back);document.body.style.paddingTop='60px';})()"); } catch(Exception error){System.Diagnostics.Trace.WriteLine(error);}
                 };
                 browser.CoreWebView2.Navigate(pairing.AbsoluteUri);
             } catch(Exception error){System.Diagnostics.Trace.WriteLine(error);if(syncPreview==surface)CloseSyncPreview();}

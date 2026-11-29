@@ -27,11 +27,11 @@
         <Setter Property="Background" Value="Transparent"/>
         <Style.Triggers><DataTrigger Binding="{Binding Visibility,ElementName=ConsolePage}" Value="Visible"><Setter Property="Background" Value="Transparent"/></DataTrigger></Style.Triggers>
       </Style></DockPanel.Style>
-      <Button Name="ReturnToGlass" BorderThickness="0" DockPanel.Dock="Left" WindowChrome.IsHitTestVisibleInChrome="True" Margin="8,4" Padding="8,0" Background="Transparent" Content="‹  返回玻璃会话"/>
-      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,3,4,2">
+      <Button Name="ReturnToGlass" BorderThickness="0" DockPanel.Dock="Left" WindowChrome.IsHitTestVisibleInChrome="True" Margin="8,1" Padding="8,0" Background="Transparent" Content="‹  返回玻璃会话"/>
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,2,4,2">
         <StackPanel.Resources>
           <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-            <Setter Property="BorderThickness" Value="0"/><Setter Property="Width" Value="38"/><Setter Property="Padding" Value="0"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="MinHeight" Value="32"/><Setter Property="Padding" Value="0"/>
             <Setter Property="Background" Value="Transparent"/><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="12"/>
           </Style>
         </StackPanel.Resources>
@@ -242,7 +242,7 @@
           </Grid>
         </DockPanel>
         <DockPanel Name="RolePage" Visibility="Collapsed"><TextBlock Name="RoleResult" DockPanel.Dock="Bottom"/><ContentControl Name="RoleHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/></DockPanel>
-        <ScrollViewer Name="BehaviorPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18,24,20"><Border CornerRadius="20" Background="{DynamicResource SheetFilm}" Padding="14">
+        <ScrollViewer Name="BehaviorPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18,24,20"><Border CornerRadius="24" Background="{DynamicResource SheetFilm}" Padding="14">
           <Grid><Grid.ColumnDefinitions><ColumnDefinition MaxWidth="680"/></Grid.ColumnDefinitions><StackPanel>
             <TextBlock Text="互动与回访" Style="{StaticResource DeskHeading}"/>
             <Border Style="{StaticResource DeskCut}"/>
@@ -263,7 +263,7 @@
             <TextBlock Name="BehaviorResult" TextWrapping="Wrap" Margin="0,8,0,0"/>
           </StackPanel></Grid>
         </Border></ScrollViewer>
-    <Border Name="MemoryPanel" CornerRadius="20" Background="{DynamicResource SheetFilm}" Margin="8" Padding="24,18,24,12" Visibility="Collapsed">
+    <Border Name="MemoryPanel" CornerRadius="24" Background="{DynamicResource SheetFilm}" Margin="8" Padding="24,18,24,12" Visibility="Collapsed">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top">
           <TextBlock Text="记忆记录" Style="{StaticResource DeskHeading}"/>
@@ -306,7 +306,7 @@
         </StackPanel></ScrollViewer>
       </DockPanel>
     </Border>
-    <ScrollViewer Name="ApiPanel" Visibility="Collapsed" Padding="24,18,24,20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Border CornerRadius="20" Background="{DynamicResource SheetFilm}" Padding="14">
+    <ScrollViewer Name="ApiPanel" Visibility="Collapsed" Padding="24,18,24,20" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Border CornerRadius="24" Background="{DynamicResource SheetFilm}" Padding="14">
       <Grid><Grid.ColumnDefinitions><ColumnDefinition MaxWidth="680"/></Grid.ColumnDefinitions><StackPanel>
         <TextBlock Text="模型连接" Style="{StaticResource DeskHeading}"/>
         <Border Style="{StaticResource DeskCut}"/>
@@ -327,7 +327,7 @@
         <CheckBox Name="ApiVision" Content="支持图片识图（居中表示按模型自动判断）" IsThreeState="True" Margin="0,10,0,0"/>
         <Label Target="{Binding ElementName=ApiKey}" Content="API Key" Padding="0" Margin="0,10,0,3"/>
         <PasswordBox Name="ApiKey" Padding="6" MaxLength="4096"/>
-        <Border Background="{DynamicResource HintFilm}" CornerRadius="7" Padding="6,3" Margin="0,4,0,0"><TextBlock Name="KeyHint" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}"/></Border>
+        <Border Background="{DynamicResource HintFilm}" CornerRadius="12" Padding="6,3" Margin="0,4,0,0"><TextBlock Name="KeyHint" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryInk}"/></Border>
         <TextBlock Name="ApiIssue" TextWrapping="Wrap" Foreground="{DynamicResource WarningInk}" Margin="0,5,0,0"/>
         <WrapPanel Margin="0,10,0,6">
           <Button Background="{DynamicResource PrimaryBrush}" Foreground="{DynamicResource PrimaryInk}" Name="ApiApply" Content="保存设置"/>

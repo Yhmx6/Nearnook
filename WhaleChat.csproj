@@ -16,7 +16,7 @@
     <EmbeddedResource Include="src/UI/*.xaml" LogicalName="WhaleChat.%(Filename)%(Extension)"/>
     <Reference Include="Microsoft.Web.WebView2.Core" HintPath="vendor/WebView2/lib/net462/Microsoft.Web.WebView2.Core.dll"/>
     <Reference Include="Microsoft.Web.WebView2.Wpf" HintPath="vendor/WebView2/lib/net462/Microsoft.Web.WebView2.Wpf.dll"/>
-    <!-- Includes the OFL Caveat / Jason handwriting fonts and their redistribution licenses. -->
+    <!-- Includes the OFL Charm / Klee / Jason handwriting fonts and their redistribution licenses. -->
     <Content Include="design/glass/**/*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="vendor/WebView2/runtimes/**/WebView2Loader.dll;design/companion-ui/*.html;design/companion-ui/*.css;design/companion-ui/*.js;design/companion-ui/assets/**/*;Setup-Qwen.cmd;tools/Setup-Qwen.ps1" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

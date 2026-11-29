@@ -15,8 +15,9 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));async function until(fn){for(le
   await until(()=>evaluate("[...document.querySelectorAll('#messages article.mine')].some(e=>e.textContent.includes('v34 手机端听见'))"));
   assert(await evaluate("!sessionStorage.getItem('whalePending') && document.body.scrollWidth<=innerWidth"));
   await call('Page.reload');await until(()=>evaluate("[...document.querySelectorAll('#messages article.mine')].filter(e=>e.textContent.includes('v34 手机端听见')).length===1"));
-  await evaluate('scrollTo(0,document.body.scrollHeight)');await delay(400);const s=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'screens','15-mobile-companion.png'),Buffer.from(s.data,'base64'));
+  await evaluate("(()=>{const list=document.querySelector('#messages');list.scrollTop=list.scrollHeight})()");await delay(400);const s=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'screens','15-mobile-companion.png'),Buffer.from(s.data,'base64'));
   const contrast=await require('./GlassTextContrast.cjs').auditText(call,evaluate,c=>c('Page.captureScreenshot',{format:'png'}),true);fs.writeFileSync(path.join(out,'mobile-contrast.json'),JSON.stringify(contrast,null,2));assert(!contrast.failures.length);
+  await require('./Glass38-Mobile.cjs')({call,evaluate,out});
   fs.writeFileSync(path.join(out,'mobile-checks.json'),JSON.stringify({passed:true,width:390,paired:true,fragmentCleared:true,realDesktopTurn:true,reloadUnique:true,contrast},null,2));console.log('PASS real EXE mobile pairing, turn, reload persistence and AA');
  }finally{ws?.close();browser.kill();}
 })().catch(e=>{console.error(e);process.exitCode=1});

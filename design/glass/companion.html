@@ -1,10 +1,38 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>大肥鱼 · 双端接续</title>
-<style>
+<link rel="stylesheet" href="theme.css"><style>
 :root{color-scheme:light dark;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#142d42;background:#dcecf3}*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 0 0,#fff9e9,transparent 60%),linear-gradient(150deg,#d9edf4,#abcbd9);padding:16px}main{max-width:720px;margin:auto}header{position:sticky;top:8px;z-index:1;padding:16px 20px;background:#f4faffdb;backdrop-filter:blur(20px);border-radius:24px;box-shadow:0 12px 36px -24px #143c62}h1{font-size:20px;margin:0 0 8px}p{line-height:1.7}#status{font-size:13px;margin:0}#messages{display:flex;flex-direction:column;gap:16px;padding:24px 0 180px}article{white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;padding:14px 18px;border-radius:20px;background:#f4faffdd;line-height:1.75;align-self:flex-start}article.mine{align-self:flex-end;background:#c8e4f9e8}form{position:fixed;bottom:16px;left:max(16px,calc((100% - 720px)/2));right:max(16px,calc((100% - 720px)/2));padding:12px;background:#f4faffed;border-radius:24px;box-shadow:0 6px 26px #20435c22}textarea{width:100%;resize:vertical;max-height:180px;min-height:64px;border:0;background:transparent;color:inherit;font:inherit;padding:8px}button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;background:#c7e5ef;padding:9px 18px;min-height:40px}button:disabled{opacity:.55;cursor:default}button:focus-visible,textarea:focus-visible{outline:2px solid #276b85;outline-offset:2px}.actions{display:flex;gap:8px;justify-content:flex-end}.notice{margin:0 8px 6px;font-size:12px}#pair{position:static;margin:24px 0}input{font:inherit;max-width:100%;padding:10px;border:1px solid #628294;border-radius:12px}
 textarea::placeholder{color:#385366;opacity:1}
 @media(prefers-color-scheme:dark){:root{color:#eef6ff;background:#122335}body{background:linear-gradient(150deg,#122335,#243e56)}header,form,article{background:#20364af5}article.mine{background:#2d5072}button{background:#31556b}textarea::placeholder{color:#cedfea}}
 @media(prefers-reduced-transparency:reduce){header,form,article{backdrop-filter:none;background:#f4faff;color:#142d42}textarea::placeholder{color:#385366}}
 @media(forced-colors:active){body,header,form,article,article.mine,button{background:Canvas;color:CanvasText;border:1px solid CanvasText}}
+
+/* Shared Boreal tokens, with opaque-enough ink beds for mobile text. */
+:root{font-family:var(--wc-font-ui);color:var(--wc-ink-1);background:#dcecf3}
+body{background:var(--wc-stage),linear-gradient(150deg,#e3f2f7,#c4dce8);padding:12px}
+header,form{border-radius:var(--wc-r-island);background:var(--wc-island),linear-gradient(140deg,#f5faffed,#e8f4fbed);backdrop-filter:blur(22px) saturate(155%);border:1px solid #ffffff9c;box-shadow:inset 0 1px #fff,0 12px 32px -20px #24496b66}
+article{border-radius:var(--wc-r-card);background:radial-gradient(135% 160% at 22% 15%,#ffffffef,#e8f3fff0);box-shadow:inset 0 1px #fff,0 8px 22px -10px #122c4c29}
+article.mine{background:radial-gradient(135% 160% at 25% 16%,#c4e8fff5,#aacefcf2 56%,#bab8fcf0)}
+form{bottom:12px}textarea{border-radius:var(--wc-r-inlay)}button,input{border-radius:var(--wc-r-pill);height:34px;min-height:34px;padding:0 14px;background:var(--wc-accent-surface);color:var(--wc-ink-1)}#status,.notice{font-size:13px}button{font-weight:500}
+header::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(112deg,#fff3,#7ad7f0,#fff,#8e9af6,#f5b695,#fff3);background-size:300% 100%;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:coastalRim 10s linear infinite}
+@keyframes coastalRim{to{background-position:300% 50%}}
+@media(prefers-color-scheme:dark){:root{--wc-ink-1:#F5F9FF;--wc-ink-2:#DCEAFB}body{background:var(--wc-stage),linear-gradient(150deg,#122335,#243e56)}header,form,article{background:linear-gradient(150deg,#20364afa,#162c42fa);color:#f5f9ff}article.mine{background:linear-gradient(145deg,#294d76,#3c3d76)}button{background:linear-gradient(145deg,#35506b,#263e58);color:#f5f9ff}}
+@media(prefers-reduced-motion:reduce){header::after{animation:none}}
+@media(prefers-reduced-transparency:reduce){header,form,article{backdrop-filter:none;background:#f4faff;color:#142d42}}
+@media(forced-colors:active){body,header,form,article,article.mine,button,input{background:Canvas;color:CanvasText;border:1px solid CanvasText}header::after{display:none}}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) body{background:var(--wc-stage),linear-gradient(150deg,#122335,#243e56)}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) :is(header,form,article){background:linear-gradient(150deg,#20364afa,#162c42fa);color:#f5f9ff}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) article.mine{background:linear-gradient(145deg,#294d76,#3c3d76)}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) button{background:linear-gradient(145deg,#35506b,#263e58);color:#f5f9ff}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) textarea::placeholder{color:#cedfea}
+/* The composer owns a layout row; message painting is clipped to its scrollport. */
+body{height:100dvh;min-height:0;overflow:hidden}
+main{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px}
+header{position:relative;top:auto;flex:none}
+#pair{flex:none;margin:0}
+#messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 2px;scroll-padding:12px}
+#messages article{flex:none;scroll-margin-block:12px}
+#compose{position:relative;inset:auto;flex:none;margin:0}
+@media(forced-colors:active){html[data-scene-tone] :is(body,header,form,article,button){background:Canvas;color:CanvasText}}
 </style>
 <main><header><h1>大肥鱼 · 双端接续</h1><p id="status" role="status">正在连接本机陪伴会话…</p></header><form id="pair" hidden><p>粘贴本次配对链接或配对码。关闭桌面同步后旧配对即失效。</p><input id="pairToken" type="password" autocomplete="off" aria-label="配对码"><button>连接</button></form><section id="messages" aria-label="陪伴对话"></section><form id="compose"><p class="notice" id="notice" role="status"></p><textarea id="draft" maxlength="4000" aria-label="给鲸鱼娘的消息" placeholder="接着和她聊聊…"></textarea><div class="actions"><button type="button" id="discard" hidden>取消未确认发送</button><button id="send">发送</button></div></form></main>
 <script>

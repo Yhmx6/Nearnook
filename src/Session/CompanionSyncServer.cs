@@ -69,6 +69,13 @@ namespace WhaleChat
                     if(!headers.TryGetValue("Host",out host) || !hosts.Contains(host) || headers.TryGetValue("Origin",out origin) && origin!="http://"+host){Write(stream,403,"{}");return;}
                     string path=first[1].Split('?')[0];
                     if(first[0]=="GET" && path=="/companion"){Write(stream,200,page,"text/html; charset=utf-8");return;}
+                    // Only these shipped, public presentation assets are exposed. No arbitrary paths.
+                    if(first[0]=="GET" && new[]{"/theme.css","/fonts/SarasaUiSC-Regular.ttf","/fonts/SarasaUiSC-SemiBold.ttf","/fonts/Charm-Regular.ttf","/fonts/KleeOne-Regular.ttf","/fonts/JasonHandwriting2.ttf","/fonts/LXGWWenKaiScreen.ttf","/fonts/Lora-Regular.ttf"}.Contains(path)){
+                        string asset=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"design","glass",path.Substring(1).Replace('/',Path.DirectorySeparatorChar));
+                        if(File.Exists(asset))WriteBytes(stream,200,File.ReadAllBytes(asset),path.EndsWith(".css")?"text/css; charset=utf-8":"font/ttf");
+                        else Write(stream,404,"{}");
+                        return;
+                    }
                     string auth;
                     if(!headers.TryGetValue("Authorization",out auth) || !EqualToken(auth,"Bearer "+Token)){Write(stream,401,"{}");return;}
                     var json=new JavaScriptSerializer{MaxJsonLength=32768};
@@ -94,7 +101,11 @@ namespace WhaleChat
         }
         static void Write(Stream stream,int status,string text,string type="application/json; charset=utf-8")
         {
-            var body=Encoding.UTF8.GetBytes(text);var header=Encoding.ASCII.GetBytes("HTTP/1.1 "+status+" "+(status==200?"OK":"Result")+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; form-action 'none'; base-uri 'none'\r\n\r\n");
+            WriteBytes(stream,status,Encoding.UTF8.GetBytes(text),type);
+        }
+        static void WriteBytes(Stream stream,int status,byte[] body,string type)
+        {
+            var header=Encoding.ASCII.GetBytes("HTTP/1.1 "+status+" "+(status==200?"OK":"Result")+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Content-Type-Options: nosniff\r\nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; img-src data:; frame-ancestors 'none'; form-action 'none'; base-uri 'none'\r\n\r\n");
             stream.Write(header,0,header.Length);stream.Write(body,0,body.Length);
         }
         public void Dispose(){stopped=true;listener.Stop();Token="";lock(clients){foreach(var client in clients)client.Close();clients.Clear();}}

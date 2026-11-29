@@ -155,7 +155,7 @@ namespace WhaleChat
             if(glass!=null){glass.Dispose();glass=null;}
         }
         readonly WindowChrome glassChrome = new WindowChrome {
-            CaptionHeight=0, ResizeBorderThickness=new Thickness(5), CornerRadius=new CornerRadius(14),
+            CaptionHeight=0, ResizeBorderThickness=new Thickness(5), CornerRadius=new CornerRadius(18),
             GlassFrameThickness=new Thickness(0), UseAeroCaptionButtons=false
         };
         WindowChrome workbenchChrome;
@@ -164,11 +164,13 @@ namespace WhaleChat
             View.WindowState=View.WindowState==WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
         }
         bool desktopBackdrop;
+        string glassSceneTone="day";
         int frostLevel=1;
         [DllImport("user32.dll")] static extern bool ReleaseCapture();
         [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd,uint message,IntPtr wParam,IntPtr lParam);
         void SyncWindowFrame()
         {
+            NativeTheme.ApplyCorners(View);
             SyncGlassViewport();
             bool maximized=View.WindowState==WindowState.Maximized;
 
@@ -364,7 +366,9 @@ namespace WhaleChat
                             PostMessage(new WindowInteropHelper(View).Handle,0x0112,new IntPtr(0xF000+edge),IntPtr.Zero);
                         }
                         return;
-                    case "sceneTone": NativeTheme.SetScene(View,value);return;
+                    case "sceneTone":
+                        if(value=="day" || value=="dawn" || value=="dusk" || value=="night")glassSceneTone=value;
+                        NativeTheme.SetScene(View,value);return;
                     case "optics":
                         NativeTheme.SetOptics(View,value);
                         return;

@@ -5,14 +5,15 @@
 @font-face { font-family:"Whale WenKai"; src:url("fonts/LXGWWenKaiScreen.ttf") format("truetype"); font-display:swap }
 @font-face { font-family:"Whale Lora"; src:url("fonts/Lora-Regular.ttf") format("truetype"); font-display:swap }
 
-@font-face { font-family:"Whale Hand"; src:url("fonts/Caveat.ttf") format("truetype"); font-weight:400 700; font-display:swap; unicode-range:U+0020-007F,U+00A0-00FF,U+2000-206F }
-@font-face { font-family:"Whale Hand"; src:url("fonts/JasonHandwriting1.ttf") format("truetype"); font-weight:400 700; font-display:swap; unicode-range:U+0100-1FFF,U+2070-FFFF,U+10000-10FFFF }
+@font-face { font-family:"Whale Hand"; src:url("fonts/Charm-Regular.ttf") format("truetype"); font-weight:400 700; font-display:swap; unicode-range:U+0020-007F,U+00A0-00FF,U+2000-206F }
+@font-face { font-family:"Whale Hand"; src:url("fonts/JasonHandwriting2.ttf") format("truetype"); font-weight:400 700; font-display:swap; unicode-range:U+0100-1FFF,U+2070-FFFF,U+10000-10FFFF }
+@font-face {font-family:"Whale Hand Supplement";src:url("fonts/KleeOne-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
 :root {
-  --wc-font-hand:"Whale Hand","Whale WenKai",cursive;
+  --wc-font-hand:"Whale Hand","Whale Hand Supplement","Whale WenKai",cursive;
   --wc-font-ui:"Whale Sarasa",system-ui,-apple-system,sans-serif;
   --wc-font-prose:"Whale WenKai",serif;
   --wc-font-num:"Whale Lora","Whale Sarasa",sans-serif;
-  --wc-r-sheet:28px; --wc-r-card:22px; --wc-r-inlay:14px; --wc-r-control:14px;
+  --wc-r-frame:18px; --wc-r-island:24px; --wc-r-sheet:24px; --wc-r-card:18px; --wc-r-inlay:12px; --wc-r-control:999px;
   --wc-r-seg-thumb:999px; --wc-r-bubble-grouped:8px; --wc-r-pill:999px;
   --wc-cerulean:#4E9EE2; --wc-glacier:#7AD7F0; --wc-iris:#8E9AF6;
   --wc-peach:#F5B695; --wc-rose:#F0A6BA;

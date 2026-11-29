@@ -1,8 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="HandInk" Color="#132942"/>
-  <SolidColorBrush x:Key="NightHandInk" Color="#F5F1E8"/>
-  <FontFamily x:Key="HandFont">./design/glass/fonts/#Caveat, ./design/glass/fonts/#清松手寫體1, ./design/glass/fonts/#LXGW WenKai Screen</FontFamily>
+  <SolidColorBrush x:Key="HandInk" Color="#16304C"/>
+  <SolidColorBrush x:Key="NightHandInk" Color="#F4F0E8"/>
+  <FontFamily x:Key="HandFont">./design/glass/fonts/#Charm, ./design/glass/fonts/#JasonHandwriting2, ./design/glass/fonts/#Klee One, ./design/glass/fonts/#LXGW WenKai Screen</FontFamily>
   <SolidColorBrush x:Key="WorkspaceFilm" Color="#B8EAF1F8"/>
   <SolidColorBrush x:Key="DisclosureRest" Color="#30F8FBFE"/>
   <LinearGradientBrush x:Key="CutLine" StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#0090B4D8" Offset="0"/><GradientStop Color="#3688B0DC" Offset="0.25"/><GradientStop Color="#2EA098E0" Offset="0.75"/><GradientStop Color="#0090B4D8" Offset="1"/></LinearGradientBrush>
@@ -49,7 +49,7 @@
     <Grid x:Name="ButtonShell" Tag="{DynamicResource {x:Static SystemParameters.HighContrastKey}}">
       <Border x:Name="Face" SnapsToDevicePixels="True" Tag="{DynamicResource {x:Static SystemParameters.ClientAreaAnimationKey}}"
               Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-              CornerRadius="16" RenderTransformOrigin=".5,.5">
+              CornerRadius="17" RenderTransformOrigin=".5,.5">
         <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
       </Border>
       <Border BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
@@ -84,7 +84,7 @@
       </MultiDataTrigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
-  <Style TargetType="Button">
+  <Style TargetType="Button"><Setter Property="MinHeight" Value="34"/>
     <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource ControlFilm}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource GlassLine}"/><Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="12,6"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template" Value="{StaticResource GlassButton}"/>
@@ -120,7 +120,7 @@
           <Path Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Data="M 0,0 L 4,4 8,0" Stroke="{DynamicResource SecondaryInk}" StrokeThickness="1.3"/>
         </Grid>
         <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-          <Border MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource PopupFilm}" CornerRadius="{DynamicResource MaterialCorner9}" Margin="0,3" Padding="4" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1">
+          <Border MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Background="{DynamicResource PopupFilm}" CornerRadius="12" Margin="0,3" Padding="4" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1">
             <ScrollViewer CanContentScroll="True"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
           </Border>
         </Popup>
@@ -142,7 +142,7 @@
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl">
       <DockPanel KeyboardNavigation.TabNavigation="Local">
         <Border x:Name="Segments" DockPanel.Dock="Top" HorizontalAlignment="Left" CornerRadius="{DynamicResource MaterialCorner9}" Background="{DynamicResource PaneFilm}" Padding="2" Margin="0,0,0,7"><ItemsPresenter KeyboardNavigation.TabIndex="1" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained"/></Border>
-        <Border Background="{DynamicResource SheetFilm}" CornerRadius="{DynamicResource MaterialCorner13}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" Padding="2">
+        <Border Background="{DynamicResource SheetFilm}" CornerRadius="18" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" Padding="2">
           <ContentPresenter TextElement.Foreground="{DynamicResource Ink}" TextElement.FontFamily="{DynamicResource UiFont}" x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" KeyboardNavigation.TabIndex="2"/>
         </Border>
       </DockPanel>
@@ -150,7 +150,7 @@
     </ControlTemplate></Setter.Value></Setter>
   </Style>
   <ControlTemplate x:Key="GlassTab" TargetType="TabItem">
-    <Border Name="Chip" Tag="{DynamicResource {x:Static SystemParameters.ClientAreaAnimationKey}}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{DynamicResource MaterialCorner8}" Margin="1,1" Padding="{TemplateBinding Padding}">
+    <Border Name="Chip" Tag="{DynamicResource {x:Static SystemParameters.ClientAreaAnimationKey}}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="17" Margin="1,1" Padding="{TemplateBinding Padding}">
       <ContentPresenter x:Name="TabLabel" ContentSource="Header" RecognizesAccessKey="True" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin=".5,.5"><ContentPresenter.RenderTransform><ScaleTransform/></ContentPresenter.RenderTransform></ContentPresenter>
     </Border>
     <ControlTemplate.Triggers>
@@ -172,9 +172,9 @@
       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#6383A4"/></Trigger>
     </ControlTemplate.Triggers>
   </ControlTemplate>
-  <Style TargetType="TabItem"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="10,6"/><Setter Property="Template" Value="{StaticResource GlassTab}"/></Style>
+  <Style TargetType="TabItem"><Setter Property="MinHeight" Value="34"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="10,6"/><Setter Property="Template" Value="{StaticResource GlassTab}"/></Style>
   <ControlTemplate x:Key="GlassGroup" TargetType="GroupBox">
-    <Border Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" CornerRadius="20" Padding="{TemplateBinding Padding}">
+    <Border Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1" CornerRadius="18" Padding="{TemplateBinding Padding}">
       <DockPanel><ContentPresenter DockPanel.Dock="Top" ContentSource="Header" TextElement.Foreground="{DynamicResource Ink}" TextElement.FontWeight="SemiBold" Margin="0,0,0,6"/><ContentPresenter/></DockPanel>
     </Border>
   </ControlTemplate>

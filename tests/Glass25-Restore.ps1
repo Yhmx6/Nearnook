@@ -80,13 +80,8 @@ try{
  if(![Glass25Capture]::ConfirmFile([intptr]$fileName.Current.NativeWindowHandle)){throw '无法确认隔离窗口的文件选择'}
  Web send
  $protocol=Find-Id 'ApiProtocol'
- $expand=$protocol.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern)
  foreach($name in '自动识别','OpenAI 兼容','Gemini 原生','Claude 原生'){
-  $expand.Expand()
-  $item=$protocol.FindFirst($tree,[Windows.Automation.PropertyCondition]::new($uia::NameProperty,$name))
-  if(!$item -or !$item.Current.IsEnabled){throw "协议无法选择 $name"}
-  $item.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
-  if($expand.Current.ExpandCollapseState -eq 'Expanded'){$expand.Collapse()}
+  Select-TestComboItem $protocol $name
  }
  $online=(Find-Id 'ApiEnabled').GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern)
  if($online.Current.ToggleState -eq 'On'){$online.Toggle()}

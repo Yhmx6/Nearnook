@@ -1,0 +1,45 @@
+/* v38: one concentric scale; layout tokens are shared with companion.html. */
+:root{--wc-r-frame:18px;--wc-r-island:24px;--wc-r-sheet:var(--wc-r-island);--wc-r-card:18px;--wc-r-inlay:12px;--wc-r-control:999px;--wc-r-pill:999px;--wc-frame-gap:12px;--wc-card-gap:14px}
+html.desktop-framed:not(.window-maximized) :is(.stage-root,#shellScene,#appWindow){border-radius:var(--wc-r-frame)!important}
+html.desktop-framed .stage-root{overflow:hidden}
+html.desktop-framed.window-maximized :is(.stage-root,#shellScene,#appWindow){border-radius:0!important}
+html:root #appWindow :is(.nav-rail,.index-pane,.desk-sections,.archive-sheet[data-collection],.composer-card,#modalSheet,.command-palette,#wallpaperDialog,#avatarProfileDialog,#quickCompanionPopover){border-radius:var(--wc-r-island)!important}
+html:root #appWindow :is(.photo-card,.diary-card,.reading-card,.shelf-book,.discovery-banner,.living-portrait,.persona-card,.timeline-item,.archive-directory,.msg-bubble,.workbench-editor){border-radius:var(--wc-r-card)!important}
+html:root #appWindow :is(.photo-card-media,.photo-card-media img,.reading-quote,.reading-comment,.workbench-editor textarea,.index-card,#threadSelection,.command-option,.wall-option,.wall-sample){border-radius:var(--wc-r-inlay)!important}
+html:root #appWindow :is(button,.icon-segments,.workbench-action,.workbench-search,.search-box,.chat-filter-bar,.growth-kind,.album-stamp,.photo-card-foot){border-radius:var(--wc-r-pill)!important}
+/* Cards are buttons too, but are spatial content rather than toolbar controls. */
+html:root #appWindow button:is(.photo-card,.shelf-book){border-radius:var(--wc-r-card)!important}
+html:root #appWindow button:is(.index-card,.wall-option,.command-option){border-radius:var(--wc-r-inlay)!important}
+html:root #appWindow :is(.msg-photo-btn,.msg-photo-btn img){border-radius:var(--wc-r-inlay)!important}
+html:root #appWindow :is(.workbench-search,.workbench-action,.command-trigger,.search-box,.icon-segments,.icon-segments>button,.chat-filter-bar,#modalSheet .close-btn){height:34px;min-height:34px;box-sizing:border-box}
+html:root #appWindow .icon-segments{padding:0;align-items:center}
+html:root #appWindow :is(.archive-directory,.desk-tabs)>button{height:36px;min-height:36px;padding:0 14px}
+html:root #appWindow :is(#headerModelPill,#chatHeaderBadge,.growth-kind,.album-stamp,.photo-card-foot){height:24px;min-height:24px;display:inline-flex;align-items:center;padding:0 10px;box-sizing:border-box}
+html:root #appWindow .window-controls button{width:32px;height:32px;min-height:32px;padding:0}
+html:root #appWindow :is([data-close-modal],.close-btn){width:34px;height:34px;min-height:34px;flex:0 0 34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+html:root #appWindow :is(.shelf-book,.diary-card,.reading-card,.living-portrait,.timeline-item,.discovery-banner){padding:18px 20px}
+html:root #appWindow :is(.bookshelf-grid,.collection-rows){gap:14px}
+html:root #appWindow .workbench-actions{margin-top:12px;gap:8px}
+html:root #appWindow :is(.workbench-actions .msg-source,.desktop-text-action,.subtle-btn,.primary-outline-btn,.source-pill){height:34px;min-height:34px}
+html:root #appWindow .workbench-actions .msg-source{position:static}
+html:root:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .album-stamp{color:#16304C!important;background:linear-gradient(135deg,#f5faffec,#e2effae8)!important}
+html:root #appWindow .composer-wrap{padding:6px 14px 12px}
+html:root #appWindow .subview-scroll::after{content:none;display:none}
+html:root #appWindow .subview-scroll{display:flex;flex-direction:column;overflow:hidden;padding:12px 0 0;min-height:0}
+html:root #appWindow :is(#booksContent,#growthContent){padding-bottom:0}
+html:root #appWindow .archive-sheet[data-collection]{flex:1;min-height:0;max-width:none;width:auto;margin:0 14px 12px 12px;padding:16px;gap:16px;grid-template-columns:168px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+html:root #appWindow .archive-directory{width:168px;padding:12px 10px;align-self:start;box-sizing:border-box;max-height:100%;overflow-y:auto}
+html:root #appWindow .collection-rows{min-height:0;overflow:auto;padding:0 4px 8px;align-content:start}
+html:root #appWindow .archive-sheet>.desktop-text-action{grid-column:1/-1;justify-self:start;margin:0;height:34px;min-height:34px}
+@media(min-width:761px){
+ html:root #appWindow .nav-rail,html:root.desk-docked.desk-side #appWindow .nav-rail{margin:12px 0 12px 12px;width:62px;height:calc(100% - 24px);padding:12px 6px}
+ html:root #appWindow .index-pane{margin:12px 0 12px 10px;width:244px;height:calc(100% - 24px);padding:0}
+ html:root #appWindow .index-search-wrap{padding:12px 12px 8px}
+ html:root #appWindow .index-list{padding:4px 10px 12px}
+ html:root.desk-docked.desk-side #appWindow .desk-sections{inset:12px 8px 12px 82px;height:auto}
+}
+@media(max-width:850px){html:root #appWindow .archive-sheet[data-collection]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:12px;gap:12px}html:root #appWindow .archive-directory{width:100%;display:flex;flex-wrap:wrap;gap:4px;padding:8px}html:root #appWindow .archive-directory>button{padding:0 10px}}
+/* Grouped messages retain a small join on the conversation side only. */
+html:root #appWindow .msg-row.grouped:not(.user) .msg-bubble{border-top-left-radius:8px!important}
+html:root #appWindow .msg-row.grouped.user .msg-bubble{border-top-right-radius:8px!important}
+html:root .command-palette{border-radius:var(--wc-r-island)!important}html:root .command-option{border-radius:var(--wc-r-inlay)!important}html:root .command-palette button,html:root .command-search{border-radius:var(--wc-r-pill)!important;min-height:34px}

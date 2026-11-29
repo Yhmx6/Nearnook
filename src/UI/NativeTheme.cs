@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -119,7 +119,7 @@ namespace WhaleChat
                 viewer=null;
             }
         }
-        static readonly FontFamily HandFont = new FontFamily(FontFolder, "./#Caveat, ./#清松手寫體1, ./#JasonHandwriting1, ./#LXGW WenKai Screen, Microsoft YaHei UI");
+        static readonly FontFamily HandFont = new FontFamily(FontFolder, "./#Charm, ./#JasonHandwriting2, ./#Klee One, ./#LXGW WenKai Screen, Microsoft YaHei UI");
         static readonly FontFamily JournalFont = new FontFamily(FontFolder, "./#Lora, ./#LXGW WenKai Screen, ./#Sarasa UI SC, Microsoft YaHei UI, Segoe UI");
         static readonly object MaterialKey=new object();
         internal static void Attach(Window window,Window owner)
@@ -251,10 +251,22 @@ namespace WhaleChat
                 // The alpha channel still works without the optional blur.
             } finally { Marshal.FreeHGlobal(buffer); }
         }
+        
+        internal static void ApplyCorners(Window window)
+        {
+            var source=PresentationSource.FromVisual(window) as HwndSource;
+            if(source==null)return;
+            bool maximized=window.WindowState==WindowState.Maximized;
+            int preference=maximized?1:2;
+            DwmSetWindowAttribute(source.Handle,33,ref preference,sizeof(int));
+            var chrome=System.Windows.Shell.WindowChrome.GetWindowChrome(window);
+            if(chrome!=null)chrome.CornerRadius=new CornerRadius(maximized?0:18);
+        }
         internal static bool Apply(Window window,bool enabled,bool webContent)
         {
             var source=PresentationSource.FromVisual(window) as HwndSource;
             if(source==null || source.CompositionTarget==null)return false;
+            ApplyCorners(window);
             var material=(Material)window.Resources[MaterialKey];
             enabled=enabled && !SystemParameters.HighContrast;
             var blur=new BlurBehind {Flags=1,Enable=enabled?1:0};

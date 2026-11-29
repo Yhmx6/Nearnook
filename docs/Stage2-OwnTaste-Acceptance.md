@@ -110,3 +110,18 @@ v37 仅更改界面、字体、页内导航及测试副屏放置，不修改 `Ow
 ### v37 第三次冻结：用户追加 mixed-DPI 修正
 
 用户实机反馈跨屏后，移除混用物理坐标和 SystemAware 坐标的窗口消息钩子，改为在目标 HWND 的 DPI 上下文内计算和放置，再用独立 PerMonitorV2 GetWindowRect 核验。前次清单和结果保留于 `build/v37/iteration2/`。PowerShell 零句柄判断同时修正；真实玻璃 EXE 物理边界为 (2944,328)–(4096,1096)，完整处于副屏，正常 1050×720 不变。双构建零警告零错误后于 2026-11-29 12:59:26 UTC 重新冻结 **94 文件**，SHA-256 为 `F9BE0261DB8FEC61FE2B9DC24A923A2E4C47679A70EB1C86267DADEC801B8078`。父 v36 清单及 OwnTaste / V1 / V2 / V3 均未修改；不宣称新的盲测题。
+
+## 2026-11-29 · v38 用户授权的几何与手札 UI 冻结迁移
+
+本轮统一 WebView2 / WPF 圆角、间距、手写字体及双端主题资源，不修改 `OwnTaste.cs`、V1/V2/V3 题目或期望。正式与 fixture 双构建零警告零错误后，于 **2026-11-29 14:14:06 UTC** 重新冻结 **94 文件**。
+
+- 父 v37 清单：`F9BE0261DB8FEC61FE2B9DC24A923A2E4C47679A70EB1C86267DADEC801B8078`。
+- 当前 v38 清单：`EA28014578A26A1104880747BF9B89CA4A1F18FCDB3C07DD839C1565B3C6DECA`。
+- 父清单副本与时间证据：`build/v38/Stage2-Freeze-v37.json`、`build/v38/freeze-proof.json`。
+
+清单写入后未再更改生产 C# / XAML 或冻结清单。V1/V2/V3 均作为既有回归，不宣称新的未见保留集。首次全仓运行的页面异步等待失败保留于 `build/v38/iteration1/`；修正等待条件后重新执行完整桌面回归与全部 60 套件，最终状态及真实退出码以 `build/v38/results.json` 和 `full-sweep-exit.json` 为准。
+
+
+### v38 提交前字体连续性修整
+
+用户明确追加三处定点修整：清松2主字体、成长审计UI字体、双端独立滚动。WPF HandFont随之更新，双构建零警告零错误后于2026-11-29T15:02:27.858Z重新冻结94文件。前次清单ea28014578a26a1104880747bf9b89ca4a1f18fcdb3c07dd839c1565b3c6deca保存在build/v38/polish-before/Stage2-Freeze.json，当前清单792f5b601996c85161e43b5e86917443fec77f9cf3976ce9be399c64c8e0ea17。冻结后没有再改生产C# / XAML或清单；OwnTaste和V1/V2/V3未改，仍为既有回归。完整60/60与全部桌面专项退出0，V1/V2/V3各12/12。

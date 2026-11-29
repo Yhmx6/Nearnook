@@ -1,7 +1,7 @@
 // Build isolated replay inputs from existing observations. Never edit the capture.
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=require('assert/strict');
 const root=path.resolve(__dirname,'..'),ev=path.resolve(process.argv[2]||path.join(root,'build/v36')),work=path.resolve(process.argv[3]||path.join(ev,'t/r'));
-assert.ok(['v36','v37'].some(v=>ev===path.join(root,'build',v)));assert.ok(work.startsWith(path.join(ev,'t')+path.sep));
+assert.ok(['v36','v37','v38'].some(v=>ev===path.join(root,'build',v)));assert.ok(work.startsWith(path.join(ev,'t')+path.sep));
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');

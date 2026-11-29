@@ -101,9 +101,7 @@ try{
   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port "v33-sky-$tone" $archive (Join-Path $ev 'screens');if($LASTEXITCODE){throw '星图实机落位未通过'}
   $window=[Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
   $picker=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::AutomationIdProperty,'SkyPicker'))
-  $expand=$picker.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern);$expand.Expand();Start-Sleep -Milliseconds 80
-  $item=$picker.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::ListItem))
-  $item.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select();$expand.Collapse()
+  Select-TestComboItem $picker
   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v33-settle $archive (Join-Path $ev 'screens');if($LASTEXITCODE){throw '星点详情未落位'}
   $rect=$window.Current.BoundingRectangle
   $bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height);$g=[Drawing.Graphics]::FromImage($bmp)

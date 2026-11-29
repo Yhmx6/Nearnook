@@ -72,8 +72,16 @@ $ctor=$nearType.GetConstructors([Reflection.BindingFlags]'Instance,NonPublic')|W
 $session=[WhaleChat.CompanionSession]::new($store,[WhaleChat.LocalQwen]::new())
 $embedded=$ctor.Invoke(@($owner,$session,$true));$nearView=$nearType.GetProperty('View',[Reflection.BindingFlags]'Instance,NonPublic').GetValue($embedded,$null)
 if($owner.OwnedWindows.Count -ne 0 -or $nearView.Owner){throw 'Embedded role created an owned Window'}
-foreach($name in 'OverviewThought','Thought'){$label=$nearView.FindName($name);if($label.FontSize -ne 18.5 -or $label.FontFamily.Source -notmatch 'Caveat.*清松'){throw 'Native handwriting resource mismatch'}}
-$nearView.Close();$owner.Close();Write-Host 'PASS Native HandFont 18.5 and embedded OwnedWindows.Count == 0'
+foreach($name in 'OverviewThought','Thought'){$label=$nearView.FindName($name);if($label.FontSize -ne 18 -or $label.FontFamily.Source -notmatch 'Charm.*JasonHandwriting2.*Klee'){throw 'Native handwriting resource mismatch'}}
+$handFamily=[Windows.Media.FontFamily]::new([Uri]('file:///'+$root.Replace('\','/')+'/'),'./design/glass/fonts/#JasonHandwriting2')
+$handFace=[Windows.Media.Typeface]::new($handFamily,[Windows.FontStyles]::Normal,[Windows.FontWeights]::Normal,[Windows.FontStretches]::Normal)
+$glyph=$null
+if(!$handFace.TryGetGlyphTypeface([ref]$glyph)){throw 'WPF primary handwriting family did not resolve'}
+foreach($letter in '她还没有读到这里等下一次翻开独立反馈达到跨日跨情境门槛现在挺安静的我想听听你今天遇见了什么'.ToCharArray()){if(!$glyph.CharacterToGlyphMap.ContainsKey([int]$letter)){throw "WPF primary handwriting missing $letter"}}
+if($glyph.FontUri.LocalPath -notmatch '[\\/]JasonHandwriting2\.ttf$'){throw 'WPF resolved a fallback instead of primary handwriting'}
+@{passed=$true;family=($glyph.FamilyNames.Values -join ';');font=$glyph.FontUri.LocalPath;sha256=(Get-FileHash -LiteralPath $glyph.FontUri.LocalPath -Algorithm SHA256).Hash}|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $evidence 'native-font.json')
+Write-Host 'PASS WPF primary handwriting resolves actual JasonHandwriting2 and all probe glyphs'
+$nearView.Close();$owner.Close();Write-Host 'PASS Native HandFont 18 and embedded OwnedWindows.Count == 0'
 
 
 Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
@@ -126,11 +134,16 @@ try {
  $check=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'开启双端接续'))
  $check.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle();Start-Sleep -Milliseconds 450
  Invoke-Ui '' '页内预览双端接续';Start-Sleep -Milliseconds 900
- $close=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'‹ 返回工作台'))
- if(!$close -or $close.Current.IsOffscreen){throw 'In-window preview missing'}
+ $close=$null
+ for($attempt=0;$attempt -lt 100;$attempt++){
+  $close=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,[Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::NameProperty,'‹ 返回工作台'))
+  if($close -and !$close.Current.IsOffscreen){break}
+  Start-Sleep -Milliseconds 100
+ }
+ if(!$close -or $close.Current.IsOffscreen){throw 'In-window preview missing after navigation readiness timeout'}
+ Probe 'v37-preview'
  $rect=$window.Current.BoundingRectangle;$bmp=[Drawing.Bitmap]::new([int]$rect.Width,[int]$rect.Height);$g=[Drawing.Graphics]::FromImage($bmp)
  try{$dc=$g.GetHdc();try{if(![WorkbenchWindow]::PrintWindow($app.MainWindowHandle,$dc,2)){throw 'Preview capture failed'}}finally{$g.ReleaseHdc($dc)};$bmp.Save((Join-Path $evidence 'screens/18-in-window-mobile-preview.png'),[Drawing.Imaging.ImageFormat]::Png)}finally{$g.Dispose();$bmp.Dispose()}
- Probe 'v37-preview'
  Write-Host 'PASS In-window mobile companion preview'
  Invoke-Ui '' '‹ 返回工作台'
  $physical=Get-TestWindowPhysicalBounds $app.MainWindowHandle
