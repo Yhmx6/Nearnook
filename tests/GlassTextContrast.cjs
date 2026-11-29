@@ -2,6 +2,15 @@ function textSamples(strict=false) {
   const samples=[];
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   function add(el,rect,caption,style) {
+    // Range rectangles include text hidden by ellipsis and scrolling ancestors.
+    // Audit the visible glyph area, never the sea outside a clipped text box.
+    let left=rect.left,right=rect.right,top=rect.top,bottom=rect.bottom;
+    for(let parent=el;parent;parent=parent.parentElement){
+      const css=getComputedStyle(parent),box=parent.getBoundingClientRect();
+      if(/hidden|clip|auto|scroll/.test(css.overflowX)){left=Math.max(left,box.left+parent.clientLeft);right=Math.min(right,box.left+parent.clientLeft+parent.clientWidth);}
+      if(/hidden|clip|auto|scroll/.test(css.overflowY)){top=Math.max(top,box.top+parent.clientTop);bottom=Math.min(bottom,box.top+parent.clientTop+parent.clientHeight);}
+    }
+    rect=new DOMRect(left,top,Math.max(0,right-left),Math.max(0,bottom-top));
     if(el.closest('script,style,svg,[hidden],:disabled') || !el.checkVisibility() ||
        rect.width<1 || rect.height<1 || rect.bottom<=0 || rect.top>=innerHeight) return;
     const middle=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);

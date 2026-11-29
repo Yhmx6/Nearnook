@@ -1,9 +1,10 @@
 const fs=require("node:fs");
 const path=require("node:path");
 const assert=require("node:assert/strict");
-module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,seaGlass,boreal}){
+module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,seaGlass,boreal,loupe}){
   const names={"01-chat-day":"01-chat-day-living-coast","02-chat-night-coast":"02-chat-night-lighthouse","03-quick-popover-and-roleplay":"03-wallpaper-and-quick-popover","04-books-photos-polaroid":"04-books-photos-seaglass","05-books-diary-reading":"05-books-diary-reading-mist","06-growth-editorial":"06-growth-seaglass"};
   const borealNames=["01-chat-day-boreal","02-chat-night-twilight","03-wallpaper-and-popover","04-books-photos-translucent","05-books-diary-reading-aurora","06-growth-boreal"];
+  const loupeNames=['01-chat-day-v30','02-chat-night-v30','03-wallpaper-and-popover-v30','04-books-photos-v30','05-books-diary-v30','06-growth-v30'];
   async function audit(name){
     const {auditText}=require("./GlassTextContrast.cjs");
     const result=await auditText(call,evaluate,()=>call("Page.captureScreenshot",{format:"png"}),true);
@@ -14,7 +15,7 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
     assert(filters.length>1 && filters.every(f=>f==="blur(22px) saturate(1.68)"),JSON.stringify(filters));
   }
   const shot=async name=>{
-    if(seaGlass){name=boreal?borealNames[Number(name.slice(0,2))-1]:names[name];await evaluate("WhaleOptics.ready()");await wait("['webgl2','canvas2d'].includes(WhaleScenery.source)","实景底片完成渲染");}
+    if(seaGlass){name=loupe?loupeNames[Number(name.slice(0,2))-1]:boreal?borealNames[Number(name.slice(0,2))-1]:names[name];await evaluate("WhaleOptics.ready()");await wait("['webgl2','canvas2d'].includes(WhaleScenery.source)","实景底片完成渲染");}
     await evaluate("window.getSelection().removeAllRanges();document.fonts.ready.then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))");
     if(boreal && name.startsWith("0") && Number(name.slice(0,2))<=2)
       await evaluate("messageList.scrollTop=messageList.scrollHeight");
@@ -22,6 +23,11 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
     if(boreal && /^0[456]-/.test(name))await checkArchiveFrost();
     if(boreal && name.startsWith("01-")){
       await wait("!![...document.querySelectorAll('.msg-row .msg-bubble')].find(e=>getComputedStyle(e).backdropFilter.includes('url(')) && getComputedStyle(document.querySelector('.composer-card')).backdropFilter.includes('url(')","输入坞与可见气泡保留折射");
+      if(loupe){
+        const domes=await evaluate(`(()=>{return [...document.querySelectorAll('.msg-bubble[data-wc-optical=ready]')].map(b=>{const s=getComputedStyle(b),id=s.getPropertyValue('--wc-optics').match(/#[^\")]+/)[0],filter=document.querySelector(id);return {preset:b.dataset.wcGlass,frost:+filter.querySelector('feGaussianBlur').getAttribute('stdDeviation'),filter:s.backdropFilter,after:getComputedStyle(b,'::after').content,canvas:b.querySelectorAll('canvas').length}})})()`);
+        assert(domes.length>0&&domes.every(b=>b.preset==='bubble'&&b.frost===14&&b.filter.startsWith('url(')&&b.after==='none'&&!b.canvas),JSON.stringify(domes));
+        fs.writeFileSync(path.join(evidence,'bubble-domes.json'),JSON.stringify(domes,null,2));
+      }
     }
     const image=await call("Page.captureScreenshot",{format:"png"});
     fs.writeFileSync(path.join(evidence,name+".png"),Buffer.from(image.data,"base64"));
@@ -100,6 +106,7 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
     await click("#wallpaperOpen");
     await wait("wallpaperDialog.open && !document.querySelector('[data-phase=day]').disabled && wallpaperFile.accept.includes('video/webm')","实景时段和本地媒体入口");
     await shot("03-quick-popover-and-roleplay");
+    if(loupe)await require('./Glass30-Loupe.cjs').holdGroup({evaluate,call,wait,evidence},'#coastPhasePicker');
     await click("#wallpaperDialog .close-btn");
   }else{
     await shot("03-quick-popover-and-roleplay");
@@ -137,7 +144,10 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
     assert(settled.durations.every(ms=>ms<=260),JSON.stringify(settled));
     assert(settled.styles.length===2 && settled.styles.every(([transform,opacity])=>transform==="none" && opacity==="1"),JSON.stringify(settled));
   }
-  await shot("04-books-photos-polaroid");await click('[data-books-tab="diary"]');
+  await shot("04-books-photos-polaroid");
+  if(loupe)await require('./Glass30-Loupe.cjs')({click,wait,evaluate,call,evidence});
+  if(loupe)for(const selector of ['.nav-rail','#booksContent .archive-directory'])await require('./Glass30-Loupe.cjs').holdGroup({evaluate,call,wait,evidence},selector);
+  await click('[data-books-tab="diary"]');
   await wait("document.querySelector('.reading-card') && document.querySelector('.diary-card')","日记与共读短笺");
   await shot("05-books-diary-reading");
   await selectText("#booksContent .archive-directory","共读摘录");
@@ -149,7 +159,8 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
   await click('[data-growth-tab="persona"]');await wait("document.querySelectorAll('.persona-card').length===3","三章画像");
   if(boreal)await checkArchiveFrost();
   await wait("!document.querySelector('.toast.show')","定位反馈淡出");
-  await click('[data-nav="chat"]');await click("#headerModelPill");
+  await click('[data-nav="chat"]');
+  await click("#headerModelPill");
   await wait("document.querySelector('.desk-tabs button.active[aria-pressed=true]')?.dataset.section==='api'","模型快捷入口同步高亮");
   for(const section of ["behavior","api","memory","role"]){
     await click('[data-section="'+section+'"]');
@@ -157,4 +168,5 @@ module.exports=async function scenes({click,wait,evaluate,call,evidence,archive,
     await wait("(()=>{const a=document.querySelector('.desk-tabs .active').getBoundingClientRect(), b=document.querySelector('.desk-tabs>.glass-marker').getBoundingClientRect();return b.width>0 && Math.abs(a.y-b.y)<1 && Math.abs(a.x-b.x)<1})()","分区滑块到达选中按钮");
 
   }
+  if(loupe)await require('./Glass30-Loupe.cjs').holdGroup({evaluate,call,wait,evidence},'.desk-tabs');
 };

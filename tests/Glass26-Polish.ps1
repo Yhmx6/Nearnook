@@ -1,9 +1,10 @@
-﻿param([switch]$SeaGlass,[switch]$BorealTide)
+﻿param([switch]$SeaGlass,[switch]$BorealTide,[switch]$LiquidMagnifier)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
+if($LiquidMagnifier){$BorealTide=$true}
 if($BorealTide){$SeaGlass=$true}
-$edition=if($BorealTide){'v29'}elseif($SeaGlass){'v28'}else{'v26'}
-$evidence=if($BorealTide){Join-Path $root 'build/v29-boreal-tide'}elseif($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
+$edition=if($LiquidMagnifier){'v30'}elseif($BorealTide){'v29'}elseif($SeaGlass){'v28'}else{'v26'}
+$evidence=if($LiquidMagnifier){Join-Path $root 'build/v30-liquid-magnifier'}elseif($BorealTide){Join-Path $root 'build/v29-boreal-tide'}elseif($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
 $dataRoot=if($BorealTide){$evidence}else{[IO.Path]::GetTempPath()}
 $archive=Join-Path $dataRoot ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($archive)
@@ -62,6 +63,12 @@ try{
  [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,$captureWidth,$captureHeight,$true)
  & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port $edition $archive $evidence
  if($LASTEXITCODE){throw "WebView 场景验收失败，隔离目录 $archive"}
+ if($LiquidMagnifier){
+   [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,600,850,$true)
+   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v30-narrow $archive $evidence
+   if($LASTEXITCODE){throw '实际窄窗放大镜验收失败'}
+   [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,$captureWidth,$captureHeight,$true)
+ }
  $uia=[Windows.Automation.AutomationElement];$window=$uia::FromHandle($app.MainWindowHandle)
  $condition=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'OverviewMood')
  for($i=0;$i -lt 70;$i++){
@@ -85,14 +92,14 @@ try{
  }
  if($SeaGlass){
    Start-Sleep -Milliseconds 300
-   CaptureDesk $(if($BorealTide){'07-console-role-vibrant.png'}else{'07-console-role-unified.png'})
+   CaptureDesk $(if($LiquidMagnifier){'07-console-role-v30.png'}elseif($BorealTide){'07-console-role-vibrant.png'}else{'07-console-role-unified.png'})
    & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-api $archive $evidence
    if($LASTEXITCODE){throw '模型分区未打开'}
    $cond=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'ApiApply')
    for($i=0;$i -lt 60;$i++){$apply=$window.FindFirst([Windows.Automation.TreeScope]::Descendants,$cond);if($apply -and !$apply.Current.IsOffscreen){break};Start-Sleep -Milliseconds 100}
    if(!$apply -or $apply.Current.IsOffscreen){throw '模型设置未就绪'}
    Start-Sleep -Milliseconds 400
-   CaptureDesk $(if($BorealTide){'08-console-model-vibrant.png'}else{'08-console-model-and-behavior.png'})
+   CaptureDesk $(if($LiquidMagnifier){'08-console-model-v30.png'}elseif($BorealTide){'08-console-model-vibrant.png'}else{'08-console-model-and-behavior.png'})
    & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v28-video $archive $evidence
    if($LASTEXITCODE){throw '视频导入检查失败'}
    [void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){throw '保存后未退出'}

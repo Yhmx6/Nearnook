@@ -205,9 +205,9 @@ namespace WhaleChat
             Grid.SetRow(host,deskDocked?0:1);
             Grid.SetRowSpan(host,side?2:1);
             host.Height=deskDocked && !side?102:double.NaN;
-            host.Width=side?226:double.NaN;
+            host.Width=side?234:double.NaN;
             host.HorizontalAlignment=side?HorizontalAlignment.Left:HorizontalAlignment.Stretch;
-            shell.Margin=caption.Margin=new Thickness(side?226:0,0,0,0);
+            shell.Margin=caption.Margin=new Thickness(side?234:0,0,0,0);
             caption.Visibility=side?Visibility.Visible:Visibility.Collapsed;
             Get<Button>("ReturnToGlass").Visibility=deskDocked?Visibility.Collapsed:Visibility.Visible;
             SyncGlassViewport();

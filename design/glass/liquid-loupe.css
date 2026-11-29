@@ -1,0 +1,20 @@
+/* Keep the native hit targets; only the decorative droplet leaves the track. */
+.glass-group,.glass-group>.glass-marker{overflow:visible!important;clip-path:none!important}
+.glass-group>.glass-marker,html:root #appWindow .glass-group>.glass-marker{display:block!important;position:absolute;left:0;top:0;pointer-events:none;z-index:0;background:var(--wc-bead)!important;transition:background 110ms,box-shadow 110ms;backdrop-filter:blur(3px) saturate(1.5);box-shadow:inset 0 1px 0 #ffffffaa,0 6px 16px -6px #4078c848!important}
+.glass-group>button{position:relative;z-index:1}
+.glass-group.wc-segmented::before{content:none!important;display:none!important}
+html:root .glass-group[data-magnifying=true]>.glass-marker,html:root #appWindow .glass-group[data-magnifying=true]>.glass-marker{z-index:2;background:radial-gradient(120% 120% at 30% 22%,rgba(255,255,255,.38),rgba(210,236,255,.10) 60%,rgba(186,214,255,.22))!important;backdrop-filter:var(--wc-optics,blur(.5px) saturate(1.75))!important;box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -2px 5px rgba(84,168,255,.48),0 12px 28px -4px rgba(28,82,168,.38)!important}
+.wc-loupe-viewport{position:absolute;inset:-18px;pointer-events:none!important;z-index:3;overflow:hidden;opacity:0;backdrop-filter:blur(5px);background:rgb(240 249 255 / .24)}
+.wc-loupe-clone{position:absolute;left:18px;top:18px;pointer-events:none!important}
+.wc-loupe-clone *{pointer-events:none!important}
+.wc-loupe-clone button::before,.wc-loupe-clone button::after{content:none!important;display:none!important}
+.wc-loupe-clone button{opacity:1!important;filter:none!important;text-shadow:none!important}
+html:root .glass-group>button:is(:hover,:active),html:root #appWindow .glass-group>button:is(:hover,:active):not(:disabled){transform:none!important}
+.glass-group:not([data-magnifying])>button:is(.active,[aria-pressed=true],[aria-selected=true])>:is(svg,span){scale:1.05}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) .wc-loupe-viewport{background:rgb(19 36 60 / .55)}
+@media(prefers-reduced-motion:reduce){.wc-loupe-viewport{display:none!important}.glass-group>.glass-marker{transition:none!important}.glass-group>button>*{scale:1!important}}
+html[data-motion=reduced] .wc-loupe-viewport{display:none!important}
+html[data-motion=reduced] .glass-group>.glass-marker{transition:none!important}
+html[data-motion=reduced] .glass-group>button>*{scale:1!important}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){.wc-loupe-viewport{display:none!important}html:root .glass-group>.glass-marker,html:root #appWindow .glass-group>.glass-marker{backdrop-filter:none!important;background:var(--wc-bead)!important}}
+@media(forced-colors:active){html:root .glass-group>.glass-marker,html:root #appWindow .glass-group>.glass-marker{background:Canvas!important;border:1px solid Highlight!important}}

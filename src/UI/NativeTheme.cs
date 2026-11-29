@@ -191,6 +191,15 @@ namespace WhaleChat
                 if(source==null)continue;
                 var brush=source.Clone();
                 brush.Opacity=1-(key=="SheetFilm"?.36:.58)*material.Transparency/100.0;
+                // Keep one continuous reading film over wet rocks after resizing.
+                // Multiplying two low alpha values left model-help text below AA.
+                if(key=="SheetFilm" && brush is GradientBrush sheet){
+                    brush.Opacity=1;
+                    byte floor=(byte)Math.Round(255*(.84-.08*material.Transparency/100.0));
+                    foreach(var stop in sheet.GradientStops){
+                        var color=stop.Color;color.A=Math.Max(color.A,floor);stop.Color=color;
+                    }
+                }
                 window.Resources[key]=brush;
             }
         }

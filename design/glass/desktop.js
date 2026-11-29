@@ -204,7 +204,7 @@
       surface.glass?.update({...optics,chroma:surface.mode==="backdrop"?0:optics.chroma});
       surface.update();
     }
-    bubbleGlass.invalidate();
+    // Message bubbles now use the continuous native optical preset.
     post("optics",(globalOptics.radius ?? -1)+","+opts.specular);
     syncShellLens();
     requestAnimationFrame(alignOverlays);
@@ -502,8 +502,10 @@
     // Encoding once here keeps the WebView bridge idle while the editor is open.
     const motionId=document.documentElement.dataset.wallMotion;
     const css=motionId || chatScene.style.getPropertyValue("--wallpaper-image").trim();
-    if(css===sentWallpaper)return;
-    sentWallpaper=css;
+    const sceneBox=shellScene.getBoundingClientRect();
+    const frameKey=[css,Math.round(sceneBox.width),Math.round(sceneBox.height),document.documentElement.dataset.sceneTone].join('|');
+    if(frameKey===sentWallpaper)return;
+    sentWallpaper=frameKey;
     const match=/^url\(["']?(data:image\/[\w+.-]+;base64,[\w+/=]+|https:\/\/media\.whalechat\.test\/[a-f0-9]{64}\.jpg)["']?\)$/.exec(css);
     post("deskWallpaper",motionId ? window.whaleWallMotion.snapshot() : match?match[1]:"");
   }
@@ -685,7 +687,11 @@
       case "deskLayout":
         document.documentElement.classList.toggle("desk-side",data.side);
         appWindow.parentElement.style.setProperty("--desk-full-width",data.width+"px");
-        appWindow.parentElement.style.setProperty("--desk-full-height",data.height+"px");break;
+        appWindow.parentElement.style.setProperty("--desk-full-height",data.height+"px");
+        // Reframe the shared still after the host's new geometry reaches the canvas.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          if(document.documentElement.classList.contains('desk-docked'))syncDeskWallpaper();
+        }));break;
       case "deskSection": syncDeskHeader(data.section,data.revision);break;
       case "notice": showToast(data.text); break;
     }

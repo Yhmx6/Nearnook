@@ -1,15 +1,16 @@
-/* Native Chromium backdrop lenses. The SVG only samples the compositor's
-   SourceGraphic. Photographs, canvases and text are never copied into a lens. */
+/* Native Chromium backdrop lenses sample the compositor's SourceGraphic.
+   The independent liquid-loupe foreground mirrors only button labels/icons. */
 (() => {
   'use strict';
   const ns = 'http://www.w3.org/2000/svg';
   const presets = {
     // Optical depth and uniform pre-refraction blur (CSS px), saturation.
     stage:[19,9.5,1.45], card:[16,6.5,1.48], droplet:[13,3,1.56],
-    pill:[8,3,1.48], lens:[29,1.2,1.62]
+    pill:[8,3,1.48], lens:[29,1.2,1.62], bubble:[9,14,1.62], magnifier:[32,.45,1.75]
   };
   const defaults = {
-    '.wc-stage-sheet':'stage', '.wc-card,.wc-bubble,.wc-topbar,.wc-composer':'card',
+    '.wc-stage-sheet':'stage', '.wc-card,.wc-topbar,.wc-composer':'card',
+    '.wc-bubble,.msg-bubble':'bubble', '.glass-group>.glass-marker':'magnifier',
     '.wc-popover,.wc-popover-surface,.wc-control-surface':'droplet',
     '.wc-btn--secondary,.wc-pill':'pill', '.wc-segmented,.wc-switch':'droplet'
   };
@@ -31,7 +32,7 @@
   // Each inward contour is a p=3.6 rounded rectangle. Shrinking the
   // corner radius with the contour avoids the diagonal normal jump of an
   // ordinary box-distance field beyond the centre of a small corner.
-  function displacement(w,h,radii,band) {
+  function displacement(w,h,radii,band,preset,depth) {
     const canvas=document.createElement('canvas');
     const density=Math.min(1,1400/w,1000/h);
     canvas.width=Math.ceil(w*density); canvas.height=Math.ceil(h*density);
@@ -66,14 +67,22 @@
         }
         if(inside>=band || inside<=-1.5) continue;
         const u=Math.max(0,inside)/band;
-        const profile=(1-u)**2.8*(1+.8*u);
+        const profile=preset==='bubble' ? (1-u)**2.2 : (1-u)**2.8*(1+.8*u);
         const t=Math.min(1,Math.max(0,-inside/1.5));
         const coverage=1-t*t*t*(10+t*(-15+6*t));
         const travel=profile*deflection*coverage;
         const i=4*(y*canvas.width+x);
         // A convex lens samples towards its centre, not across its own rim.
-        data[i]=128-127*nx*Math.sign(px)*travel;
-        data[i+1]=128-127*ny*Math.sign(py)*travel;
+        if(preset==='magnifier') {
+          // Full convex barrel: a 1.36x centre with extra curvature at the meniscus.
+          const rx=px/(w/2), ry=py/(h/2), radial=Math.max(Math.abs(rx),Math.abs(ry));
+          const bend=(1-1/1.36)*(1+.22*radial**4)*coverage;
+          data[i]=128-127*Math.max(-1,Math.min(1,px*bend/depth));
+          data[i+1]=128-127*Math.max(-1,Math.min(1,py*bend/depth));
+        } else {
+          data[i]=128-127*nx*Math.sign(px)*travel;
+          data[i+1]=128-127*ny*Math.sign(py)*travel;
+        }
       }
     }
     ctx.putImageData(pixels,0,0);
@@ -83,8 +92,8 @@
     const [opticalDepth,frost,saturation]=presets[preset];
     const half=Math.min(w,h)/2;
     const band=preset==='card' || preset==='stage' ? Math.min(46,.9*half) : half;
-    const depth=Math.min(opticalDepth,.52*band);
-    const url=displacement(w,h,radii,band), img=new Image();
+    const depth=preset==='magnifier' ? Math.max(w,h)*.22 : Math.min(opticalDepth,.52*band);
+    const url=displacement(w,h,radii,band,preset,depth), img=new Image();
     img.src=url;
     await img.decode();
     const filter=svg('filter',{id:entry.id,filterUnits:'userSpaceOnUse',primitiveUnits:'userSpaceOnUse',
@@ -94,7 +103,7 @@
     svg('feGaussianBlur',{in:'SourceGraphic',stdDeviation:frost,edgeMode:'duplicate',result:'softScene'},filter);
     for (const [i,channel] of ['red','green','blue'].entries()) {
       svg('feDisplacementMap',{in:'softScene',in2:'normal',xChannelSelector:'R',yChannelSelector:'G',
-        scale:2*depth*[.88,1,1.14][i],result:'bent'},filter);
+        scale:2*depth*(preset==='magnifier'?[.76,1,1.26]:[.88,1,1.14])[i],result:'bent'},filter);
       const values=new Array(20).fill(0); values[i*6]=1; values[19]=1;
       svg('feColorMatrix',{in:'bent',type:'matrix',values:values.join(' '),result:channel},filter);
     }
@@ -160,6 +169,7 @@
   }
   const resize=new ResizeObserver(entries=>entries.forEach(e=>enqueue(e.target)));
   function track(el) {
+    if(el.closest('.wc-loupe-viewport')) return;
     if(mounted.has(el)) { enqueue(el); return; }
     if(!el.dataset.wcGlass) el.dataset.wcGlass=Object.entries(defaults).find(([s])=>el.matches(s))[1];
     mounted.set(el,{entry:null}); resize.observe(el); enqueue(el);

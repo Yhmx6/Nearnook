@@ -107,7 +107,7 @@ html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.desk-tab
 
 
 :root {
-  --rail-film:linear-gradient(165deg,rgba(244,251,255,.52),rgba(220,235,252,.38));
+  --rail-film:linear-gradient(165deg,rgba(244,251,255,.64),rgba(220,235,252,.66));
   --index-film:linear-gradient(160deg,rgba(242,249,255,.46),rgba(224,239,252,.28));
   --header-film:linear-gradient(180deg,rgba(244,250,255,.52),rgba(234,244,255,.28) 76%,rgba(234,244,255,.04));
   --caption-halo:0 1px 3px rgba(255,255,255,.88);
@@ -146,7 +146,7 @@ html:root #appWindow :is(.chat-header,.subview-header,.compact-nav,.chat-filter-
   backdrop-filter:var(--archive-frost,blur(22px) saturate(168%))!important;
 }
 @media (prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){
-  #appWindow .composer-card,#appWindow #messageList .msg-row .msg-bubble{
+  #appWindow .composer-card{
     backdrop-filter:blur(18px) saturate(165%) var(--wc-optics,brightness(1))!important;
   }
 }
@@ -184,8 +184,8 @@ html:root #appWindow :is(.chat-header,.subview-header,.compact-nav,.chat-filter-
     :is(#wallpaperDialog,#avatarProfileDialog)[open],#modalBackdrop.open>#modalSheet,:is(#quickCompanionPopover,#attachmentChoices):not([hidden]){animation:wcMistBloom 220ms cubic-bezier(.22,1.18,.36,1)}
     :is(.rail-item,.rail-avatar-btn,.seg-btn,.archive-directory button,.msg-source,.desktop-text-action,#headerModelPill,.composer-toolbar button,#quickCompanionPopover button,.wall-option,.wc-btn,button.wc-pill){
       transition:transform 220ms var(--rebound),background-color 160ms,box-shadow 180ms,color 150ms;
-      &:hover:not(:disabled){transform:translateY(-1px) scale(1.02)!important}
-      &:active:not(:disabled){transform:translateY(.5px) scale(.95)!important}
+      &:hover:not(:disabled,.glass-group>button){transform:translateY(-1px) scale(1.02)!important}
+      &:active:not(:disabled,.glass-group>button){transform:translateY(.5px) scale(.95)!important}
     }
     #sendBtn:hover:not(:disabled){transform:scale(1.07)!important;box-shadow:0 4px 16px #5886da88}
     #sendBtn:active:not(:disabled){transform:scale(.91)!important}
@@ -206,9 +206,6 @@ html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .msg-meta::b
   content:"";position:absolute;inset:-2px -4px;z-index:-1;pointer-events:none;border-radius:999px;
   background:rgba(246,251,255,.62);filter:blur(3px);
 }
-html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row.user .msg-bubble{
-  background-color:rgba(13,25,46,.56)!important;
-}
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .nav-rail>.glass-marker{
   background:linear-gradient(145deg,rgba(55,88,125,.64),rgba(29,49,80,.48))!important;
 }
@@ -219,14 +216,11 @@ html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .nav-rail{
 html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(#futurePartnersToggle,#chatHeaderSub){
   color:var(--wc-ink-1)!important;
 }
-html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.composer-card,.msg-bubble){
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .composer-card{
   background-color:rgba(246,250,255,.24)!important;
 }
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.nav-rail,.index-pane,.chat-header,.composer-card){
   background-color:rgba(10,22,43,.36)!important;
-}
-html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .msg-row .msg-bubble{
-  background-color:rgba(13,25,46,.50)!important;
 }
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .rail-item.active>.lg-surface {visibility:hidden}
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.msg-meta,.date-divider)::before{
@@ -242,12 +236,50 @@ html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .rail-label,
 html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .bubble-text:not(:empty){
   position:relative;isolation:isolate;color:var(--wc-ink-1)!important;
 }
-html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.rail-label,.bubble-text:not(:empty))::before{
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .rail-label::before{
   content:"";position:absolute;inset:-3px -5px;border-radius:inherit;z-index:-1;pointer-events:none;
   background:rgb(12 24 44 / .42);filter:blur(3px);
 }
 @media(prefers-reduced-motion:no-preference) and (forced-colors:none){
-  html:not([data-motion=reduced]) #appWindow :is(.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item,.msg-bubble):hover{
+  html:not([data-motion=reduced]) #appWindow :is(.photo-card,.diary-card,.reading-card,.persona-card,.timeline-item):hover{
     box-shadow:var(--wc-shoulder),0 12px 26px -10px #486cb553!important;
   }
 }
+
+/* v30: spatial islands, alpha-feathered sky mist, one continuous dewdrop. */
+/* The docked WebView is only 234px wide even when the WPF window is wide. */
+html.desk-docked.desk-side #appWindow .nav-rail{margin:10px 0 10px 10px;height:calc(100% - 20px);width:60px;flex:0 0 60px;border-radius:26px;padding:12px 6px;background:var(--rail-film)!important;box-shadow:0 12px 30px -12px rgba(14,36,68,.22),inset 0 1px 0 rgba(255,255,255,.68)!important}
+html.desk-docked.desk-side #appWindow .desk-sections{inset:10px 8px 10px 78px;height:auto;border-radius:24px;background:var(--index-film)!important;box-shadow:0 12px 28px -14px rgba(14,36,68,.18),inset 0 1px 0 rgba(255,255,255,.62)!important;padding:18px 8px;overflow:visible}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .index-excerpt{color:var(--wc-ink-1)!important}
+html:not([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .photo-card .photo-card-title{color:var(--wc-ink-1)!important}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #threadSelection{background:linear-gradient(145deg,rgba(33,58,90,.82),rgba(24,42,68,.72))!important}
+html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #chatHeaderBadge{background:linear-gradient(145deg,rgba(33,58,90,.82),rgba(24,42,68,.72))!important;color:#f2f6fc!important}
+html[data-scene-tone=dusk]{--index-film:linear-gradient(160deg,rgba(22,38,64,.76),rgba(16,28,48,.64))}
+@media(min-width:761px){
+  html:root #appWindow .nav-rail,html.desk-docked.desk-side #appWindow .nav-rail{
+    margin:10px 0 10px 10px;height:calc(100% - 20px);width:60px;flex:0 0 60px;border-radius:26px;padding:12px 6px;
+    background:var(--rail-film)!important;backdrop-filter:blur(22px) saturate(170%);
+    box-shadow:0 12px 30px -12px rgba(14,36,68,.22),inset 0 1px 0 rgba(255,255,255,.68)!important;
+  }
+  html:root #appWindow .index-pane{margin:10px 0 10px 8px;height:calc(100% - 20px);width:242px;flex:0 0 242px;border-radius:26px;overflow:hidden;background:var(--index-film)!important;box-shadow:0 12px 30px -12px rgba(14,36,68,.22),inset 0 1px 0 rgba(255,255,255,.68)!important}
+  html.desk-docked.desk-side #appWindow .desk-sections{inset:10px 8px 10px 78px;height:auto;border-radius:24px;background:var(--index-film)!important;box-shadow:0 12px 28px -14px rgba(14,36,68,.18),inset 0 1px 0 rgba(255,255,255,.62)!important;padding:18px 8px;overflow:visible}
+  html:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow :is(.nav-rail,.index-pane){box-shadow:0 14px 32px -12px rgba(2,8,20,.52),inset 0 1px 0 rgba(206,230,255,.24)!important}
+}
+html:root #appWindow :is(.chat-header,.subview-header){position:relative;z-index:4;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important;overflow:visible}
+html:root #appWindow :is(.chat-header,.subview-header)::before{content:"";position:absolute;inset:0 0 -34px 0;z-index:-1;pointer-events:none;background:var(--header-film);backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%);-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 38%,rgba(0,0,0,.38) 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.92) 38%,rgba(0,0,0,.38) 72%,transparent 100%)}
+html:root #appWindow .desktop-text-action{padding:6px 14px;height:30px;backdrop-filter:blur(16px) saturate(165%);background:var(--wc-crystal);box-shadow:0 6px 18px -6px rgba(16,40,72,.22),inset 0 1px 0 rgba(255,255,255,.78);border:0}
+html:root #appWindow #messageList .msg-row .msg-bubble{
+  backdrop-filter:var(--wc-optics,blur(16px) saturate(162%))!important;
+  background:radial-gradient(135% 160% at 22% 15%,rgba(255,255,255,.62) 0%,rgba(242,249,255,.46) 56%,rgba(232,243,255,.50) 100%)!important;
+  box-shadow:inset 0 1px .5px rgba(255,255,255,.78),0 8px 22px -10px rgba(18,44,76,.16)!important;
+}
+html:root #appWindow #messageList .msg-row.user .msg-bubble{background:radial-gradient(135% 160% at 25% 16%,rgba(196,232,255,.64) 0%,rgba(170,206,252,.50) 56%,rgba(186,184,252,.46) 100%)!important;box-shadow:inset 0 1px .5px rgba(255,255,255,.80),0 8px 22px -10px rgba(42,86,156,.20)!important}
+html:root #appWindow #messageList .msg-bubble::after,html:root #appWindow #messageList .bubble-text::before{content:none!important;display:none!important}
+html:root #appWindow #messageList .msg-bubble::before{content:"";display:block;position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.80),rgba(225,241,255,.12) 48%,rgba(195,217,255,.44));mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row .msg-bubble{background:radial-gradient(135% 160% at 22% 15%,rgba(24,42,70,.56),rgba(17,31,54,.64) 56%,rgba(20,36,62,.60))!important;box-shadow:inset 0 1px .5px rgba(210,230,255,.30),0 8px 22px -10px rgba(2,8,20,.30)!important}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #messageList .msg-row.user .msg-bubble{background:radial-gradient(135% 160% at 25% 16%,rgba(48,88,142,.58),rgba(43,60,110,.58) 56%,rgba(68,72,142,.50))!important}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active){
+  html:root #appWindow :is(.chat-header,.subview-header)::before{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--wc-stage);mask-image:none;-webkit-mask-image:none;bottom:0}
+  html:root #appWindow #messageList .msg-row .msg-bubble,html:root #appWindow .desktop-text-action{backdrop-filter:none!important;background:var(--wc-stage)!important}
+}
+@media(forced-colors:active){html:root #appWindow #messageList .msg-row .msg-bubble{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}html:root #appWindow #messageList .msg-bubble::before{display:none}}

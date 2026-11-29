@@ -250,7 +250,6 @@
     renderers[active].paint(ctx, width, height, clock);
     drawRim();
     if (!root.hasAttribute('data-chat-scrolling')) refreshCopies();
-    window.whaleBubbleGlass?.request();
   }
   function paused() {
     return root.classList.contains('desktop-minimized') || document.hidden || calm.matches || solid.matches || root.dataset.motion === 'reduced' || root.classList.contains('desk-docked');
@@ -326,6 +325,7 @@
   window.whaleWallMotion = {
     select, align, release, setShellOptics, refreshCopies, poster: makePoster,
     snapshot() {
+      resize();
       if (!active || !width || !height) return '';
       const still = document.createElement('canvas');
       const scale = Math.min(1, 1400 / canvas.width, 1050 / canvas.height);

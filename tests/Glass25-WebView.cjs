@@ -21,6 +21,7 @@ async function run() {
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve,reject) => { socket.onopen=resolve; socket.onerror=reject; });
   const pending = new Map();
+  socket.onclose=()=>{for(const cb of pending.values())cb({error:{message:'WebView2 CDP connection closed before response'}});pending.clear();};
   let id = 0;
   socket.onmessage = ({data}) => {
     const message=JSON.parse(data), callback=pending.get(message.id);
@@ -57,10 +58,21 @@ async function run() {
       fs.writeFileSync(path.join(archive,"finish"),"ok");
       await wait("!document.querySelector('.typing-row') && messageList.innerText.includes('听见海风了')","回执替换等待气泡");
       assert(!fs.readFileSync(path.join(archive,"conversation.json"),"utf8").includes("潮潮潮潮"));
-    }else if(phase==="v28-api"){await click('[data-section="api"]');
+    }else if(phase==="v30-narrow"){
+      await click('[data-nav="chat"]');
+      await wait("!document.documentElement.classList.contains('desk-docked') && document.querySelector('.compact-nav-tabs').offsetWidth>0",'实际窄窗聊天');
+      await evaluate('WhaleOptics.ready()');await sleep(600);
+      await require('./Glass30-Loupe.cjs').holdGroup({evaluate,call,wait,evidence},'.compact-nav-tabs');
+      await evaluate('WhaleOptics.ready()');await sleep(350);
+      const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(evidence,'chat-narrow-v30.png'),Buffer.from(shot.data,'base64'));
+      assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'));
+      await click('[data-nav="desk"]');await click('[data-section="role"]');
+    }else if(phase==="v28-api"){
+      await click('[data-section="api"]');
+      await wait("(()=>{const g=document.querySelector('.desk-tabs'),v=g?.querySelector('.wc-loupe-viewport');return g&&!g.dataset.magnifying&&(!v||+getComputedStyle(v).opacity===0)})()",'模型标签水滴静止');
     }else if(phase==="v28-video"||phase==="v28-restart"){await require("./Glass28-Video.cjs")({phase,click,wait,evaluate});
-    }else if(phase==="v26"||phase==="v28"||phase==="v29"){
-      await require("./Glass26-Scenes.cjs")({click,wait,evaluate,call,evidence,archive,seaGlass:phase!=="v26",boreal:phase==="v29"});
+    }else if(phase==="v26"||phase==="v28"||phase==="v29"||phase==="v30"){
+      await require("./Glass26-Scenes.cjs")({click,wait,evaluate,call,evidence,archive,seaGlass:phase!=="v26",boreal:phase==="v29"||phase==="v30",loupe:phase==="v30"});
     }else if(phase==="pick"){
       assert(await evaluate("Object.values(threads).filter(t=>t!==threads.whale).every(t=>t.messages.length===0) && Array.from(document.querySelectorAll('.index-card:not([data-thread=whale])')).every(row=>row.querySelector('.index-excerpt').textContent==='预览中 · 尚未接入会话' && !row.querySelector('.index-time').textContent)"));
       assert(await evaluate("['desktop.js','desktop.css','motion-wallpapers.js'].every(f=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/'+f)))"));
@@ -96,14 +108,15 @@ async function run() {
         await wait("document.documentElement.dataset.wallMotion==="+JSON.stringify(theme)+" && !!document.querySelector('.wall-motion-scene')", "动态壁纸 "+theme);
       }
       assert(await evaluate("Promise.all(['Whale Sarasa','Whale WenKai'].map(f=>document.fonts.load('16px '+JSON.stringify(f)))).then(sets=>sets.every(s=>s.length>0 && s[0].status==='loaded'))"));
-      await wait("!!document.querySelector('canvas.bubble-refraction') || matchMedia('(prefers-reduced-motion: reduce)').matches","气泡折射层");
+      await wait("[...document.querySelectorAll('.msg-bubble')].some(e=>getComputedStyle(e).backdropFilter.includes('url(')) || matchMedia('(prefers-reduced-transparency:reduce),(forced-colors:active)').matches","单层气泡折射");
+      assert.equal(await evaluate("document.querySelectorAll('.msg-bubble canvas.bubble-refraction').length"),0);
       const shot=await call("Page.captureScreenshot",{format:"png"});
       fs.writeFileSync(path.join(evidence,"glass25-desktop.png"),Buffer.from(shot.data,"base64"));
     }else throw Error("未知阶段");
     assert.deepEqual(await evaluate("window.glassTestErrors"),[]);
     console.log("PASS WebView2 "+phase);
   }catch(error){
-    console.error(await evaluate("({phase:state.activeNav,active:activeThread.id,attachments:activeThread.attachments.length,notice:sendStatusText.textContent,tray:attachmentTray.innerHTML.slice(0,180),errors:window.glassTestErrors})"));
+    if(socket.readyState===WebSocket.OPEN)console.error(await evaluate("({phase:state.activeNav,active:activeThread.id,attachments:activeThread.attachments.length,notice:sendStatusText.textContent,tray:attachmentTray.innerHTML.slice(0,180),errors:window.glassTestErrors})"));
     throw error;
   }finally{socket.close();}
 }
