@@ -24,31 +24,27 @@
    if(u_mode>.5){c=vec2(mix(192.,450.,clamp((u_center.y-154.)/118.,0.,1.)),165.+u_cross);c2=vec2(466.,165.);b2=vec2(86.,40.);r2=40.;gap=c2.x-86.-(c.x+108.);}
    float strength=u_pull*9.5*(1.-smoothstep(3.,38.,gap))*smoothstep(-14.,2.,gap);
    if(u_mode<.5){float g=exp(-pow((p.x-c.x)/46.,2.));p1.y-=strength*g*smoothstep(-10.,12.,p.y-c.y);p2.y+=strength*g;
-     float dx=abs(p.x-c.x);p2.y-=sin(dx*.045-u_time*4.8)*exp(-dx*.0058)*u_wave;
+     float xRel=p.x-c.x,rx=sqrt(xRel*xRel+52.*52.)-52.;p2.y-=sin(rx*.042-u_time*4.6)*exp(-rx*.0052)*u_wave;
    }else{float g=exp(-pow((p.y-c.y)/28.,2.));p1.x-=strength*g*smoothstep(-14.,20.,p.x-c.x);p2.x+=strength*g;}
    return smin(rounded(p1-c,vec2(108.,26.),26.),rounded(p2-c2,b2,r2),22.*u_viscosity);
  }
  float dome(float d){float b=clamp(-d/22.,0.,1.);return sqrt(max(0.,1.-(1.-b)*(1.-b)));}
- vec3 background(vec2 uv){vec2 f=vec2(1.);float a=720./330.,b=u_image.x/u_image.y;if(b>a)f.x=a/b;else f.y=b/a;return texture(u_bg,clamp((uv-.5)*f+.5,0.,1.)).rgb;}
+ vec3 background(vec2 uv,float footprint){vec2 f=vec2(1.);float a=720./330.,b=u_image.x/u_image.y;if(b>a)f.x=a/b;else f.y=b/a;return texture(u_bg,clamp((uv-.5)*f+.5,0.,1.),footprint).rgb;}
+ vec3 background(vec2 uv){return background(uv,0.);}
  void main(){
    vec2 uv=vec2(gl_FragCoord.x/u_res.x,1.-gl_FragCoord.y/u_res.y),p=uv*vec2(720.,330.);
    float d=field(p);if(u_debug>1.5){color=vec4(background(uv),1.);return;}if(u_debug>.5){color=vec4(d<0.?1.:0.,clamp(.5+d/128.,0.,1.),0.,1.);return;}
    vec3 base=background(uv);float cover=1.-smoothstep(-.75,.75,d);
    if(d>2.){color=vec4(base*(1.-.06*exp(-d/5.)),1.);return;}
-   float z=dome(d),eps=.65;
-   vec3 n=normalize(vec3(-(dome(field(p+vec2(eps,0.)))-z)*18./eps,-(dome(field(p+vec2(0.,eps)))-z)*18./eps,1.));
-   float caustic=0.;
-   if(d<0.&&u_wave>.02){
-     vec2 origin=u_mode<.5?vec2(u_center.x,224.):vec2(466.,165.);
-     vec2 radial=p-origin;float rWave=length(radial),bandX=rWave-(50.+u_time*48.);
-     float band=exp(-pow(bandX/20.4,2.)); // 34px full width at half maximum.
-     vec2 waveNormal=radial/max(rWave,1.)*sin(bandX/20.4)*band*u_wave*.13;
-     n=normalize(vec3(n.xy+waveNormal,n.z));caustic=band*u_wave*.065;
-   }
-   vec2 bend=n.xy*.048;vec3 refracted=vec3(background(uv+bend+n.xy*.0025).r,background(uv+bend).g,background(uv+bend-n.xy*.0025).b);
+   float z=dome(d),eps=1.;
+   float nx=-(dome(field(p+vec2(eps,0.)))-dome(field(p-vec2(eps,0.))))*9./eps;
+   float ny=-(dome(field(p+vec2(0.,eps)))-dome(field(p-vec2(0.,eps))))*9./eps;
+   vec3 n=normalize(vec3(nx,ny,1.));
+   // Integrate a two-pixel optical footprint instead of amplifying fine photographic noise at the bevel.
+   vec2 bend=n.xy*.048;vec3 refracted=vec3(background(uv+bend+n.xy*.0025,1.).r,background(uv+bend,1.).g,background(uv+bend-n.xy*.0025,1.).b);
    float fresnel=smoothstep(-2.4,-.4,d),light=pow(max(dot(n,normalize(vec3(-.45,-.65,.6))),0.),22.);
    float contact=max(n.y,0.)*(1.-z)*.15;
-   vec3 water=refracted*(.98-contact)+vec3(.014,.024,.03)+fresnel*(.13+.25*max(-n.y,0.))+light*.65+caustic*vec3(.88,.97,1.);
+   vec3 water=refracted*(.98-contact)+vec3(.014,.024,.03)+fresnel*(.13+.25*max(-n.y,0.))+light*.65;
    color=vec4(mix(base,clamp(water,0.,1.),cover),1.);
  }`;
  const image=new Image();let imageReady=false,main,frame=0,last=0,elapsed=0,playing=false,drag=null,serial=0;
@@ -58,7 +54,7 @@
    let cx=s.x,cy=s.y,x1=x,y1=y,x2=x,y2=y,c2x=360,c2y=344,bx=331.2,by=120,r=24,gap=BORDER-(cy+26);
    if(s.mode==='B'){cx=192+258*clamp((cy-154)/118);cy=165+(s.cross||0);c2x=466;c2y=165;bx=86;by=40;r=40;gap=c2x-bx-(cx+108);}
    const strength=s.pull*9.5*(1-smooth(3,38,gap))*smooth(-14,2,gap);
-   if(s.mode==='A'){const g=Math.exp(-(((x-cx)/46)**2));y1-=strength*g*smooth(-10,12,y-cy);y2+=strength*g;const dx=Math.abs(x-cx);y2-=Math.sin(dx*.045-s.time*4.8)*Math.exp(-dx*.0058)*s.wave;}
+   if(s.mode==='A'){const g=Math.exp(-(((x-cx)/46)**2));y1-=strength*g*smooth(-10,12,y-cy);y2+=strength*g;const xRel=x-cx,rx=Math.hypot(xRel,52)-52;y2-=Math.sin(rx*.042-s.time*4.6)*Math.exp(-rx*.0052)*s.wave;}
    else {const g=Math.exp(-(((y-cy)/28)**2));x1-=strength*g*smooth(-14,20,x-cx);x2+=strength*g;}
    const a=rounded(x1-cx,y1-cy,108,26,26),b=rounded(x2-c2x,y2-c2y,bx,by,r),k=22*s.viscosity,h=clamp(.5+.5*(b-a)/k);
    return b+(a-b)*h-k*h*(1-h);
@@ -71,7 +67,8 @@
      const shader=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;};
      const vs=shader(gl.VERTEX_SHADER,vertex),fs=shader(gl.FRAGMENT_SHADER,fragment);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
      gl.useProgram(program);for(const name of ['bg','res','center','image','pull','viscosity','wave','time','mode','debug','cross'])uniforms[name]=gl.getUniformLocation(program,'u_'+name);
-     texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);gl.uniform1i(uniforms.bg,0);gl.uniform2f(uniforms.image,image.width,image.height);
+     // Refraction locally minifies the coastal photo; mipmaps avoid high-frequency texture aliasing.
+     texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);gl.generateMipmap(gl.TEXTURE_2D);gl.uniform1i(uniforms.bg,0);gl.uniform2f(uniforms.image,image.width,image.height);
    }else ctx=canvas.getContext('2d',{alpha:false});
    // Keep moving water at one sample per CSS pixel; typography stays native DOM.
    // Frozen views and CPU fallback retain full high-DPI detail (up to 2x).
@@ -84,21 +81,27 @@
      for(let py=0;py<h;py++)for(let px=0;px<w;px++){
        const x=(px+.5)/w*W,y=(py+.5)/h*H,d=field(x,y,s),i=(py*w+px)*4,out=pixels.data;
        if(debug){out[i]=d<0?255:0;out[i+1]=clamp(.5+d/128)*255;out[i+2]=0;out[i+3]=255;continue;}
-       if(d>2||(d<-24&&s.wave<=.02)){for(let c=0;c<3;c++)out[i+c]=source[i+c]*(d>2?1-.06*Math.exp(-d/5):.98)+(d<-24?[.014,.024,.03][c]*255:0);out[i+3]=255;continue;}
-       const z=dome(d),dx=-(dome(field(x+.65,y,s))-z)*18/.65,dy=-(dome(field(x,y+.65,s))-z)*18/.65,norm=Math.hypot(dx,dy,1);
-       let nx=dx/norm,ny=dy/norm,nz=1/norm,caustic=0;
-       if(d<0&&s.wave>.02){const rx=x-(s.mode==='A'?s.x:466),ry=y-(s.mode==='A'?224:165),rWave=Math.hypot(rx,ry),bandX=rWave-(50+s.time*48),band=Math.exp(-((bandX/20.4)**2)),slope=Math.sin(bandX/20.4)*band*s.wave*.13;nx+=rx/Math.max(rWave,1)*slope;ny+=ry/Math.max(rWave,1)*slope;const length=Math.hypot(nx,ny,nz);nx/=length;ny/=length;nz/=length;caustic=band*s.wave*.065;}
+       if(d>2||d<-24){for(let c=0;c<3;c++)out[i+c]=source[i+c]*(d>2?1-.06*Math.exp(-d/5):.98)+(d<-24?[.014,.024,.03][c]*255:0);out[i+3]=255;continue;}
+       const z=dome(d),eps=1,dx=-(dome(field(x+eps,y,s))-dome(field(x-eps,y,s)))*9/eps,dy=-(dome(field(x,y+eps,s))-dome(field(x,y-eps,s)))*9/eps,norm=Math.hypot(dx,dy,1);
+       const nx=dx/norm,ny=dy/norm,nz=1/norm;
        const cover=1-smooth(-.75,.75,d),rim=smooth(-2.4,-.4,d),glint=Math.max(0,(-.45*nx-.65*ny+.6*nz)/Math.hypot(.45,.65,.6))**22,shadow=Math.max(ny,0)*(1-z)*.15;
-       for(let c=0;c<3;c++){const bend=.048+[.0025,0,-.0025][c],refract=sample(px+nx*bend*w,py+ny*bend*h,c)/255,water=clamp(refract*(.98-shadow)+[.014,.024,.03][c]+rim*(.13+.25*Math.max(-ny,0))+glint*.65+caustic*[.88,.97,1][c]);out[i+c]=source[i+c]*(1-cover)+water*255*cover;}out[i+3]=255;
+       for(let c=0;c<3;c++){const bend=.048+[.0025,0,-.0025][c],refract=sample(px+nx*bend*w,py+ny*bend*h,c)/255,water=clamp(refract*(.98-shadow)+[.014,.024,.03][c]+rim*(.13+.25*Math.max(-ny,0))+glint*.65);out[i+c]=source[i+c]*(1-cover)+water*255*cover;}out[i+3]=255;
      }ctx.putImageData(pixels,0,0);
    }
    function probe(s){draw(s,true);const w=canvas.width,h=canvas.height,data=new Uint8Array(w*h*4);if(gl)gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data);else data.set(ctx.getImageData(0,0,w,h).data);
      const inside=(x,y)=>{const px=Math.min(w-1,Math.floor(x/W*w)),py=Math.min(h-1,Math.floor(y/H*h));return data[((gl?h-1-py:py)*w+px)*4]>127;};
      const tips=[];for(const x of [210,300,360,420,510]){let top=H;for(let y=20;y<H;y+=.5)if(inside(x,y)){top=y;break;}tips.push(top);}
      const middle=(s.y+26+BORDER)/2;let neck=0;for(let x=240;x<=480;x++)if(inside(x,middle))neck++;
-     const proof={backend:status.backend,centerGapInside:inside(360,middle),neckWidth:neck,tops:tips,internalSeam:!inside(360,224),size:[w,h],glError:gl?gl.getError():0};draw(s);return proof;
+     const centerTops=[348,354,360,366,372].map(x=>{let lo=200,hi=245;for(let i=0;i<32;i++){const y=(lo+hi)/2;if(field(x,y,s)<0)hi=y;else lo=y;}return (lo+hi)/2;});
+     const proof={backend:status.backend,centerGapInside:inside(360,middle),neckWidth:neck,tops:tips,centerTops,internalSeam:!inside(360,224),size:[w,h],glError:gl?gl.getError():0};draw(s);return proof;
    }
-   function opticsProbe(s){if(!gl)return null;draw(s);const a=new Uint8Array(canvas.width*canvas.height*4),b=new Uint8Array(a.length);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,a);draw(s,2);gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,b);let changed=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)changed++;draw(s);return {changedPixels:changed,totalPixels:a.length/4};}
+   function opticsProbe(s){if(!gl)return null;draw(s);const w=canvas.width,h=canvas.height,a=new Uint8Array(w*h*4),b=new Uint8Array(a.length),calm=new Uint8Array(a.length);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);draw(s,2);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);let changed=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>30)changed++;
+     draw({...s,wave:0});gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,calm);
+     const pixel=(x,y)=>((h-1-Math.floor(y/H*h))*w+Math.floor(x/W*w))*4;
+     let centerMaxDelta=0,interiorMaxDelta=0;const centerSamples=[];
+     for(let y=226;y<=244;y++){const delta=[0,1,2].map(c=>Math.abs(a[pixel(359,y)+c]-a[pixel(361,y)+c]));centerSamples.push({y,delta,calmDelta:[0,1,2].map(c=>Math.abs(calm[pixel(359,y)+c]-calm[pixel(361,y)+c]))});centerMaxDelta=Math.max(centerMaxDelta,...delta);}
+     for(let y=260;y<=305;y++)for(let x=250;x<=470;x++)for(let c=0;c<3;c++)interiorMaxDelta=Math.max(interiorMaxDelta,Math.abs(a[pixel(x,y)+c]-calm[pixel(x,y)+c]));
+     draw(s);return {changedPixels:changed,totalPixels:a.length/4,centerMaxDelta,interiorMaxDelta,centerSamples,size:[w,h]};}
    return {canvas,status,draw,probe,opticsProbe,dispose(){if(gl){gl.deleteTexture(texture);gl.deleteProgram(program);gl.getExtension('WEBGL_lose_context')?.loseContext();}source=null;pixels=null;}};
  }
  function updateLabel(){const c=state.mode==='B'?{x:192+258*clamp((state.y-154)/118),y:165+(state.cross||0)}:{x:state.x,y:state.y};$('dropletLabel').style.left=(c.x/W*100)+'%';$('dropletLabel').style.top=(Math.min(279,c.y)/H*100)+'%';$('dropletLabel').textContent=state.text||$('bubbleWords').value;$('phaseLabel').textContent=state.previewWave&&state.wave>.02?'宽幅潮纹 · 慢放中':labels[state.step-1];$('physicsStage').dataset.phase=['approach','neck','arch','calm'][state.step-1];for(const b of document.querySelectorAll('[data-freeze]'))b.setAttribute('aria-pressed',String(+b.dataset.freeze===state.step));}

@@ -8,9 +8,14 @@ module.exports=async({ev,wait,check,shot,out,errors})=>{
  check(calm.tops.every(y=>Math.abs(y-224)<1.5),'probe(4) remains completely calm and flat');
  check(wave.glError===0&&Math.max(...wave.tops)-Math.min(...wave.tops)>2,'wide wave visibly deforms the merged rim');
  check(cpu.tops.every((y,i)=>Math.abs(y-wave.tops[i])<=1),'GLSL and high-DPI CPU wave contours agree within raster precision');
- const flatOptics=await g('w.WhaleGallery.opticsProbe(4)'),waveOptics=await g('w.WhaleGallery.opticsProbe(4,{wave:4.5,time:.5})');
- check(waveOptics.changedPixels>flatOptics.changedPixels+500,'broad interior caustic band refracts additional coastal pixels');
- const styles=await g(`(()=>{w.WhaleEffects.buttonRipple(w.document.querySelector('#rippleDemo'));w.WhaleEffects.pageWave(w.document.querySelector('#pageDemo'));w.WhaleEffects.bubbleSendRipple(w.document.querySelector('#demoBubble'));return ['.wc-ripple-clip .wc-water-ripple','.wc-page-wave .wc-water-ripple','.wc-bubble-halo'].map(s=>{const c=w.getComputedStyle(w.document.querySelector(s));return {duration:c.animationDuration,border:parseFloat(c.borderTopWidth)}})})()`);
+ const centerPhases=await g('[.2,.55,.9].map(time=>w.WhaleGallery.probe(4,{wave:5.5,time}))');
+ check(centerPhases.every(p=>Math.abs(p.centerTops[1]-p.centerTops[3])<=.6&&Math.abs(2*p.centerTops[2]-p.centerTops[1]-p.centerTops[3])<=.75),'three wave phases have symmetric smooth center crest and trough');
+ const flatOptics=await g('w.WhaleGallery.opticsProbe(4)'),waveOptics=await g('w.WhaleGallery.opticsProbe(4,{wave:5.5,time:.55})');
+ fs.writeFileSync(path.join(out,'smooth-wave-optics.json'),JSON.stringify({flatOptics,waveOptics},null,2));
+ check(waveOptics.centerMaxDelta<8,'WebGL center pixel step below 8 RGB levels: '+waveOptics.centerMaxDelta);
+ check(waveOptics.interiorMaxDelta===0,'deep interior matches calm water exactly: no circular additive halo');
+ const styles=await g(`(()=>{w.WhaleEffects.buttonRipple(w.document.querySelector('#rippleDemo'));w.WhaleEffects.pageWave(w.document.querySelector('#pageDemo'));w.WhaleEffects.bubbleSendRipple(w.document.querySelector('#demoBubble'));return ['.wc-ripple-clip .wc-water-ripple','.wc-page-wave .wc-water-ripple','.wc-bubble-halo'].map(s=>{const c=w.getComputedStyle(w.document.querySelector(s));return {duration:c.animationDuration,border:parseFloat(c.borderTopWidth),shadow:c.boxShadow,background:c.backgroundImage}})})()`);
+ check(styles.every(s=>s.shadow==='none'&&s.background==='none'),'all application ripple rings have no glow or radial fill');
  check(styles.map(s=>s.duration).join(',')==='0.82s,1.08s,0.88s','button/page/bubble durations 820/1080/880ms');
  const authored=await g(`(()=>{const rules=[...w.document.styleSheets].flatMap(s=>[...s.cssRules]);return ['.wc-water-ripple','.wc-page-wave .wc-water-ripple','.wc-bubble-halo'].map(selector=>parseFloat(rules.find(r=>r.selectorText===selector).style.borderTopWidth))})()`),dpr=await g('w.devicePixelRatio');
  check(authored.join(',')==='2.5,3.5,2.2'&&styles.every((s,i)=>Math.abs(s.border-authored[i])<=1/dpr),'authored bands 2.5/3.5/2.2px; computed widths respect device-pixel rounding');
@@ -24,5 +29,5 @@ module.exports=async({ev,wait,check,shot,out,errors})=>{
  await g("(w.document.documentElement.dataset.motion='reduced',w.WhaleGallery.slowWave(),w.WhaleEffects.buttonRipple(w.document.querySelector('#rippleDemo')))");
  check(await g("!w.WhaleGallery.state.playing&&w.WhaleGallery.state.wave===0&&!w.document.querySelector('.wc-water-ripple')"),'reduced motion disables preview and app-wide ripples');
  check(await g('w.WhaleEffects.errors.length===0')&&errors.length===0,'zero JS/CSP/GL errors');
- fs.writeFileSync(path.join(out,'wide-wave-proof.json'),JSON.stringify({passed:true,calm,wave,cpu,flatOptics,waveOptics,styles,midWave},null,2));
+ fs.writeFileSync(path.join(out,'wide-wave-proof.json'),JSON.stringify({passed:true,calm,wave,cpu,centerPhases,flatOptics,waveOptics,styles,midWave},null,2));
 };
