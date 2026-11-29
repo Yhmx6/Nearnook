@@ -46,7 +46,9 @@ async function run() {
     await wait("document.documentElement?.classList.contains('desktop-live') && !!document.querySelector('.window-controls')","第 25 版桌面控件");
     await evaluate("if(!window.glassTestErrors){window.glassTestErrors=[];document.addEventListener('securitypolicyviolation',e=>glassTestErrors.push(e.violatedDirective+' '+e.blockedURI));window.addEventListener('error',e=>glassTestErrors.push(e.message));}");
     const media = "https://media.whalechat.test/";
-    if(phase.startsWith("v33")){
+    if(phase.startsWith("v34")){
+      await require('./Glass34-Bookshelf.cjs')({phase,click,wait,evaluate,call,evidence,archive});
+    }else if(phase.startsWith("v33")){
       await require('./Glass33-Native.cjs')({phase,click,wait,evaluate,call,evidence});
     }else if(phase.startsWith("v32")){
       await require("./Glass32-Embodied.cjs")({phase,click,wait,evaluate,call,evidence,archive});

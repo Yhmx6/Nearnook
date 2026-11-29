@@ -80,11 +80,12 @@
                 <TextBlock Name="OverviewMood" HorizontalAlignment="Stretch" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" Margin="0,2,0,0"/>
               </StackPanel>
               <Border Grid.Column="1" Opacity="0"/>
-              <Border Grid.Row="{Binding (Grid.Row),ElementName=LeadThought}" Grid.Column="{Binding (Grid.Column),ElementName=LeadThought}" CornerRadius="18" Margin="4,2,8,4" Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1"/>
+              <Border Grid.Column="2" CornerRadius="18" Margin="4,2,8,4" Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1">
               <StackPanel Name="LeadThought" Grid.Column="2" Margin="20,12,16,12" VerticalAlignment="Center">
                 <TextBlock Text="此刻的心声" FontSize="12" Foreground="{DynamicResource SecondaryInk}" FontWeight="SemiBold"/>
                 <TextBlock Name="OverviewThought" FontFamily="{DynamicResource JournalFont}" FontSize="16.5" LineHeight="24" Margin="0,4,0,0"/>
               </StackPanel>
+              </Border>
             </Grid>
           </Border>
         <Grid Name="OverviewLayout">
@@ -106,7 +107,7 @@
             </StackPanel></GroupBox>
             <GroupBox Header="本轮活动"><StackPanel Name="Activity"/></GroupBox>
           </StackPanel></ScrollViewer>
-          <Border Grid.Row="{Binding (Grid.Row),ElementName=GraphDock}" Grid.Column="{Binding (Grid.Column),ElementName=GraphDock}" Margin="4,4,6,6" CornerRadius="18" Background="{DynamicResource SheetFilm}"/>
+          <Border Grid.Column="2" Margin="4,4,6,6" CornerRadius="18" Background="{DynamicResource SheetFilm}">
           <DockPanel Name="GraphDock" Grid.Column="2" Margin="16,12,12,8">
             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8" VerticalAlignment="Center">
               <TextBlock Text="人格树" FontWeight="SemiBold" FontSize="18" Margin="0,0,12,0"/>
@@ -117,6 +118,7 @@
               <StackPanel Name="Graph" Margin="0,0,4,8"/>
             </ScrollViewer>
           </DockPanel>
+          </Border>
         </Grid>
         </DockPanel>
         </ScrollViewer>

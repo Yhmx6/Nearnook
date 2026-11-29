@@ -365,12 +365,49 @@
   selectThread = id => { originalSelect(id); updateEditor(); };
   document.title = "WhaleChat · 会话";
   let reading=[], bookFilter="全部", photoMonth="", album = [], diary = [], moments = [], facts = [];
-  let journalPaused=false,readingDaily=false,readingMuted=false,profileRevisionId="",learningEnabled=true;
-  let booksQuery="",diaryDay="",growthFilter="全部历程",diaryDraft="",diaryWriting=false;
-  const commentDrafts=new Map(),correctionDrafts=new Map(),workbenchRequests=new Map(),editorErrors=new Map();
   const el = (tag, style, text = "") => {
     const node = document.createElement(tag); node.className = style; node.textContent = text; return node;
   };
+  let shelfBooks=[],shelfStatus="",shelfFilter="全部书目";
+  const shelfTab=el("button","seg-btn");shelfTab.type="button";shelfTab.dataset.booksTab="shelf";shelfTab.setAttribute("aria-pressed","false");shelfTab.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h4v16H4zm6 0h4v16h-4zm6 1 4-1 3 15-4 1z"/></svg><span>她的书架</span>';
+  document.querySelector('[data-books-tab="diary"]').after(shelfTab);
+  shelfTab.onclick=()=>{state.booksTab="shelf";renderBooks();};
+  function openReader(book,preview=false){
+    openModal('<div class="sheet-head"><h2></h2><button class="bare-control" data-close-modal aria-label="关闭共读室">×</button></div><div class="sheet-body co-reader"></div>');
+    modalSheet.setAttribute('aria-label','共读室 · '+book.title);modalSheet.querySelector('h2').textContent=book.title;
+    const body=modalSheet.querySelector('.co-reader');body.dataset.bookId=book.id;
+    body.append(el('p','workbench-meta',book.credit||[book.author,book.region,book.genre].join(' · ')));
+    const nav=el('nav','reader-chapters');nav.setAttribute('aria-label','阅读章节');body.append(nav);
+    const content=el('article','reader-page');body.append(content);
+    function chapter(part){
+      nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chapter===String(part.index))));
+      content.replaceChildren(el('h3','',`第 ${part.index+1} 节 · ${part.title}`),el('p','entry-prose reader-text',part.text));content.dataset.chapter=part.index;
+      if(!part.unlocked){content.append(el('p','workbench-meta','原书预览 · 她还没有读到这里，预览不会改变共读进度。'));return;}
+      content.append(el('blockquote','reading-quote',part.quote),el('p','entry-prose',part.feeling));
+      if(part.comment)content.append(el('p','reading-comment','你的批注 · '+part.comment));
+      const actions=el('div','workbench-actions');content.append(actions);
+      actionPill(actions,part.comment?'修改批注':'写批注',()=>{if(content.querySelector('form'))return;editorCard(content,'保存批注',part.comment,600,()=>{},async(v,b)=>{await saveWorkbench('saveReadingComment',{pageId:part.pageId,value:v},b);part.comment=v;chapter(part);},()=>chapter(part));},'reader-comment');
+    }
+    const visible=book.chapters.filter(p=>p.unlocked||preview);
+    for(const part of visible){const b=actionPill(nav,`第 ${part.index+1} 节`,()=>chapter(part));b.dataset.chapter=part.index;}
+    if(visible.length)chapter(visible[visible.length-1]);else content.append(el('p','entry-prose','她还没有开始这本书。等她读到时，这里会留下她的短笺。'));
+    if(!preview && book.read<book.total)actionPill(body,'预览原书全文',()=>openReader(book,true),'preview-book');
+    if(preview)actionPill(body,'回到已读章节',()=>openReader(book,false),'read-only-chapters');
+  }
+  function renderShelf(){
+    const rows=collection(booksContent,'bookshelf-grid','整理手记','books');
+    directory(rows,'她的书架',['全部书目','正在共读','已读完','馆藏待读'],shelfFilter,v=>{shelfFilter=v;renderBooks();});
+    if(shelfStatus){const banner=el('aside','discovery-banner');banner.append(el('strong','','带着读后问题自主找书'),el('p','entry-prose',shelfStatus));rows.append(banner);}
+    for(const book of shelfBooks.filter(b=>matchesBook(b)&&(shelfFilter==='全部书目'||shelfFilter==='正在共读'&&b.read>0&&b.read<b.total||shelfFilter==='已读完'&&b.read===b.total||shelfFilter==='馆藏待读'&&b.read===0))){
+      const card=el('button','shelf-book');card.type='button';card.dataset.bookId=book.id;card.onclick=()=>openReader(book);
+      card.append(el('span','workbench-meta',[book.author,book.region,book.genre].join(' · ')),el('h3','',book.title),el('span','reading-progress',`已读 ${book.read} / ${book.total} 节`));
+      const progress=el('progress','');progress.max=book.total;progress.value=book.read;progress.setAttribute('aria-label',book.title+'阅读进度');card.append(progress,el('p','entry-prose',book.note));rows.append(card);
+    }
+    if(!rows.querySelector('.shelf-book'))emptyPage(rows,'这个目录暂时没有书。');
+  }
+  let journalPaused=false,readingDaily=false,readingMuted=false,profileRevisionId="",learningEnabled=true;
+  let booksQuery="",diaryDay="",growthFilter="全部历程",diaryDraft="",diaryWriting=false;
+  const commentDrafts=new Map(),correctionDrafts=new Map(),workbenchRequests=new Map(),editorErrors=new Map();
   function actionPill(parent,label,run,key) {
     const b=el("button","workbench-action bare-control",label);b.type="button";
     if(key)b.dataset.action=key;
@@ -424,7 +461,7 @@
   rhythm.onchange=async()=>{try{await saveWorkbench("readingRhythm",{value:rhythm.value},rhythm);}catch(e){showToast(e.message);syncBooksTools();}};
   booksTools.append(rhythm);document.querySelector("#view-books .subview-header").append(booksTools);
   function syncBooksTools(){pauseJournal.textContent=journalPaused?"自动入册 · 已暂停":"自动入册 · 开启";pauseJournal.setAttribute("aria-pressed",String(!journalPaused));rhythm.value=readingMuted?"muteToday":readingDaily?"daily":"default";}
-  function matchesBook(p){return !booksQuery || [p.title,p.caption,p.summary,p.quote,p.comment,p.day,p.sourceText].join(" ").toLocaleLowerCase().includes(booksQuery);}
+  function matchesBook(p){return !booksQuery || [p.title,p.author,p.genre,p.note,p.caption,p.summary,p.quote,p.comment,p.day,p.sourceText].join(" ").toLocaleLowerCase().includes(booksQuery);}
   function showAlbum(p){
     openRawImageModal(p.title,p.src);
     const content=modalSheet.querySelector(".sheet-body");
@@ -499,6 +536,8 @@
     syncBooksTools();
     const photos = state.booksTab === "photos";
     document.querySelectorAll('[data-books-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.booksTab===state.booksTab);b.setAttribute('aria-selected',String(b.dataset.booksTab===state.booksTab));});
+    document.querySelectorAll('[data-books-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.booksTab===state.booksTab)));
+    if(state.booksTab==='shelf'){renderShelf();return;}
     const sheet=collection(booksContent,photos?"photo-grid":"diary-stack","整理手记","books");
     if(photos){
       const months=[...new Set(album.map(p=>p.date.slice(0,7)))].sort().reverse();
@@ -854,6 +893,7 @@
         if(pending){workbenchRequests.delete(data.requestId);if(pending.button)pending.button.disabled=false;data.ok?pending.resolve(data):pending.reject(Error(data.text));}
         showToast(data.text);break;
       }
+      case "bookshelf": shelfBooks=data.books;shelfStatus=data.status;if(state.activeNav==='books'&&state.booksTab==='shelf')renderBooks();break;
       case "bookStart": album=[]; diary=[];journalPaused=data.journalPaused;readingDaily=data.readingDaily;readingMuted=data.readingMuted;syncBooksTools();break;
       case "album": album.push(data); break;
       case "diary": diary=data.items;reading=data.reading||[]; if(state.activeNav==="books")renderBooks(); break;

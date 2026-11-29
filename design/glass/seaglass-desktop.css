@@ -335,3 +335,13 @@ html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .workben
 html[data-motion=reduced] #appWindow .bubble-tools{transition:none}
 @media(prefers-reduced-transparency:reduce){html:root #appWindow :is(.workbench-action,.workbench-search,.workbench-editor,#chatFilterBar){backdrop-filter:none;background:#edf5fc;color:#20354b}}
 @media(forced-colors:active){html:root #appWindow :is(.workbench-action,.workbench-search,.workbench-editor,#chatFilterBar,.reading-comment){background:Canvas;color:CanvasText;border:1px solid ButtonText;box-shadow:none;backdrop-filter:none}#appWindow .search-hit{background:Highlight;color:HighlightText}#appWindow .msg-row.search-current .msg-bubble{outline-color:Highlight}}
+/* v34: the shelf follows the journal's content rhythm and shared optical tokens. */
+.bookshelf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.discovery-banner{grid-column:1/-1;padding:16px 20px;border-radius:18px;background:var(--wc-crystal);color:var(--ink-primary)}
+.shelf-book{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:20px;border:0;border-radius:18px;background:var(--wc-crystal);color:var(--ink-primary);box-shadow:0 8px 24px -16px rgba(20,48,76,.25);cursor:pointer}
+.shelf-book h3{font-size:19px;margin:14px 0 10px}.shelf-book p{line-height:1.75;margin-bottom:0}.shelf-book progress{width:100%;height:5px;accent-color:#267d8c;margin-top:10px}.reading-progress{font-size:12px}
+.shelf-book:focus-visible{outline:2px solid var(--ink-primary);outline-offset:4px}
+.reader-chapters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.reader-text{white-space:pre-wrap;line-height:1.95}.co-reader{padding:0!important}.reader-page h3{font-size:17px}.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.sheet-head h2{font-size:22px}
+@media(max-width:560px){#view-books .subview-header{flex-wrap:wrap}#view-books .icon-segments{max-width:100%;gap:0}#view-books .seg-btn{padding:7px 8px;gap:4px;font-size:12px}.bookshelf-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-transparency:reduce){.shelf-book,.discovery-banner{background:#f3f8fc;color:#142d42}html:is([data-scene-tone="night"],[data-scene-tone="dusk"]) :is(.shelf-book,.discovery-banner){background:#20364a;color:#eef6ff}}
+@media(forced-colors:active){.shelf-book,.discovery-banner{background:Canvas;color:CanvasText;border:1px solid CanvasText}.shelf-book progress{forced-color-adjust:auto}}

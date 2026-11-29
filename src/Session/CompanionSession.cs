@@ -73,7 +73,7 @@ namespace WhaleChat
         internal void CommitAt(List<Message> messages,DateTime utc){lock(gate){store.SaveAt(messages,utc);Messages=messages;Recall.Prune(Messages);version++;}}
         internal void CommitExchange(List<Message> messages,string userId)
         {
-            lock(gate){store.SaveExchange(messages,userId);Messages=messages;Recall.Prune(Messages);version++;}
+            lock(gate){SealSyncExchange(messages,userId);store.SaveExchange(messages,userId);Messages=messages;Recall.Prune(Messages);version++;}
         }
         internal void SaveCard(PersonaCard card){lock(gate){var saved=CompanionProfiles.SaveUser(store.CardPath,card,card.ProfileRevisionId,Guid.NewGuid().ToString("N"));Card=saved;version++;}}
         public PersonaCard ReadProfile(){lock(gate)return CompanionProfiles.Copy(Card);}

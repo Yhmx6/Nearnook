@@ -120,13 +120,13 @@ namespace WhaleChat
                 columns[2].Width=compact?new GridLength(0):new GridLength(3,GridUnitType.Star);
             }
             var thought=Get<StackPanel>("LeadThought");
-            Grid.SetRow(thought,compact?1:0);
-            Grid.SetColumn(thought,compact?0:2);
+            Grid.SetRow((FrameworkElement)thought.Parent,compact?1:0);
+            Grid.SetColumn((FrameworkElement)thought.Parent,compact?0:2);
             thought.Margin=new Thickness(20,compact?0:12,16,12);
             layout.RowDefinitions[0].Height=compact?GridLength.Auto:new GridLength(1,GridUnitType.Star);
             var graph=Get<DockPanel>("GraphDock");
-            Grid.SetRow(graph,compact?1:0);
-            Grid.SetColumn(graph,compact?0:2);
+            Grid.SetRow((FrameworkElement)graph.Parent,compact?1:0);
+            Grid.SetColumn((FrameworkElement)graph.Parent,compact?0:2);
             var inner=compact?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto;
             Get<ScrollViewer>("GraphScroll").VerticalScrollBarVisibility=inner;
             Get<ScrollViewer>("SummaryScroll").VerticalScrollBarVisibility=inner;

@@ -511,7 +511,7 @@ namespace WhaleChat
                         followUp=pendingFollowUp==null?"":FollowUps.Describe(pendingFollowUp),followId=pendingFollowUp==null?"":pendingFollowUp.MessageId,
                         roleplayStatus=role==null?"none":role.Status,roleplayName=role==null?"":role.Definition.Name,token=Roleplay.Token(role),
                         outsideRole=Get<CheckBox>("OutsideRole").IsChecked==true,readingTitle=mark==null?"":SlowReading.Position(mark,history)};
-                    PostGlass(new { kind="editor",companion,recalling,busy=request!=null,draft=draft.Text,notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",
+                    PostGlass(new { kind="editor",companion,recalling,busy=request!=null||syncSubmitting,draft=draft.Text,notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",
                         retry=Get<DockPanel>("Notice").Visibility==Visibility.Visible && Get<Button>("Retry").Visibility==Visibility.Visible,model=settings.Enabled?"在线 · "+settings.Model:"本地模拟对话",
                         photos=(draftPhotos??new string[0]).Select(PhotoUrl).ToArray() });
                 } catch(Exception error) {System.Diagnostics.Trace.WriteLine(error);DisableGlass();}
@@ -522,6 +522,7 @@ namespace WhaleChat
             if(!readable || glassPage=="chat")return;
             if(glassPage=="books"){
                 var books=session.OpenBooks();
+                PostGlass(GlassBookshelf.Snapshot(history));
                 PostGlass(new {kind="bookStart",journalPaused=PhotoJournal.Paused(history),readingDaily=SlowReading.Daily(history,DateTime.UtcNow),readingMuted=SlowReading.Muted(history,DateTime.UtcNow)});
                 foreach(var leaf in books.Album){
                     var page=leaf.Row.Journal;

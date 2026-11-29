@@ -144,13 +144,14 @@ namespace WhaleChat
             var locations = new Dictionary<MemoryStar,Point>();
             var depths = new Dictionary<MemoryStar,double>();
             foreach(var star in Stars) { double z; locations[star]=Project(star.Place,out z); depths[star]=z; }
+            Func<Point,bool> nearPill=p=>Stars.Where(s=>s==Selected || s==Hovered).Any(s=>Math.Abs(p.X-(locations[s].X+13))<90 && Math.Abs(p.Y-(locations[s].Y-27))<26);
             Point center=new Point(ActualWidth/2,ActualHeight/2);
             double t=(elapsed.Elapsed.TotalSeconds%1.4)/1.4;
             if(Selected==null) {
                 foreach(var cluster in Stars.GroupBy(n=>n.Kind)) {
                     var points=cluster.Select(s=>locations[s]).ToList();
                     var p=new Point(Math.Max(4,Math.Min(ActualWidth-60,points.Average(v=>v.X)-18)),Math.Max(4,points.Min(v=>v.Y)-26));
-                    Caption(dc,MemoryStar.Kinds[cluster.Key]+" · "+points.Count,p,ink);
+                    if(!nearPill(p))Caption(dc,MemoryStar.Kinds[cluster.Key]+" · "+points.Count,p,ink);
                 }
             }
             if(Selected!=null && locations.ContainsKey(Selected)) {
@@ -165,7 +166,7 @@ namespace WhaleChat
                     var source=origin+new Vector(origin.X<ActualWidth/2?24:-38,origin.Y<ActualHeight/2?29:-29);
                     dc.DrawLine(new Pen(secondary,1),origin,source);
                     dc.DrawEllipse(secondary,null,source,2.5,2.5);
-                    Caption(dc,"原话",source+new Vector(4,-8),secondary);
+                    if(!nearPill(source+new Vector(4,-8)))Caption(dc,"原话",source+new Vector(4,-8),secondary);
                 }
             }
             foreach(var star in Stars.OrderBy(s=>depths[s])) {

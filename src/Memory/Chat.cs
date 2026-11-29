@@ -24,6 +24,9 @@ namespace WhaleChat
         [DataMember(Name="SuggestedKey",EmitDefaultValue=false)] private string LegacySuggestedKey { get; set; }
         [DataMember(Name="SuggestedValue",EmitDefaultValue=false)] private string LegacySuggestedValue { get; set; }
         [DataMember(EmitDefaultValue=false)] public string Scope, RoleplaySessionId;
+        [DataMember(EmitDefaultValue=false)] public SyncReceipt SyncRequest;
+        [DataMember(EmitDefaultValue=false)] public string SyncRequestId;
+        [DataMember(EmitDefaultValue=false)] public SyncDeviceReceipt SyncDevice;
         [DataMember(EmitDefaultValue=false)] public ScopeSpan[] ScopeSpans;
         [DataMember(EmitDefaultValue=false)] public LearningProposal Proposal;
         [DataMember(EmitDefaultValue=false)] public GrowthRevision Growth;

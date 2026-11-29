@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/**/*.cs"/>
+    <EmbeddedResource Include="design/glass/companion.html" LogicalName="WhaleChat.Companion.html"/>
     <InternalsVisibleTo Include="WhaleChat.StorageChecks"/>
     <EmbeddedResource Include="src/UI/*.xaml" LogicalName="WhaleChat.%(Filename)%(Extension)"/>
     <Reference Include="Microsoft.Web.WebView2.Core" HintPath="vendor/WebView2/lib/net462/Microsoft.Web.WebView2.Core.dll"/>

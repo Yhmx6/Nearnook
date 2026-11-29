@@ -21,6 +21,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/**/*.cs"/>
+    <EmbeddedResource Include="../../design/glass/companion.html" LogicalName="WhaleChat.Companion.html"/>
     <Compile Include="../../tests/FixtureKeys.cs" Condition="'$(FixtureKeys)' == 'true'"/>
     <EmbeddedResource Include="../../src/UI/*.xaml" LogicalName="WhaleChat.%(Filename)%(Extension)"/>
     <Reference Include="System.Net.Http;System.Security;System.Web.Extensions;System.Xaml;System.Runtime.Serialization"/>

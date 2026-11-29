@@ -17,7 +17,7 @@
   </Window.Resources>
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-    <Image Name="DeskWallpaper" Grid.RowSpan="2" Visibility="Collapsed" IsHitTestVisible="False" Margin="-32" Stretch="UniformToFill" Opacity="0.92"><Image.Effect><BlurEffect Radius="20"/></Image.Effect></Image>
+    <Image Name="DeskWallpaper" Grid.RowSpan="2" Visibility="Collapsed" IsHitTestVisible="False" Margin="-32" Stretch="UniformToFill" Opacity="1"><Image.Effect><BlurEffect Radius="20"/></Image.Effect></Image>
     <DockPanel Name="WorkbenchCaption" Visibility="Collapsed" Height="36" LastChildFill="False">
       <DockPanel.Style><Style TargetType="DockPanel">
         <Setter Property="Background" Value="{DynamicResource PaneFilm}"/>

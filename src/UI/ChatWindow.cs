@@ -125,6 +125,7 @@ namespace WhaleChat
                 draft.Focus();
             };
             InitDesk();
+            InitCompanionSync();
             Get<Button>("PersonalBooksOpen").Click+=delegate{if(readable)BooksView.Open(View,session,false);};
             Get<Button>("CharacterName").Click += delegate { OpenNear(); if (near != null) near.ShowOverview(); };
             Get<Button>("AttachPhotos").Click += delegate { ChoosePhotos(); };
@@ -214,7 +215,7 @@ namespace WhaleChat
             UpdateThinkingControl();
             Get<Button>("AttachPhotos").IsEnabled = readable && request == null && !ApiOpen && awaitingSave == null;
             Get<Button>("RemovePhotos").IsEnabled = request == null && !ApiOpen && awaitingSave == null;
-            bool waiting = request != null;
+            bool waiting = request != null || syncSubmitting;
             send.IsEnabled = readable && !waiting && !ApiOpen && !settingsUnreadable &&
                 (!string.IsNullOrWhiteSpace(draft.Text) || (draftPhotos != null && settings.Enabled));
             send.Visibility = waiting ? Visibility.Collapsed : Visibility.Visible;
@@ -498,11 +499,11 @@ namespace WhaleChat
             catch (Exception) { Get<TextBlock>("ApiIssue").Text = "设置未保存，请检查当前 Windows 用户的加密服务和数据目录的写权限。"; }
         }
         async void Submit(string pickedPhoto=null,string pendingPhotoRequest=null) { await SubmitTurn(pickedPhoto,pendingPhotoRequest); }
-        async System.Threading.Tasks.Task SubmitTurn(string pickedPhoto=null,string pendingPhotoRequest=null)
+        async System.Threading.Tasks.Task SubmitTurn(string pickedPhoto=null,string pendingPhotoRequest=null,SyncTurn sync=null)
         {
             var settings=this.settings.NewTurn();
-            string text = draft.Text.Trim();
-            if(!readable || request!=null || DeskOpen || settingsUnreadable)return;
+            string text = sync==null?draft.Text.Trim():sync.text;
+            if(!readable || request!=null || sync==null && (DeskOpen || syncSubmitting) || settingsUnreadable)return;
             string diaryTurnId=displayedDiaryTurnId,appointmentId=displayedAppointmentId;
             string photoQuestionId=pendingPhotoRequest??displayedPhotoQuestionId;
             try{
@@ -518,7 +519,7 @@ namespace WhaleChat
             bool visionTurn = draftPhotos != null && settings.Enabled;
             if (visionTurn && text.Length == 0)
                 text = draftPhotos.Length == 1 ? "看看这张照片，和我聊聊你留意到的地方。" : "看看这两张照片，你更喜欢哪张？";
-            if (!readable || text.Length == 0 || request != null || DeskOpen || settingsUnreadable) return;
+            if (!readable || text.Length == 0 || request != null || sync==null && DeskOpen || settingsUnreadable) return;
             var classified=ScopePolicy.Classify(text,session.ReadRoleplay(),Get<CheckBox>("OutsideRole").IsChecked==true);
             if(!ScopePolicy.IsCompanion(classified)){await SubmitIsolated(classified);return;}
             text=classified.Text;if(text.Length==0)return;
@@ -526,7 +527,7 @@ namespace WhaleChat
             visionTurn = visionTurn && boundary==null;
 
             string roleToken=Roleplay.Token(session.ReadRoleplay());
-            if (OpenManagementCommand(text)) { draft.Clear(); return; }
+            if (sync==null && OpenManagementCommand(text)) { draft.Clear(); return; }
             IDisposable turn;
             try {turn=session.BeginTurn();}
             catch(Exception e) {Report("当前活动暂时无法让开，请稍后重试。",e,false);return;}
@@ -542,7 +543,7 @@ namespace WhaleChat
                 ThinkingState("本轮暂无思考输出",true);
                 Step(visionTurn ? "收到本轮图片 · " + draftPhotos.Length + " 张" : "收到本轮消息");
                 awaitingSave = null;
-                var user = classified;user.PhotoPreviews=draftPhotos;
+                var user = classified;user.PhotoPreviews=draftPhotos;user.SyncRequestId=sync?.clientRequestId;
                 string photoReply=PhotoReference.ResolveOnView(next,user,boundary,pickedPhoto,photoQuestionId)
                     ?? (boundary==null?PhotoReference.CompareOnView(next,user,card,pickedPhoto,photoQuestionId):null);
                 visionTurn=visionTurn && photoReply==null;
@@ -771,7 +772,7 @@ namespace WhaleChat
             Step("对话已保存");
             SetPhotos(null);
             Get<CheckBox>("OutsideRole").IsChecked=false;
-            draft.Clear();
+            if(sync==null)draft.Clear();
             ToggleSearch(false);
             }
         }
