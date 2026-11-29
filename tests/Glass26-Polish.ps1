@@ -1,10 +1,11 @@
-﻿param([switch]$SeaGlass,[switch]$BorealTide,[switch]$LiquidMagnifier)
+﻿param([switch]$SeaGlass,[switch]$BorealTide,[switch]$LiquidMagnifier,[string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 if($LiquidMagnifier){$BorealTide=$true}
 if($BorealTide){$SeaGlass=$true}
 $edition=if($LiquidMagnifier){'v30'}elseif($BorealTide){'v29'}elseif($SeaGlass){'v28'}else{'v26'}
 $evidence=if($LiquidMagnifier){Join-Path $root 'build/v30-liquid-magnifier'}elseif($BorealTide){Join-Path $root 'build/v29-boreal-tide'}elseif($SeaGlass){Join-Path $root 'build/v28-super-assembly'}else{Join-Path $root 'build/v26-polish'}
+if($EvidenceDirectory){$evidence=$EvidenceDirectory}
 $dataRoot=if($BorealTide){$evidence}else{[IO.Path]::GetTempPath()}
 $archive=Join-Path $dataRoot ('whale-glass26-'+[guid]::NewGuid().ToString('N'))
 [void][IO.Directory]::CreateDirectory($archive)

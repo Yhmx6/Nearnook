@@ -283,3 +283,55 @@ html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #message
   html:root #appWindow #messageList .msg-row .msg-bubble,html:root #appWindow .desktop-text-action{backdrop-filter:none!important;background:var(--wc-stage)!important}
 }
 @media(forced-colors:active){html:root #appWindow #messageList .msg-row .msg-bubble{background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText!important}html:root #appWindow #messageList .msg-bubble::before{display:none}}
+/* v31: in-place writing and evidence controls reuse the coastal reading films. */
+html:root #appWindow .date-divider{background:rgba(239,245,251,.92);color:var(--ink-primary)}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .date-divider{background:rgba(19,35,57,.92);color:var(--ink-primary)}
+html:root #appWindow #view-books .subview-header{flex-wrap:wrap;height:auto;min-height:62px;gap:10px;padding-bottom:12px}
+#appWindow .books-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;flex-basis:100%;min-width:0}
+html:root #appWindow :is(.workbench-action,.workbench-search){font:inherit;font-size:12px;line-height:1.4;color:var(--ink-primary);border:0;border-radius:999px;min-height:30px;padding:6px 14px;background:rgba(244,250,255,.90);box-shadow:0 6px 18px -8px rgba(16,40,72,.22),inset 0 1px 0 rgba(255,255,255,.78);backdrop-filter:blur(16px) saturate(165%)}
+#appWindow .workbench-action{cursor:pointer;white-space:nowrap}
+#appWindow .workbench-action:disabled{cursor:default;opacity:.65}
+#appWindow .workbench-action[data-confirming=true]{outline:2px solid #9b542d;outline-offset:2px}
+#appWindow .workbench-search{flex:1 1 220px;min-width:160px;max-width:420px}
+#appWindow .workbench-search::placeholder{color:#40566e;opacity:1}
+#appWindow .workbench-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#appWindow .workbench-editor{padding:16px;border-radius:18px;background:rgba(240,248,255,.94);color:#20354b;box-shadow:0 8px 22px -14px rgba(18,44,76,.3);margin:10px 0;min-width:0}
+#appWindow .workbench-editor label{display:block;font-size:13px;font-weight:600}
+#appWindow .workbench-editor textarea{display:block;width:100%;resize:vertical;min-height:88px;border:1px solid #8396a8;border-radius:10px;padding:12px;margin-top:8px;font-size:16px;line-height:1.7;color:#20354b;background:rgba(255,255,255,.65);box-sizing:border-box}
+#appWindow :is(.workbench-counter,.workbench-meta){font-size:12px;line-height:1.6;color:var(--ink-primary)}
+#appWindow .workbench-error{font-size:13px;margin:6px 0 0;color:#86411f}
+#appWindow .workbench-error:empty{display:none}
+#appWindow .reading-comment{background:rgba(255,237,196,.94);color:#57391a;border-radius:12px;padding:12px 16px}
+html:root #appWindow #booksContent :is(.diary-card,.reading-card) .photo-card-foot{background:rgba(255,237,196,.94)!important;color:#523318!important}
+html:root #appWindow .reading-quote{color:var(--ink-primary);background:rgba(242,249,255,.80)}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .reading-quote{background:rgba(19,35,57,.82)}
+#appWindow #view-growth .archive-directory{flex-wrap:wrap;gap:6px}
+#appWindow #view-growth .archive-directory>button{font-size:12px}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .archive-directory{background:rgba(19,35,57,.78);border-radius:18px;padding:12px 8px;backdrop-filter:blur(16px)}
+#appWindow #modalSheet .sheet-body>img{max-height:30vh;object-fit:contain;flex-shrink:0}
+html:root #appWindow :is(.archive-directory>button,.archive-directory>strong,.subview-header .seg-btn){color:var(--ink-primary)}
+html:root #appWindow .timeline-item .photo-card-foot{color:var(--ink-primary)}
+#appWindow #modalSheet .workbench-actions{position:sticky;bottom:0;padding:8px 0;background:var(--wc-crystal);border-radius:16px;backdrop-filter:blur(16px)}
+html:root #appWindow #modalSheet .close-btn{background:#edf5fc;color:#20354b}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow #modalSheet .close-btn{background:#192b43;color:#f0f6fc}
+html:root #appWindow #chatFilterBar{position:relative;z-index:5;margin:8px 18px;border:0;border-radius:999px;background:rgba(240,248,255,.94);box-shadow:0 6px 20px -10px rgba(18,44,76,.24);backdrop-filter:blur(16px);padding:6px 10px;gap:6px}
+#appWindow #chatFilterInput{min-width:0;flex:1;color:#20354b;background:transparent;border:0}
+html:root #appWindow #chatFilterCount{font-size:12px;color:#20354b!important;white-space:nowrap}
+#appWindow .search-hit{background:#ffdf8c;color:#30240c;border-radius:3px}
+#appWindow .msg-row.search-current .msg-bubble{outline:2px solid #3c7f9c;outline-offset:3px}
+#appWindow .msg-content-col{position:relative}
+#appWindow .bubble-tools{position:absolute;z-index:5;top:0;right:0;display:flex;gap:4px;opacity:0;pointer-events:none;transform:translateY(-12px);transition:opacity 120ms ease}
+#appWindow .msg-row.bot .bubble-tools{right:auto;left:36px}
+#appWindow .bubble-tools .workbench-action{padding:4px 10px;min-height:26px;font-size:11px}
+#appWindow .msg-row:is(:hover,:focus-within) .bubble-tools{opacity:1;pointer-events:auto}
+html:root[data-scene-tone=night] #appWindow :is(.workbench-action,.workbench-search),html:root[data-scene-tone=dusk] #appWindow :is(.workbench-action,.workbench-search){background:rgba(25,43,67,.96);color:#f0f6fc}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .workbench-search::placeholder{color:#d6e4f3}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .workbench-editor{background:rgba(25,43,67,.96);color:#f0f6fc}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .workbench-editor textarea{background:#192b43;color:#f0f6fc;border-color:#7998b8}
+html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .workbench-error{color:#ffd6b3}
+#appWindow :is(.workbench-action,.workbench-search,.workbench-editor textarea):focus-visible{outline:2px solid #347694;outline-offset:3px}
+@media(max-width:560px){html:root #appWindow #view-books .subview-header{display:grid;grid-template-columns:minmax(0,1fr)}#appWindow .books-tools .workbench-search{flex-basis:100%;max-width:none}#appWindow .books-tools{gap:6px;width:100%}#appWindow .workbench-action{padding:6px 10px}#appWindow #chatFilterBar{margin:6px 10px;flex-wrap:wrap}#appWindow #chatFilterInput{flex-basis:60%}}
+@media(prefers-reduced-motion:reduce){#appWindow .bubble-tools{transition:none}}
+html[data-motion=reduced] #appWindow .bubble-tools{transition:none}
+@media(prefers-reduced-transparency:reduce){html:root #appWindow :is(.workbench-action,.workbench-search,.workbench-editor,#chatFilterBar){backdrop-filter:none;background:#edf5fc;color:#20354b}}
+@media(forced-colors:active){html:root #appWindow :is(.workbench-action,.workbench-search,.workbench-editor,#chatFilterBar,.reading-comment){background:Canvas;color:CanvasText;border:1px solid ButtonText;box-shadow:none;backdrop-filter:none}#appWindow .search-hit{background:Highlight;color:HighlightText}#appWindow .msg-row.search-current .msg-bubble{outline-color:Highlight}}

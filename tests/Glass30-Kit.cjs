@@ -1,6 +1,6 @@
 /* Isolated Chromium smoke for the shared kit loupe; no user browser profile. */
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'build/v30-liquid-magnifier');
+const root=path.resolve(__dirname,'..'),out=process.env.WHALECHAT_TEST_ROOT||path.join(root,'build/v30-liquid-magnifier');
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn){for(let i=0;i<150;i++){const value=await fn();if(value)return value;await delay(100);}throw Error('kit timeout');}
 (async()=>{

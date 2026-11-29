@@ -46,7 +46,9 @@ async function run() {
     await wait("document.documentElement?.classList.contains('desktop-live') && !!document.querySelector('.window-controls')","第 25 版桌面控件");
     await evaluate("if(!window.glassTestErrors){window.glassTestErrors=[];document.addEventListener('securitypolicyviolation',e=>glassTestErrors.push(e.violatedDirective+' '+e.blockedURI));window.addEventListener('error',e=>glassTestErrors.push(e.message));}");
     const media = "https://media.whalechat.test/";
-    if(phase==="v26-stream"){
+    if(phase.startsWith("v31")){
+      await require("./Glass31-Workbench.cjs")({phase,click,wait,evaluate,call,evidence,archive});
+    }else if(phase==="v26-stream"){
       await wait("headerModelPill.textContent.includes('local-stream-probe')","隔离思考窗口就绪");
       await evaluate("draftInput.value='路过海堤的时候听见一阵汽笛';draftInput.dispatchEvent(new Event('input',{bubbles:true}))");
       await click("#sendBtn");
@@ -116,6 +118,7 @@ async function run() {
     assert.deepEqual(await evaluate("window.glassTestErrors"),[]);
     console.log("PASS WebView2 "+phase);
   }catch(error){
+    if(phase.startsWith('v31') && socket.readyState===WebSocket.OPEN){const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(evidence,'failure-'+phase+'.png'),Buffer.from(shot.data,'base64'));console.error(await evaluate("({error:document.querySelector('.workbench-error')?.textContent,toast:document.getElementById('toast')?.textContent,form:document.querySelector('.workbench-editor')?.outerHTML})"));}
     if(socket.readyState===WebSocket.OPEN)console.error(await evaluate("({phase:state.activeNav,active:activeThread.id,attachments:activeThread.attachments.length,notice:sendStatusText.textContent,tray:attachmentTray.innerHTML.slice(0,180),errors:window.glassTestErrors})"));
     throw error;
   }finally{socket.close();}

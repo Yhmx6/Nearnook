@@ -7,17 +7,27 @@ function textSamples(strict=false) {
     let left=rect.left,right=rect.right,top=rect.top,bottom=rect.bottom;
     for(let parent=el;parent;parent=parent.parentElement){
       const css=getComputedStyle(parent),box=parent.getBoundingClientRect();
+      // Hover toolbars stay in keyboard order while fully transparent. Their text
+      // is not painted; audit their revealed state separately, not the sea beneath.
+      if(Number(css.opacity)===0 || css.visibility==='hidden' || css.display==='none')return;
       if(/hidden|clip|auto|scroll/.test(css.overflowX)){left=Math.max(left,box.left+parent.clientLeft);right=Math.min(right,box.left+parent.clientLeft+parent.clientWidth);}
       if(/hidden|clip|auto|scroll/.test(css.overflowY)){top=Math.max(top,box.top+parent.clientTop);bottom=Math.min(bottom,box.top+parent.clientTop+parent.clientHeight);}
     }
     rect=new DOMRect(left,top,Math.max(0,right-left),Math.max(0,bottom-top));
     if(el.closest('script,style,svg,[hidden],:disabled') || !el.checkVisibility() ||
        rect.width<1 || rect.height<1 || rect.bottom<=0 || rect.top>=innerHeight) return;
-    const middle=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
-    if(middle && !el.contains(middle) && !middle.contains(el)) return;
+    // A floating composer can cover only the bottom half of a line. A single
+    // midpoint test would incorrectly score its glass pixels as message pixels.
+    const occluded=[];let point=0;
+    for(let y=rect.y+2;y<rect.y+rect.height-1;y+=2)for(let x=rect.x+1;x<rect.x+rect.width;x+=2){
+      const front=document.elementFromPoint(x,y);
+      if(front && !el.contains(front) && !front.contains(el))occluded.push(point);
+      point++;
+    }
+    if(!point || occluded.length===point)return;
     const size=parseFloat(style.fontSize), large=size>=24 || (size>=18.67 && Number(style.fontWeight)>=700);
     samples.push({text:caption.slice(0,36),color:style.color,limit:!strict && large?3:4.5,
-      x:rect.x,y:rect.y,w:rect.width,h:rect.height});
+      x:rect.x,y:rect.y,w:rect.width,h:rect.height,occluded});
   }
   let n;
   while(n=walker.nextNode()) {
@@ -54,8 +64,9 @@ async function scoreText(png,samples) {
   let minimum=Infinity; const failures=[];
   for(const item of samples) {
     const [r,g,b,alpha=1]=item.color.match(/[\d.]+/g).map(Number);
-    let worst=Infinity;
+    let worst=Infinity,point=0;const occluded=new Set(item.occluded||[]);
     for(let y=item.y+2;y<item.y+item.h-1;y+=2) for(let x=item.x+1;x<item.x+item.w;x+=2) {
+      if(occluded.has(point++))continue;
       const ix=Math.floor(x*scale),iy=Math.floor(y*scale);
       if(ix<0||iy<0||ix>=image.width||iy>=image.height) continue;
       const i=4*(iy*image.width+ix), bg=lum(image.data[i],image.data[i+1],image.data[i+2]);

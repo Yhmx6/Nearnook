@@ -258,6 +258,9 @@ namespace WhaleChat
             enabled=enabled && !SystemParameters.HighContrast;
             var blur=new BlurBehind {Flags=1,Enable=enabled?1:0};
             bool active=DwmEnableBlurBehindWindow(source.Handle,ref blur)==0 && enabled;
+            // DWM acrylic can drop WPF's hardware alpha surface (UIA remains visible).
+            // Rasterize this window's WPF content reliably; WebView keeps its own GPU compositor.
+            source.CompositionTarget.RenderMode=active?RenderMode.SoftwareOnly:RenderMode.Default;
             SetWindowFrost(source.Handle,active?material.Frost:0);
             source.CompositionTarget.BackgroundColor=active?Colors.Transparent:Base.Color;
             if(!active)window.Background=SystemParameters.HighContrast ? SystemColors.WindowBrush : Base;

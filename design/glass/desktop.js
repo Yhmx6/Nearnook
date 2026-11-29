@@ -361,9 +361,76 @@
   selectThread = id => { originalSelect(id); updateEditor(); };
   document.title = "WhaleChat · 会话";
   let reading=[], bookFilter="全部", photoMonth="", album = [], diary = [], moments = [], facts = [];
+  let journalPaused=false,readingDaily=false,readingMuted=false,profileRevisionId="",learningEnabled=true;
+  let booksQuery="",diaryDay="",growthFilter="全部历程",diaryDraft="",diaryWriting=false;
+  const commentDrafts=new Map(),correctionDrafts=new Map(),workbenchRequests=new Map(),editorErrors=new Map();
   const el = (tag, style, text = "") => {
     const node = document.createElement(tag); node.className = style; node.textContent = text; return node;
   };
+  function actionPill(parent,label,run,key) {
+    const b=el("button","workbench-action bare-control",label);b.type="button";
+    if(key)b.dataset.action=key;
+    b.onclick=async()=>{if(b.disabled)return;try{await run(b);}catch(error){showToast(error.message);}};
+    parent.append(b);return b;
+  }
+  function saveWorkbench(action,fields={},button) {
+    if(busy || workbenchRequests.size)return Promise.reject(Error("请等待当前操作完成。"));
+    const requestId=crypto.randomUUID();
+    if(button)button.disabled=true;
+    return new Promise((resolve,reject)=>{
+      workbenchRequests.set(requestId,{resolve,reject,button});
+      channel.postMessage({action,requestId,...fields});
+    });
+  }
+  function confirmPill(parent,label,confirm,action,fields,after=()=>{}) {
+    let armed=false;
+    const b=actionPill(parent,label,async b=>{
+      if(!armed){armed=true;b.textContent=confirm;b.dataset.confirming="true";return;}
+      await saveWorkbench(action,fields,b);after();
+    },action);
+    b.addEventListener("blur",()=>{armed=false;b.textContent=label;delete b.dataset.confirming;});
+    b.addEventListener("keydown",e=>{if(e.key==="Escape"){armed=false;b.textContent=label;delete b.dataset.confirming;}});
+    return b;
+  }
+  function editorCard(parent,label,value,max,changed,save,close) {
+    const form=el("form","workbench-editor"),caption=el("label","",label),input=el("textarea","entry-prose");
+    input.value=value;input.maxLength=max;input.rows=3;input.setAttribute("aria-label",label);caption.append(input);
+    const actions=el("div","workbench-actions"),counter=el("span","workbench-counter"),error=el("p","workbench-error",editorErrors.get(label)||"");error.setAttribute("role","status");
+    const update=()=>{counter.textContent=input.value.length+" / "+max;changed(input.value);};
+    input.oninput=update;update();
+    const submit=actionPill(actions,label,()=>{},"save-editor");submit.type="submit";submit.onclick=null;
+    actionPill(actions,"取消",()=>close(),"cancel-editor");actions.append(counter);form.append(caption,actions,error);parent.append(form);
+    form.onsubmit=async e=>{e.preventDefault();error.textContent="";editorErrors.delete(label);try{if(!input.value.trim())throw Error("请先写下想留下的话。");await save(input.value,submit);}catch(e){editorErrors.set(label,e.message);error.textContent=e.message;if(input.isConnected)input.focus();else if(state.activeNav==='books')renderBooks();else renderGrowth();}};
+    input.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close();}});
+    return input;
+  }
+  function diaryComposer(text) {
+    if(typeof text==="string")diaryDraft=text.slice(0,600);
+    diaryWriting=true;diaryDay="";bookFilter="全部";booksQuery="";booksSearch.value="";state.booksTab="diary";
+    switchNav("books");renderBooks();
+    requestAnimationFrame(()=>document.querySelector('#view-books .workbench-editor textarea')?.focus());
+  }
+  const booksTools=el("div","books-tools");
+  const booksSearch=el("input","workbench-search");booksSearch.id="booksSearchInput";booksSearch.type="search";booksSearch.placeholder="筛选照片、日记或书名…";booksSearch.setAttribute("aria-label","筛选照片、日记或书名");
+  booksSearch.oninput=()=>{booksQuery=booksSearch.value.trim().toLocaleLowerCase();renderBooks();};
+  booksTools.append(booksSearch);actionPill(booksTools,"+ 记一笔日记",()=>diaryComposer(),"write-diary");
+  const pauseJournal=actionPill(booksTools,"自动入册",b=>saveWorkbench("toggleJournalPause",{value:String(!journalPaused)},b),"toggleJournalPause");
+  const rhythm=el("select","workbench-action");rhythm.id="readingRhythm";rhythm.setAttribute("aria-label","共读节奏");
+  for(const [value,label] of [["default","共读 · 随缘分享"],["daily","共读 · 每日分享"],["muteToday","今天先不聊书"],["unmute","恢复共读分享"]]){const o=el("option","",label);o.value=value;rhythm.append(o);}
+  rhythm.onchange=async()=>{try{await saveWorkbench("readingRhythm",{value:rhythm.value},rhythm);}catch(e){showToast(e.message);syncBooksTools();}};
+  booksTools.append(rhythm);document.querySelector("#view-books .subview-header").append(booksTools);
+  function syncBooksTools(){pauseJournal.textContent=journalPaused?"自动入册 · 已暂停":"自动入册 · 开启";pauseJournal.setAttribute("aria-pressed",String(!journalPaused));rhythm.value=readingMuted?"muteToday":readingDaily?"daily":"default";}
+  function matchesBook(p){return !booksQuery || [p.title,p.caption,p.summary,p.quote,p.comment,p.day,p.sourceText].join(" ").toLocaleLowerCase().includes(booksQuery);}
+  function showAlbum(p){
+    openRawImageModal(p.title,p.src);
+    const content=modalSheet.querySelector(".sheet-body");
+    content.append(el("p","workbench-meta","入册时间 · "+p.savedAt+" · 题注第 "+p.captionVersion+" 版"),el("p","diary-body entry-prose",p.caption),el("p","workbench-meta",p.reason));
+    if(p.sourceText)content.append(el("blockquote","entry-prose",p.sourceText));
+    if(p.agencyNote){const details=el("details","agency-note");details.append(el("summary","","为什么想留这一页"),el("p","entry-prose",p.agencyNote));content.append(details);}
+    const actions=el("div","workbench-actions");content.append(actions);sourceButton(actions,p.source);
+    if(p.diaryDay)actionPill(actions,"查看当天日记",()=>{closeModal();diaryDay=p.diaryDay;state.booksTab="diary";bookFilter="全部";booksQuery="";booksSearch.value="";switchNav("books");renderBooks();booksContent.closest('.subview-scroll')?.scrollTo(0,0);},"photo-diary");
+    confirmPill(actions,"撤回此页手记","确认撤回","withdrawAlbumPhoto",{value:p.source},closeModal);
+  }
   function sourceButton(parent,id) {
     if(!id) return;
     const button=el("button","msg-source bare-control","定位原话"); button.type="button";
@@ -403,7 +470,7 @@
     let heading=nav.querySelector("strong");
     if(!heading){heading=el("strong","");nav.prepend(heading);}
     heading.textContent=title;
-    const existing=[...nav.querySelectorAll("button")];
+    const existing=[...nav.querySelectorAll(":scope > button")];
     if(existing.length===options.length && existing.every((button,i)=>button.textContent===options[i])){
       for(const button of existing){
         button.setAttribute("aria-pressed",String(button.textContent===selected));
@@ -425,47 +492,60 @@
     const mark=el("span","paper-mark");mark.setAttribute("aria-hidden","true");empty.append(mark,el("p","",message));rows.append(empty);
   }
   renderBooks = () => {
+    syncBooksTools();
     const photos = state.booksTab === "photos";
+    document.querySelectorAll('[data-books-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.booksTab===state.booksTab);b.setAttribute('aria-selected',String(b.dataset.booksTab===state.booksTab));});
     const sheet=collection(booksContent,photos?"photo-grid":"diary-stack","整理手记","books");
     if(photos){
       const months=[...new Set(album.map(p=>p.date.slice(0,7)))].sort().reverse();
       if(!months.includes(photoMonth))photoMonth="";
       directory(sheet,"入册 · "+album.length+" 张",["全部",...months],photoMonth||"全部",v=>{photoMonth=v==="全部"?"":v;renderBooks();});
     }else directory(sheet,"日记与阅读",["全部","日记短笺","共读摘录"],bookFilter,v=>{bookFilter=v;renderBooks();});
-    if(photos) for(const p of album.filter(p=>!photoMonth||p.date.startsWith(photoMonth))) {
+    if(!photos && diaryWriting){
+      editorCard(sheet,"留进今天日记",diaryDraft,600,v=>diaryDraft=v,async(v,b)=>{await saveWorkbench("addDiaryNote",{value:v},b);diaryWriting=false;diaryDraft="";},()=>{diaryWriting=false;renderBooks();});
+    }
+    if(!photos && diaryDay){const filter=el("div","workbench-actions");filter.append(el("span","",diaryDay+" 的日记"));actionPill(filter,"查看全部日期",()=>{diaryDay="";renderBooks();});sheet.append(filter);}
+    if(photos) for(const p of album.filter(p=>(!photoMonth||p.date.startsWith(photoMonth))&&matchesBook(p))) {
       const button = el("button","photo-card polaroid-card"); button.type = "button";
       const image = el("img",""); image.src=p.src; image.alt=p.title;
       const media=el("div","photo-card-media"); media.append(image); button.append(media);
       const body = el("div","photo-card-body");
       body.append(el("div","photo-card-title",p.title),el("div","photo-card-caption entry-prose",p.caption),el("div","photo-card-foot",p.date));
       body.append(el("small","album-stamp","已入册"));button.append(body);
-      button.onclick=()=>{
-        openRawImageModal(p.title,p.src);
-        const content=modalSheet.querySelector(".sheet-body");
-        content.append(el("div","diary-body entry-prose",p.caption),el("div","photo-card-foot",p.reason));
-        sourceButton(content,p.source);
-      };
+      button.dataset.albumId=p.id;button.onclick=()=>showAlbum(p);
       const card=el("article","album-entry");card.append(button);sheet.append(card);sourceButton(card,p.source);
     } else {
       const entries=[...(bookFilter==="日记短笺"?[]:reading),...(bookFilter==="共读摘录"?[]:diary)].sort((a,b)=>(b.day||"").localeCompare(a.day||""));
-      for(const d of entries){
-        if(!d.chapter){sourceButton(tile(sheet,"diary-card",d.title,d.summary,d.day),d.source);continue;}
+      for(const d of entries.filter(d=>(!diaryDay || d.day===diaryDay)&&matchesBook(d))){
+        if(!d.chapter){
+          const row=tile(sheet,"diary-card",d.title,d.summary,d.day);row.dataset.diaryId=d.diaryId;
+          const actions=el("div","workbench-actions");row.append(actions);sourceButton(actions,d.source);
+          confirmPill(actions,"移除此段","确认移除","omitDiaryPassage",{value:d.diaryId});
+          const photo=album.find(p=>p.id===d.albumId);
+          if(photo)actionPill(actions,"看这张照片",()=>{state.booksTab="photos";photoMonth="";booksQuery="";booksSearch.value="";renderBooks();showAlbum(photo);},"diary-photo");
+          continue;
+        }
         const row=tile(sheet,"reading-card",d.title,d.chapter,d.day);
+        row.dataset.pageId=d.pageId;
         row.append(el("blockquote","reading-quote",d.quote),el("small","","她的短笺"),el("p","entry-prose",d.feeling));
         if(d.comment)row.append(el("p","reading-comment","你的批注 · "+d.comment));
-        if(d.chatSource)sourceButton(row,d.chatSource);
-        else {const source=el("button","msg-source bare-control","定位原话");source.disabled=true;source.title="这段阅读尚未在聊天中分享";row.append(source);}
+        const actions=el("div","workbench-actions");row.append(actions);
+        if(d.chatSource)sourceButton(actions,d.chatSource);
+        else {const source=el("button","msg-source bare-control","定位原话");source.disabled=true;source.title="这段阅读尚未在聊天中分享";actions.append(source);}
+        actionPill(actions,d.comment?"修改批注":"写批注",()=>{commentDrafts.set(d.pageId,d.comment||"");renderBooks();document.querySelector('[data-page-id="'+d.pageId+'"] textarea')?.focus();},"edit-comment");
+        if(commentDrafts.has(d.pageId))editorCard(row,"保存批注",commentDrafts.get(d.pageId),600,v=>commentDrafts.set(d.pageId,v),async(v,b)=>{await saveWorkbench("saveReadingComment",{pageId:d.pageId,value:v},b);commentDrafts.delete(d.pageId);},()=>{commentDrafts.delete(d.pageId);renderBooks();});
       }
     }
     stagger(sheet);
-    if(!sheet.childElementCount)emptyPage(sheet,photos?"还没有入册的照片。下次聊天时，可以分享一张你喜欢的风景。":"这里会收着她写下的日记和读过的篇章。");
+    if(!sheet.childElementCount)emptyPage(sheet,booksQuery?"没有符合筛选的手记。试试另一段文字。":photos?"还没有入册的照片。下次聊天时，可以分享一张你喜欢的风景。":"这里会收着她写下的日记和读过的篇章。");
   };
   renderGrowth = () => {
     const persona = state.growthTab === "persona";
     const sheet = collection(growthContent,persona?"persona-grid":"timeline-list","查看依据与修订","growth");
-    directory(sheet,"成长手帐",["人格卡","成长历程"],persona?"人格卡":"成长历程",v=>document.querySelector('[data-growth-tab="'+(v==="人格卡"?"persona":"timeline")+'"]').click());
+    if(persona)directory(sheet,learningEnabled?"成长学习 · 开启":"成长学习 · 暂停",["人格卡","成长历程"],"人格卡",v=>document.querySelector('[data-growth-tab="'+(v==="人格卡"?"persona":"timeline")+'"]').click());
+    else directory(sheet,"成长手帐",["全部历程","跨日成长","成长候选","兴趣枝条","自主审美","伴侣设定"],growthFilter,v=>{growthFilter=v;renderGrowth();});
     if(persona) facts.forEach((f,i)=>tile(sheet,"persona-card",["她自己 · 本体底色","她眼中的你 · 相处印象","双方关系 · 共同脉络"][i],f));
-    else for (const moment of moments) {
+    else for (const moment of moments.filter(m=>growthFilter==="全部历程"||m.kind===growthFilter)) {
       // The desktop bridge sends profile revisions as a title and an actor identifier.
       const revision = /^人格设定 · Rev (\d+)$/.exec(moment.title);
       let title = moment.title, detail = moment.body;
@@ -476,8 +556,29 @@
         else if (detail === "migration") detail = "沿用原有人格卡的设定。";
       }
       const entry=tile(sheet,"timeline-item",title,detail,moment.date === "0001-01-01" ? "" : moment.date);
+      entry.dataset.kind=moment.kind;if(moment.series){entry.dataset.series=moment.series;entry.dataset.stage=moment.stage;entry.dataset.live=String(moment.live);}
       const edge=el("span","wc-card-edge");edge.setAttribute("aria-hidden","true");
       entry.prepend(edge,el("small","growth-kind",moment.kind));
+      if(moment.delta)entry.append(el("p","workbench-meta","基线偏移 · "+moment.delta+" · "+moment.contexts));
+      if(moment.current)entry.append(el("p","workbench-meta","当前伴侣设定"));
+      const actions=el("div","workbench-actions");entry.append(actions);sourceButton(actions,moment.source);
+      const fields=command=>({command,target:moment.series,revision:profileRevisionId});
+      if(moment.live){
+        if(moment.stage==="trial"){
+          const approve=actionPill(actions,"确认合适",b=>saveWorkbench("growthAction",{...fields("approve"),target:moment.approveTarget},b),"approve");
+          approve.disabled=!moment.approveTarget;if(approve.disabled)approve.title="尚无实际表现，发生后即可确认";
+        }
+        confirmPill(actions,"恢复原状","确认恢复","growthAction",fields("undo"));
+      }
+      if(moment.proposalSource){
+        const id=moment.proposalSource,fields={command:"exclude",target:id,revision:profileRevisionId};entry.dataset.proposalSource=id;
+        confirmPill(actions,"排除依据","确认排除","growthAction",fields);
+        actionPill(actions,"补充说明",()=>{correctionDrafts.set(id,"");renderGrowth();document.querySelector('[data-proposal-source="'+id+'"] textarea')?.focus();},"explain-growth");
+        if(correctionDrafts.has(id)){
+          entry.append(el("p","workbench-meta","保存说明后，旧依据将退出学习。"));
+          editorCard(entry,"保存说明并排除",correctionDrafts.get(id),400,v=>correctionDrafts.set(id,v),async(v,b)=>{await saveWorkbench("growthAction",{...fields,note:v},b);correctionDrafts.delete(id);},()=>{correctionDrafts.delete(id);renderGrowth();});
+        }
+      }
     }
     stagger(sheet);
     if(!sheet.childElementCount)sheet.append(el("div","empty-state journal-empty","相处中出现的变化，会按时间留在这里。"));
@@ -567,8 +668,59 @@
     setQuick(false); originalNav(nav); post("page", nav);
   };
   const originalMessages = renderMessages;
+  let searchIndex=0,searchRows=[];
+  const searchToggle=document.getElementById("chatFilterToggleBtn");
+  const searchIcon=el("span","");searchIcon.id="chatSearchBtn";searchIcon.style.display="inline-flex";searchIcon.append(searchToggle.querySelector("svg"));searchToggle.append(searchIcon);
+  chatFilterCount.setAttribute("role","status");
+  const searchPrev=actionPill(chatFilterBar,"↑",()=>moveSearch(-1));searchPrev.id="chatSearchPrev";searchPrev.setAttribute("aria-label","上一个匹配");
+  const searchNext=actionPill(chatFilterBar,"↓",()=>moveSearch(1));searchNext.id="chatSearchNext";searchNext.setAttribute("aria-label","下一个匹配");
+  function moveSearch(direction){
+    if(!searchRows.length)return;
+    searchIndex=(searchIndex+direction+searchRows.length)%searchRows.length;
+    searchRows.forEach((r,i)=>r.classList.toggle("search-current",i===searchIndex));
+    chatFilterCount.textContent="第 "+(searchIndex+1)+" / "+searchRows.length+" 条";
+    searchRows[searchIndex].scrollIntoView({block:"center",behavior:noMotion()?"instant":"smooth"});
+  }
+  function searchOpen(open){
+    activeThread.chatFilterOpen=open;activeThread.chatFilterQuery="";chatFilterInput.value="";searchIndex=0;
+    syncFilterVisibility();renderMessages(false,false);if(open)chatFilterInput.focus();else searchToggle.focus();
+  }
+  searchToggle.addEventListener("click",e=>{e.stopImmediatePropagation();searchOpen(!activeThread.chatFilterOpen);},true);
+  document.getElementById("chatFilterCloseBtn").addEventListener("click",e=>{e.stopImmediatePropagation();searchOpen(false);},true);
+  chatFilterInput.addEventListener("input",e=>{e.stopImmediatePropagation();activeThread.chatFilterQuery=chatFilterInput.value;searchIndex=0;renderMessages(false,false);moveSearch(0);},true);
+  window.addEventListener("keydown",e=>{
+    if(state.activeNav!=="chat" || modalBackdrop.classList.contains("open"))return;
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="f"){e.preventDefault();e.stopImmediatePropagation();if(!activeThread.chatFilterOpen)searchOpen(true);else chatFilterInput.focus();}
+    else if(activeThread.chatFilterOpen && (e.key==="Escape" || e.key==="Enter" && e.target===chatFilterInput && !e.isComposing)){
+      e.preventDefault();e.stopImmediatePropagation();e.key==="Escape"?searchOpen(false):moveSearch(e.shiftKey?-1:1);
+    }
+  },true);
+  function messageTools(){
+    const query=activeThread.chatFilterOpen?activeThread.chatFilterQuery.trim().toLocaleLowerCase():"";
+    searchRows=query?[...messageList.querySelectorAll('.msg-row')]:[];searchIndex=Math.min(searchIndex,Math.max(0,searchRows.length-1));
+    chatFilterCount.textContent=query?"第 "+(searchRows.length?searchIndex+1:0)+" / "+searchRows.length+" 条":"";
+    searchPrev.disabled=searchNext.disabled=!searchRows.length;
+    if(activeThread!==whale)return;
+    const byId=new Map(whale.messages.map(m=>[m.id,m]));
+    for(const row of messageList.querySelectorAll('.msg-row')){
+      const m=byId.get(row.dataset.msgId);if(!m)continue;
+      if(query){
+        const body=row.querySelector('.bubble-text'),text=m.text;let offset=0,pos;body.replaceChildren();
+        while((pos=text.toLocaleLowerCase().indexOf(query,offset))>=0){body.append(document.createTextNode(text.slice(offset,pos)),el("mark","search-hit",text.slice(pos,pos+query.length)));offset=pos+query.length;}
+        body.append(document.createTextNode(text.slice(offset)));body.style.whiteSpace="pre-wrap";row.classList.toggle('search-current',row===searchRows[searchIndex]);
+      }
+      const actions=el("div","bubble-tools");actions.setAttribute("role","group");actions.setAttribute("aria-label","消息操作");
+      actionPill(actions,"复制",async()=>{
+        try{await navigator.clipboard.writeText(m.text);}catch{
+          const field=el("textarea","");field.value=m.text;field.style.cssText="position:fixed;opacity:0;pointer-events:none";document.body.append(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw Error("复制未完成，请选中文字复制。");
+        }showToast("已复制消息");
+      },"copy-message");
+      actionPill(actions,"留进日记",()=>diaryComposer(m.text),"message-diary");row.querySelector('.msg-content-col').append(actions);
+    }
+  }
   renderMessages = (scroll, animateArrival) => {
     originalMessages(scroll, animateArrival);
+    messageTools();
     showTyping();
     if (activeThread !== whale || !hasOlder) return;
     const button = document.createElement("button");
@@ -577,6 +729,21 @@
     button.onclick = () => { earlierHeight = messageList.scrollHeight; post("older"); };
     messageList.prepend(button);
   };
+  // Preserve the existing photo sheet while adding modal keyboard semantics.
+  const previousOpenModal=openModal,previousCloseModal=closeModal;let modalReturn,modalInert=[];
+  openModal=html=>{
+    if(!modalBackdrop.classList.contains('open'))modalReturn=document.activeElement;
+    previousOpenModal(html);modalSheet.setAttribute('role','dialog');modalSheet.setAttribute('aria-modal','true');modalSheet.setAttribute('aria-label','照片手记');
+    for(let child=modalBackdrop;child && child!==document.body;child=child.parentElement){for(const sibling of child.parentElement.children){if(sibling!==child && !sibling.inert){sibling.inert=true;modalInert.push(sibling);}}}
+    modalSheet.querySelector('[data-close-modal]')?.focus();
+  };
+  closeModal=()=>{previousCloseModal();for(const node of modalInert)node.inert=false;modalInert=[];if(modalReturn?.isConnected)modalReturn.focus();modalReturn=null;};
+  modalBackdrop.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.stopPropagation();closeModal();}
+    if(e.key!=='Tab')return;
+    const items=[...modalSheet.querySelectorAll('button:not(:disabled),input,textarea,select,summary,[tabindex="0"]')].filter(e=>e.getClientRects().length);
+    const first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+  });
   let activityTimer;
   draftInput.addEventListener("input", () => {
     clearTimeout(activityTimer);
@@ -676,10 +843,15 @@
       case "navigate":
         if (state.activeNav !== data.page) originalNav(data.page);
         break;
-      case "bookStart": album=[]; diary=[]; break;
+      case "workbenchResult": {
+        const pending=workbenchRequests.get(data.requestId);
+        if(pending){workbenchRequests.delete(data.requestId);if(pending.button)pending.button.disabled=false;data.ok?pending.resolve(data):pending.reject(Error(data.text));}
+        showToast(data.text);break;
+      }
+      case "bookStart": album=[]; diary=[];journalPaused=data.journalPaused;readingDaily=data.readingDaily;readingMuted=data.readingMuted;syncBooksTools();break;
       case "album": album.push(data); break;
       case "diary": diary=data.items;reading=data.reading||[]; if(state.activeNav==="books")renderBooks(); break;
-      case "growth": moments=data.moments; facts=data.facts; if(state.activeNav==="growth")renderGrowth(); break;
+      case "growth": moments=data.moments; facts=data.facts;profileRevisionId=data.profileRevisionId;learningEnabled=data.learningEnabled;if(state.activeNav==="growth")renderGrowth(); break;
       case "viewportInset":
         document.documentElement.style.setProperty("--host-right",data.right+"px");
         document.documentElement.style.setProperty("--host-bottom",data.bottom+"px");

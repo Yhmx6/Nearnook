@@ -318,6 +318,7 @@ namespace WhaleChat
                 }
                 if (!glassReady || !Get<ContentControl>("GlassHost").IsVisible) return;
                 session.Touch(DateTime.UtcNow);
+                if(GlassWorkbenchMessage(action,data))return;
                 switch(action) {
                     case "resize":
                         int edge;
@@ -517,38 +518,52 @@ namespace WhaleChat
             if(!readable || glassPage=="chat")return;
             if(glassPage=="books"){
                 var books=session.OpenBooks();
-                PostGlass(new {kind="bookStart"});
+                PostGlass(new {kind="bookStart",journalPaused=PhotoJournal.Paused(history),readingDaily=SlowReading.Daily(history,DateTime.UtcNow),readingMuted=SlowReading.Muted(history,DateTime.UtcNow)});
                 foreach(var leaf in books.Album){
                     var page=leaf.Row.Journal;
-                    PostGlass(new {kind="album",title=page.Title,caption=page.Caption,reason=page.Reason,
+                    PostGlass(new {kind="album",id=page.Id,captionVersion=page.CaptionVersion,savedAt=page.Saved.ToLocalTime().ToString("yyyy-MM-dd HH:mm"),sourceText=leaf.Source.Text??"",
+                        agencyNote=leaf.Row.Goal!=null?Agency.Describe(history,leaf.Row,DateTime.UtcNow):"",diaryDay=books.Diary.FirstOrDefault(p=>p.AlbumId==page.Id)?.Day??"",
+                        title=page.Title,caption=page.Caption,reason=page.Reason,
                         date=page.Saved.ToLocalTime().ToString("yyyy-MM-dd"),source=leaf.Source.MessageId,src=PhotoUrl(leaf.Source.PhotoPreviews[page.PhotoIndex])});
                 }
                 var reading=SlowReading.Pages(history).AsEnumerable().Reverse().Select(row=>{
                     var page=row.Reading;var book=SlowReading.Book(page.Book,history);var part=book.Parts[page.Part];
                     var comment=SlowReading.LastComment(history,row);
                     var link=history.LastOrDefault(m=>!m.ConsoleEvent && !m.ContextBlocked && m.ReadingLink==row.MessageId && ScopePolicy.IsCompanion(m));
-                    return new {title=book.Label,chapter=(page.Part+1)+"/"+book.Parts.Length+" · "+part.Title,quote=part.Text,
+                    return new {pageId=row.MessageId,bookId=page.Book,title=book.Label,chapter=(page.Part+1)+"/"+book.Parts.Length+" · "+part.Title,quote=part.Text,
                         feeling=page.Feeling,comment=comment==null?"":comment.Text,day=row.When.ToLocalTime().ToString("yyyy-MM-dd"),
                         source=row.MessageId,chatSource=row.ConsoleEvent?(link==null?null:link.MessageId):row.MessageId};
                 }).ToArray();
                 var readIds=new HashSet<string>(reading.Select(p=>p.source));
                 var albumSources=books.Album.ToDictionary(p=>p.Row.MessageId,p=>p.Source.MessageId);
                 PostGlass(new {kind="diary",reading,items=books.Diary.Where(d=>!readIds.Contains(d.SourceId))
-                    .OrderByDescending(d=>d.When).Select(d=>new {day=d.Day,title=d.Heading,summary=d.Body,
+                    .OrderByDescending(d=>d.When).Select(d=>new {diaryId=d.SourceId,albumId=d.AlbumId??"",day=d.Day,title=d.Heading,summary=d.Body,
                         source=albumSources.ContainsKey(d.SourceId)?albumSources[d.SourceId]:d.SourceId}).ToArray()});
             } else if(glassPage=="growth"){
                 var s=session.ReadState(DateTime.UtcNow);
-                var moments=history.Where(m=>m.Growth!=null && !m.ContextBlocked).Select(m=>new {
-                    kind="成长记录",
-                    time=m.When,title=GrowthEngine.Label(m.Growth.Field)+" · "+NearWindow.StageLabel(m.Growth.Stage),body=m.Growth.Reason
-                }).Concat((card.ProfileHistory??new List<CompanionProfileRevision>()).Select(r=>new {
-                    kind="人格设定",time=r.When,title="人格设定 · Rev "+r.Number,body=r.Actor
-                })).Concat(s.Branches.Where(b=>b.Sources.Count>0).Select(b=>new {
-                    kind="兴趣枝条",time=b.Sources.Last().When,title=b.Name+" · "+b.Stage,body=b.Sources.Last().Text
-                })).Concat(s.OwnTastes.Where(b=>b.Support.Count>0).Select(b=>new {
-                    kind="自主审美",time=b.Support.Last().When,title=b.Label,body=b.Direction+" · "+b.Stage
-                })).OrderByDescending(m=>m.time).Select(m=>new {date=m.time.ToLocalTime().ToString("yyyy-MM-dd"),m.kind,m.title,m.body});
-                PostGlass(new {kind="growth",moments=moments.ToArray(),facts=new[]{card.Self,s.Impression,s.Relationship}});
+                var activeSeries=new HashSet<string>(GrowthEngine.Active(history,card).Select(r=>r.Id));
+                var moments=new List<Dictionary<string,object>>();
+                Action<DateTime,string,string,string,Dictionary<string,object>> add=(time,kind,title,body,fields)=>{
+                    fields["time"]=time;fields["date"]=time.ToLocalTime().ToString("yyyy-MM-dd");fields["kind"]=kind;fields["title"]=title;fields["body"]=body;moments.Add(fields);
+                };
+                foreach(var m in history.Where(m=>m.Growth!=null && !m.ContextBlocked)){
+                    var g=m.Growth;
+                    var effect=history.LastOrDefault(r=>r.GrowthUse==g.Series && !r.ContextBlocked && !r.ConsoleEvent);
+                    add(m.When,"跨日成长",GrowthEngine.Label(g.Field)+" · "+NearWindow.StageLabel(g.Stage),g.Reason,new Dictionary<string,object>{
+                        {"series",g.Series},{"stage",g.Stage},{"live",activeSeries.Contains(g.Id)},
+                        {"delta",g.Before.ToString("0.##")+" → "+g.After.ToString("0.##")},{"contexts",string.Join("、",g.Contexts??new string[0])},
+                        {"source",(g.Supports??new string[0]).FirstOrDefault()??m.MessageId},{"approveTarget",effect==null?"":effect.MessageId}});
+                }
+                var excluded=new HashSet<string>(history.Where(m=>m.GrowthCommand=="exclude").Select(m=>m.GrowthTarget));
+                foreach(var p in SemanticLearning.Current(history,card).Where(p=>!excluded.Contains(p.SourceId))){
+                    var source=history.FirstOrDefault(m=>m.MessageId==p.SourceId);
+                    add(source==null?DateTime.MinValue:source.When,"成长候选",GrowthEngine.Label(p.Field)+" · 观察中","适用情境："+p.Condition+(string.IsNullOrEmpty(p.Quote)?"":" · 「"+p.Quote+"」"),
+                        new Dictionary<string,object>{{"source",p.SourceId},{"proposalSource",p.SourceId}});
+                }
+                foreach(var b in s.Branches.Where(b=>b.Sources.Count>0))add(b.Sources.Last().When,"兴趣枝条",b.Name+" · "+b.Stage,b.Sources.Last().Text,new Dictionary<string,object>{{"source",b.Sources.Last().MessageId}});
+                foreach(var b in s.OwnTastes.Where(b=>b.Support.Count>0))add(b.Support.Last().When,"自主审美",b.Label,b.Direction+" · "+b.Stage+"（支持 "+b.Support.Count+"）",new Dictionary<string,object>{{"source",b.Support.Last().OwnChoice.SourceId},{"evidenceId",b.Support.Last().OwnChoice.Id}});
+                foreach(var r in card.ProfileHistory??new List<CompanionProfileRevision>())add(r.When,"伴侣设定","人格设定 · Rev "+r.Number,r.Actor,new Dictionary<string,object>{{"revisionId",r.Id},{"current",r.Id==card.ProfileRevisionId}});
+                PostGlass(new {kind="growth",moments=moments.OrderByDescending(m=>(DateTime)m["time"]).ToArray(),learningEnabled=card.Deep.Learning.Enabled,profileRevisionId=card.ProfileRevisionId,facts=new[]{card.Self,s.Impression,s.Relationship}});
             } else if(glassPage=="desk" && deskDocked){
                 PostGlass(new {kind="deskSection",section=CurrentDeskSection(),revision=card.ProfileVersion});
             }
