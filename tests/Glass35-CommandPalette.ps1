@@ -18,6 +18,7 @@ $dataRoot=if($BorealTide){$evidence}else{[IO.Path]::GetTempPath()}
 $archive=Join-Path $dataRoot ('c'+[guid]::NewGuid().ToString('N').Substring(0,8))
 [void][IO.Directory]::CreateDirectory($archive)
 [void][IO.Directory]::CreateDirectory($evidence)
+[void][IO.Directory]::CreateDirectory((Join-Path $evidence 'screens'))
 Add-Type -AssemblyName PresentationFramework,UIAutomationClient,UIAutomationTypes,System.Drawing
 if(!(Test-Path (Join-Path $root 'build/WhaleChat.Fixture.dll'))){& (Join-Path $root 'Build.cmd') --fixture-keys;if($LASTEXITCODE){throw '夹具构建失败'}}
 . (Join-Path $PSScriptRoot 'G4Cases.ps1') -HelpersOnly

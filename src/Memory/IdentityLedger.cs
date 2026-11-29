@@ -179,7 +179,7 @@ namespace WhaleChat
         {
             if(string.IsNullOrWhiteSpace(requestId)) throw new ArgumentException("缺少请求 ID。");
             Ensure(rows);
-            string signature=Hash(id+"|"+expectedRevision+"|"+value+"|"+forget+"|"+dislike);
+            string signature=RevisionSignature(id,expectedRevision,value,forget,dislike);
             var receipt=rows.FirstOrDefault(m=>m.RequestId==requestId);
             if(receipt!=null) {if(receipt.RequestSignature!=signature) throw new InvalidOperationException("请求 ID 已用于其他操作。"); return false;}
             var source=rows.LastOrDefault(m=>(m.PreferenceId==id && Pref(m)) || (m.MemoryId==id && Fact(m)));
@@ -205,6 +205,21 @@ namespace WhaleChat
             if(m.ContextBlocked) return false;
             if(m.ContextSources==null) return true;
             return m.ContextSources.All(s=>ValidReference(s,rows));
+        }
+        static string RevisionSignature(string id,int revision,string value,bool forget,bool dislike)
+        {
+            return Hash(id+"|"+revision+"|"+value+"|"+forget+"|"+dislike);
+        }
+        // A console edit retires the original utterance, not its newly committed
+        // structured fact. Require the receipt for this exact value and revision;
+        // an arbitrary blocked source must never become recallable again.
+        internal static bool MemoryUsable(Message m,List<Message> rows)
+        {
+            if(!m.ContextBlocked)return Usable(m,rows);
+            if(!Fact(m) || m.MemoryId==null || m.Revision<2 || m.SourceIds==null)return false;
+            return rows.Any(r=>r.ConsoleEvent && !r.ContextBlocked && ScopePolicy.IsCompanion(r) && r.RequestId!=null && m.SourceIds.Contains(r.MessageId) &&
+                (r.RequestSignature==RevisionSignature(m.MemoryId,m.Revision-1,m.MemoryNote,false,false) ||
+                 r.RequestSignature==RevisionSignature(m.MemoryId,m.Revision-1,m.MemoryNote,false,true)));
         }
         public static List<Message> Recent(List<Message> rows,DateTime now)
         {

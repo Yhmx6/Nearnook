@@ -285,7 +285,7 @@ namespace WhaleChat
         AttentionSnapshot Attention(bool chatActive)
         {
             return new AttentionSnapshot{Closed=closed,Loaded=View.IsLoaded,Readable=readable,Foreground=chatActive,
-                ChatVisible=!ApiOpen && !MemoryOpen && !DeskOpen
+                ChatVisible=!ApiOpen && !MemoryOpen && !DeskOpen && !(near!=null && !embeddedRole && near.View.IsVisible)
 #if DESKTOP_GLASS
                     && (!glassReady || (companionUi ? glassPageVisible : glassPage=="chat" && !deskDocked))
 #endif

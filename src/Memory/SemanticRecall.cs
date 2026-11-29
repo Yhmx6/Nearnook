@@ -26,9 +26,9 @@ namespace WhaleChat
             this.vectors=vectors;
             Status=Installed?"Qwen 已安装，回忆时启动。":"Qwen 未安装，使用本地文本检索。";
         }
-        static bool Active(Message m, DateTime now)
+        static bool Active(Message m, DateTime now,List<Message> history)
         {
-            return (m.MemoryTier=="long" || m.MemoryTier=="permanent") && MemoryCycle.Recallable(m,now);
+            return (m.MemoryTier=="long" || m.MemoryTier=="permanent") && MemoryCycle.Recallable(m,now,history) && IdentityLedger.MemoryUsable(m,history);
         }
         static string Content(Message m) { return m.MemoryName+"。"+m.MemoryNote; }
         static string Hash(string text)
@@ -48,7 +48,7 @@ namespace WhaleChat
             try
             {
                 if(!Directory.Exists(cache)) return;
-                var live=new HashSet<string>(rows.Where(m=>Active(m,DateTime.UtcNow)).Select(m=>Hash(Content(m))+".qv"));
+                var live=new HashSet<string>(rows.Where(m=>Active(m,DateTime.UtcNow,rows)).Select(m=>Hash(Content(m))+".qv"));
                 foreach(string file in Directory.GetFiles(cache,"*.qv"))
                     if(!live.Contains(Path.GetFileName(file))) File.Delete(file);
             }
@@ -198,9 +198,9 @@ namespace WhaleChat
         async Task<List<Message>> Rank(List<Message> history,string query,CancellationToken token,bool vectorsOnly)
         {
             DateTime now=DateTime.UtcNow;
-            var lexical=MemoryCycle.Recall(history,query).Where(m=>m.MemoryTier=="permanent" || Active(m,now)).ToList();
+            var lexical=MemoryCycle.Recall(history,query).Where(m=>m.MemoryTier=="permanent" || Active(m,now,history)).ToList();
             var hidden=MemoryCycle.SupersededEverydayRows(history,now);
-            var docs=history.Where(m=>Active(m,now) && !hidden.Contains(m.MessageId) && IdentityLedger.Usable(m,history)).ToList();
+            var docs=history.Where(m=>Active(m,now,history) && !hidden.Contains(m.MessageId)).ToList();
             if(vectorsOnly && !Installed) throw new InvalidOperationException("本地 Qwen 未就绪。");
             if(query.Length==0 || docs.Count==0) return vectorsOnly ? new List<Message>() : lexical;
             if(!Installed) return lexical;

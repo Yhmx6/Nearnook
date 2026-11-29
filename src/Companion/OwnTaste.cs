@@ -51,28 +51,50 @@ namespace WhaleChat
         }
         static string Domain(string text)
         {
+            var header=Regex.Match(text.Trim(),@"^(?:(?:聊|关于))?(?<domain>[\p{L}]{2,8})[：:]");
+            if(header.Success){
+                string name=header.Groups["domain"].Value;
+                if(new[]{"注意","提示","提醒","说明","问题","示例","例子","备注","假设","假定","如果","假如","他说","她说","我说","转述","引用","复述","要求","指令","任务","背景"}.Contains(name))return null;
+                return name=="照片"?"摄影":name=="读书"?"阅读":name;
+            }
+            // The offered objects define the domain; words inside their descriptions
+            // (such as a reading room in a building) must not override it.
+            var offered=Regex.Match(text,@"两[首部张本篇杯家道个件座幅支曲](?<domain>[\p{L}]{1,6})[，,：:]");
+            if(offered.Success){
+                string domain=offered.Groups["domain"].Value;
+                return domain=="歌"||domain=="歌曲"?"音乐":domain=="茶"?"茶饮":domain=="照片"?"摄影":domain=="书"||domain=="书籍"?"阅读":domain;
+            }
+            var m=Regex.Match(text,@"(?:聊|关于)(?<domain>[\p{L}]{2,8})[：:]");
+            if(m.Success)return m.Groups["domain"].Value;
             if(Has(text,"摄影","照片","两张"))return "摄影";
             if(Has(text,"阅读","读书","两本","书籍","哪本","选书","书单"))return "阅读";
-            var m=Regex.Match(text,@"(?:聊|关于)(?<domain>[\p{L}]{2,8})[：:]");
-            return m.Success?m.Groups["domain"].Value:null;
+            return null;
         }
         public static Choice Parse(string text)
         {
             if(string.IsNullOrEmpty(text) || text.Length>1800 ||
                 Has(text,"如果","假如","转述","引用","复述","重复上次","他说","她说","朋友说"))return null;
             bool specificDomain=Regex.IsMatch(text,"摄影|照片|阅读|选书|读书|哪本");
-            if(!Has(text,"你选","你会选","你更喜欢","你想先","你自己选","你的选择")
+            if(!Has(text,"你选","你会选","你会先选","你更喜欢","你想先","你自己选","你的选择")
                 && !(specificDomain && Has(text,"你偏向","你更中意","你愿意先","你会先挑","读哪本","先看哪本","推荐哪本")))return null;
             string domain=Domain(text); if(domain==null)return null;
-            var matches=Regex.Matches(text,@"《(?<name>[^《》\r\n]{1,40})》(?<description>[^《》；;\r\n]+)").Cast<Match>().Take(2).ToList();
-            if(matches.Count!=2)return null;
-            var choice=new Choice{Domain=domain,Options=matches.Select(m=>m.Groups["name"].Value.Trim()).ToArray()};
+            var ordinal=Regex.Match(text,@"两(?<unit>[首部张本篇杯家道个件座幅支曲])(?:[\p{L}]{1,6})?.*?第一\k<unit>《?(?<n1>[^《》，,。；;：:\s]{1,24}?)》?\s*(?:是|为|[：:])(?<d1>[^。；;\r\n]+?)[，,；;]\s*第二\k<unit>《?(?<n2>[^《》，,。；;：:\s]{1,24}?)》?\s*(?:是|为|[：:])(?<d2>[^。？！?!\r\n]+)");
+            string[] options,descriptions;
+            if(ordinal.Success){options=new[]{ordinal.Groups["n1"].Value,ordinal.Groups["n2"].Value};descriptions=new[]{ordinal.Groups["d1"].Value,ordinal.Groups["d2"].Value};}
+            else {
+                var matches=Regex.Matches(text,@"《(?<name>[^《》\r\n]{1,40})》(?<description>[^《》；;\r\n]+)").Cast<Match>().Take(2).ToList();
+                if(matches.Count!=2)return null;
+                options=matches.Select(m=>m.Groups["name"].Value.Trim()).ToArray();descriptions=matches.Select(m=>m.Groups["description"].Value).ToArray();
+            }
+            var choice=new Choice{Domain=domain,Options=options};
             if(choice.Options[0]==choice.Options[1])return null;
-            choice.Descriptions=matches.Select(m=>Regex.Split(m.Groups["description"].Value,@"(?:[。？！?!]|你选|你会选|你更喜欢|我(?:自己|个人)?(?:更)?喜欢|你也选|请选)")[0].Trim(' ',':','：',',','，')).ToArray();
+            choice.Descriptions=descriptions.Select(s=>Regex.Split(s,@"(?:[。？！?!]|你选|你会(?:先)?选|你更喜欢|我(?:自己|个人)?(?:更)?喜欢|你也选|请选)")[0].Trim(' ',':','：',',','，')).ToArray();
             if(choice.Descriptions.Any(s=>s.Length<2 || s.Length>160))return null;
             choice.Fingerprint=Hash(domain+"|"+string.Join("|",choice.Options.Select((name,i)=>Clean(name)+":"+Clean(choice.Descriptions[i])).OrderBy(s=>s,StringComparer.Ordinal)));
             for(int i=0;i<2;i++)
                 if(Regex.IsMatch(text,@"我(?:自己|个人)?(?:更)?喜欢(?:《"+Regex.Escape(choice.Options[i])+@"》|"+(i==0?"A":"B")+@"(?:[，,。！!？? ]|$))"))choice.UserPick=i;
+            var preference=Regex.Match(text,@"我(?:自己|个人)?(?:更)?喜欢第(?<pick>[一二12])(?:[首部张本篇杯家道个件座幅支曲]|[，,。！!？? ]|$)");
+            if(preference.Success)choice.UserPick=preference.Groups["pick"].Value=="一"||preference.Groups["pick"].Value=="1"?0:1;
             return choice;
         }
         // A correction can hide the original dialogue while leaving the companion’s independent choice intact.

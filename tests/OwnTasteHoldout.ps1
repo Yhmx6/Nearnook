@@ -1,9 +1,11 @@
 ﻿# Authored only after build/Stage2-Freeze.json. Do not tune production code on these results.
-param([string]$AssemblyPath='build\WhaleChat.Fixture.dll')
+param([string]$AssemblyPath='build\WhaleChat.Fixture.dll',[string]$ManifestPath='build\Stage2-Freeze.json')
 $ErrorActionPreference='Stop'
 $null=[Reflection.Assembly]::LoadFrom((Resolve-Path $AssemblyPath).Path)
-$manifest=[IO.File]::ReadAllText((Join-Path $PWD 'build\Stage2-Freeze.json'))|ConvertFrom-Json
-foreach($entry in $manifest){if((Get-FileHash -LiteralPath $entry.file -Algorithm SHA256).Hash -ne $entry.sha256){throw 'Implementation changed after holdout freeze'}}
+$manifestFile=(Resolve-Path -LiteralPath $ManifestPath).Path
+$implementationRoot=Split-Path (Split-Path $manifestFile -Parent) -Parent
+$manifest=[IO.File]::ReadAllText($manifestFile)|ConvertFrom-Json
+foreach($entry in $manifest){if((Get-FileHash -LiteralPath (Join-Path $implementationRoot $entry.file) -Algorithm SHA256).Hash -ne $entry.sha256){throw 'Implementation changed after holdout freeze'}}
 $cases=@(
  @('空灵音色','空灵的长音与稀疏编配','密集的失真吉他','夜航','高速公路','关于音乐'),
  @('清楚的人声','人声清楚，伴奏退后','鼓声覆盖人声','纸船','红色车站','聊音乐'),
@@ -38,6 +40,7 @@ foreach($q in @('聊音乐：A《南风》：一段录音；B《北风》：另�
 }
 $passed=@($results|Where-Object passed).Count
 $report=[ordered]@{frozen_implementation=$true;not_external_blind_test=$true;case_count=$results.Count;passed=$passed;grounded_choice_pairs_passed=@($results|Where-Object {$_.passed -and $_.kind -eq 'grounded choice pair'}).Count;grounded_choice_pairs_total=10;results=$results}
-[IO.File]::WriteAllText((Join-Path $PWD 'build\Stage2-MusicHoldout.json'),($report|ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))
+$evidence=if($env:WHALECHAT_TEST_ROOT){$env:WHALECHAT_TEST_ROOT}else{Join-Path $PWD 'build'}
+[IO.File]::WriteAllText((Join-Path $evidence 'Stage2-MusicHoldout.json'),($report|ConvertTo-Json -Depth 8),[Text.UTF8Encoding]::new($false))
 Write-Host "HOLDOUT_RESULT=$passed/$($results.Count)"
 if($passed -lt $results.Count){exit 2}

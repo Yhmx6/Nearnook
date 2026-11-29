@@ -24,7 +24,7 @@ namespace WhaleChat
         internal static List<Message> ConversationView(List<Message> rows,DateTime now)
         {
             var recent=MemoryCycle.SelectRecent(rows,now,"",int.MaxValue,true,true);
-            var roots=new HashSet<string>(rows.Where(m=>m.EverydayArchiveRoot!=null && MemoryCycle.Recallable(m,now) && IdentityLedger.Usable(m,rows)).Select(m=>m.EverydayArchiveRoot));
+            var roots=new HashSet<string>(rows.Where(m=>m.EverydayArchiveRoot!=null && MemoryCycle.Recallable(m,now,rows) && IdentityLedger.MemoryUsable(m,rows)).Select(m=>m.EverydayArchiveRoot));
             // An old opening also remains available while a confirmed update is recent.
             foreach(var row in recent.Where(m=>m.Everyday!=null && m.Everyday.Sources!=null &&
                 new[]{"update","finish","correct","reassign"}.Contains(m.Everyday.Action)))roots.UnionWith(row.Everyday.Sources);

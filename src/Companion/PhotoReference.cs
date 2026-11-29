@@ -57,6 +57,9 @@ namespace WhaleChat
         static string Normal(string s)
         {
             string words=Regex.Replace(s??"", @"([红黄蓝绿紫橙黑白灰粉])色(?:的)?","$1");
+            // Preserve both positive clues before filler words (里/有) are removed.
+            // Describes must still find the container AND its stated contents.
+            words=Regex.Replace(words,@"(?<vessel>杯子|杯|碗|盘子|盘|碟子|碟|盒子|盒|篮子|篮)(?:里|内|中)(?:有|装着|放着)","${vessel}和");
             words=Regex.Replace(words,@"狗狗|小狗|狗儿","狗");
             words=Regex.Replace(words,@"时钟|钟表","钟");
             words=Regex.Replace(words,@"火车|列车","列车");
@@ -161,6 +164,9 @@ namespace WhaleChat
                 case "巴士": subtype="校车|公交|公共汽车|客车";break;
                 case "咖啡": subtype="拿铁|卡布奇诺|意式浓缩|美式咖啡";break;
                 case "杯子": subtype="杯";break;
+                // A short caption may name the candle arrangement by its holder.
+                // This is a reference clue, not a claim that a candle is lit.
+                case "蜡烛": subtype="(?<!空)烛台|烛光";break;
                 case "列车": subtype="动车|机车|高铁|旅客列车";break;
                 case "狗": subtype="犬|拉布拉多|金毛";break;
                 case "雪地": subtype="积雪|雪坡|雪场|雪山";break;

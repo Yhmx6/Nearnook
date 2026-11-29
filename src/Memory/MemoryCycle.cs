@@ -183,15 +183,15 @@ namespace WhaleChat
 
             return h.Where(m=>m.Mine && (m.MemoryTier=="long" || m.MemoryTier=="permanent"));
         }
-        internal static bool Recallable(Message row,DateTime now)
+        internal static bool Recallable(Message row,DateTime now,List<Message> history=null)
         {
-            if(!ScopePolicy.IsCompanion(row) || !row.Mine || row.When>now || row.ContextBlocked ||
+            if(!ScopePolicy.IsCompanion(row) || !row.Mine || row.When>now || (row.ContextBlocked && (history==null || !IdentityLedger.MemoryUsable(row,history))) ||
                 string.IsNullOrWhiteSpace(row.MemoryName) || string.IsNullOrWhiteSpace(row.MemoryNote))return false;
             return row.MemoryTier=="permanent" || row.MemoryTier=="long" && (Day(now)-Day(row.MemoryLastUsed??row.When)).Days<180;
         }
         internal static IEnumerable<Message> CurrentHits(IEnumerable<Message> selected,List<Message> history,DateTime now)
         {
-            var current=history.Where(m=>Recallable(m,now) && IdentityLedger.Usable(m,history)).ToLookup(m=>m.MessageId);
+            var current=history.Where(m=>Recallable(m,now,history) && IdentityLedger.MemoryUsable(m,history)).ToLookup(m=>m.MessageId);
             foreach(var hit in selected){
                 var live=current[hit.MessageId].FirstOrDefault(m=>m.MemoryId==hit.MemoryId && m.Revision==hit.Revision &&
                     m.MemoryName==hit.MemoryName && m.MemoryNote==hit.MemoryNote && m.MemoryDate==hit.MemoryDate);
@@ -206,7 +206,7 @@ namespace WhaleChat
         {
             if(q.Length>180) q=q.Substring(0,180);
             var hidden=SupersededEverydayRows(h,now);
-            return h.Where(m=>Recallable(m,now) && !hidden.Contains(m.MessageId) && IdentityLedger.Usable(m,h)).Select(m=>new {m,score=MatchScore(q,m.MemoryName)+MatchScore(q,m.MemoryNote)})
+            return h.Where(m=>Recallable(m,now,h) && !hidden.Contains(m.MessageId) && IdentityLedger.MemoryUsable(m,h)).Select(m=>new {m,score=MatchScore(q,m.MemoryName)+MatchScore(q,m.MemoryNote)})
                 .Where(x=>x.score>0).OrderByDescending(x=>x.score).ThenByDescending(x=>x.m.When).Take(3).Select(x=>x.m);
         }
         internal static string[] Remember(List<Message> h,string query,DateTime now,List<Message> selected=null)

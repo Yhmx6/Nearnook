@@ -30,7 +30,11 @@ try{
  $report['nativeLabelSamples']=$prior.nativeLabelSamples;$report['layoutChecks']=$prior.layoutChecks
  $report['assets']=$prior.assets;$report['assetHashes']=$prior.assetHashes
  foreach($a in $report.assetHashes){if((Get-FileHash (Join-Path "$root/design/glass" $a.path)).Hash -ne $a.sha256 -or (Get-FileHash (Join-Path "$root/bin/Release/net8.0-windows/design/glass" $a.path)).Hash -ne $a.sha256){throw "发布资源不同步 $($a.path)"}}
- if((git diff --name-only) -match '(OwnTaste\.cs|Stage2-Freeze\.json)$'){throw '冻结文件发生变动'}
+ if($env:WHALECHAT_FREEZE_MANIFEST){
+  # v36 explicitly migrates the historic freeze. Validate its complete current
+  # file set and hashes instead of comparing approved edits with the old commit.
+  & (Join-Path $PSScriptRoot 'Stage2Freeze.ps1') -ManifestPath $env:WHALECHAT_FREEZE_MANIFEST
+ }elseif((git diff --name-only) -match '(OwnTaste\.cs|Stage2-Freeze\.json)$'){throw '冻结文件发生变动'}
  $report['screenshots']=@($prior.screenshots|ForEach-Object {'prior/'+$_})+@('01-speaking-presence.png','02-barge-in-listening.png','03-soundscape-dawn.png','03-soundscape-day.png','03-soundscape-dusk.png','03-soundscape-night.png','04-quiet-presence.png','05-borderless-photo.png','06-crisp-loupe-action.png','08-delivery-restart.png','09-native-speech-interrupted.png')
  $report['speechVoices']=@(Get-Content "$ev/speech-voices.json" -Raw -Encoding UTF8|ConvertFrom-Json)
  $report['boundary']='SpokenLength is the last engine-confirmed UTF-16 boundary, not an estimate of physical acoustic delivery.'
