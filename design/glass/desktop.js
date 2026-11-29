@@ -373,7 +373,7 @@
   document.querySelector('[data-books-tab="diary"]').after(shelfTab);
   shelfTab.onclick=()=>{state.booksTab="shelf";renderBooks();};
   function openReader(book,preview=false){
-    openModal('<div class="sheet-head"><h2></h2><button class="bare-control" data-close-modal aria-label="关闭共读室">×</button></div><div class="sheet-body co-reader"></div>');
+    openModal('<div class="sheet-head"><h2></h2><button class="bare-control" data-close-modal aria-label="关闭共读室">×</button></div><div class="co-reader"></div>');
     modalSheet.setAttribute('aria-label','共读室 · '+book.title);modalSheet.querySelector('h2').textContent=book.title;
     const body=modalSheet.querySelector('.co-reader');body.dataset.bookId=book.id;
     body.append(el('p','workbench-meta',book.credit||[book.author,book.region,book.genre].join(' · ')));
@@ -407,6 +407,20 @@
   }
   let journalPaused=false,readingDaily=false,readingMuted=false,profileRevisionId="",learningEnabled=true;
   let booksQuery="",diaryDay="",growthFilter="全部历程",diaryDraft="",diaryWriting=false;
+  let portrait=null,portraitOpen=true,growthBranch="",highlightMoment="",hostReady=false;
+  function renderPortrait(sheet){
+    if(!portrait)return;
+    const strip=el('details','living-portrait');strip.open=portraitOpen;strip.ontoggle=()=>{portraitOpen=strip.open;};
+    strip.append(el('summary','','兴趣枝条与自省 · 心情指数 '+portrait.mood+'/10'));
+    const content=el('div','portrait-content');strip.append(content);
+    if(portrait.thought)content.append(el('p','entry-prose',portrait.thought));
+    content.append(el('p','workbench-meta',(portrait.bookTitle?'正在读 · '+portrait.bookTitle:'尚未开始共读')+' · '+portrait.rhythm));
+    const branches=el('div','workbench-actions');content.append(branches);
+    for(const branch of portrait.branches){const button=actionPill(branches,branch.name+' · '+branch.stage,()=>{growthBranch=branch.name;growthFilter='兴趣枝条';renderGrowth();});button.dataset.branch=branch.name;button.setAttribute('aria-pressed',String(growthBranch===branch.name));}
+    if(growthBranch)actionPill(branches,'显示全部枝条',()=>{growthBranch='';renderGrowth();});
+    if(portrait.reflection){content.append(el('p','entry-prose portrait-reflection','自省手记 · '+portrait.reflection));const source=sourceButton(content,portrait.reflectionSource);if(source)source.textContent='定位依据';}
+    sheet.append(strip);
+  }
   const commentDrafts=new Map(),correctionDrafts=new Map(),workbenchRequests=new Map(),editorErrors=new Map();
   function actionPill(parent,label,run,key) {
     const b=el("button","workbench-action bare-control",label);b.type="button";
@@ -477,6 +491,7 @@
     const button=el("button","msg-source bare-control","定位原话"); button.type="button";
     button.onclick=()=>{closeModal();post("locate",id);};
     parent.append(button);
+    return button;
   }
   function manage(parent, label, route) {
     const button = el("button","desktop-text-action",label); button.type = "button";
@@ -586,9 +601,9 @@
     const persona = state.growthTab === "persona";
     const sheet = collection(growthContent,persona?"persona-grid":"timeline-list","查看依据与修订","growth");
     if(persona)directory(sheet,learningEnabled?"成长学习 · 开启":"成长学习 · 暂停",["人格卡","成长历程"],"人格卡",v=>document.querySelector('[data-growth-tab="'+(v==="人格卡"?"persona":"timeline")+'"]').click());
-    else directory(sheet,"成长手帐",["全部历程","跨日成长","成长候选","兴趣枝条","自主审美","伴侣设定"],growthFilter,v=>{growthFilter=v;renderGrowth();});
+    else {directory(sheet,"成长手帐",["全部历程","跨日成长","成长候选","兴趣枝条","自主审美","伴侣设定"],growthFilter,v=>{growthFilter=v;growthBranch='';renderGrowth();});renderPortrait(sheet);}
     if(persona) facts.forEach((f,i)=>tile(sheet,"persona-card",["她自己 · 本体底色","她眼中的你 · 相处印象","双方关系 · 共同脉络"][i],f));
-    else for (const moment of moments.filter(m=>growthFilter==="全部历程"||m.kind===growthFilter)) {
+    else for (const moment of moments.filter(m=>(growthFilter==="全部历程"||m.kind===growthFilter)&&(!growthBranch||m.branch===growthBranch))) {
       // The desktop bridge sends profile revisions as a title and an actor identifier.
       const revision = /^人格设定 · Rev (\d+)$/.exec(moment.title);
       let title = moment.title, detail = moment.body;
@@ -599,6 +614,7 @@
         else if (detail === "migration") detail = "沿用原有人格卡的设定。";
       }
       const entry=tile(sheet,"timeline-item",title,detail,moment.date === "0001-01-01" ? "" : moment.date);
+      entry.dataset.momentId=moment.id;entry.classList.toggle('command-target',highlightMoment===moment.id);entry.tabIndex=-1;
       entry.dataset.kind=moment.kind;if(moment.series){entry.dataset.series=moment.series;entry.dataset.stage=moment.stage;entry.dataset.live=String(moment.live);}
       const edge=el("span","wc-card-edge");edge.setAttribute("aria-hidden","true");
       entry.prepend(edge,el("small","growth-kind",moment.kind));
@@ -849,6 +865,7 @@
         earlierHeight = 0; renderIndex(); window.WhaleEmbodied?.history(whale.messages,firstSnapshot);firstSnapshot = false; break;
       }
       case "editor": {
+        hostReady=true;
         companion=data.companion||{};recalling=data.recalling;
         if(!data.busy){thought="";thoughtStatus="";}
         busy = data.busy; model = data.model; notice = data.notice; retry = data.retry;
@@ -888,6 +905,8 @@
       case "navigate":
         if (state.activeNav !== data.page) originalNav(data.page);
         break;
+      case "openCommands": window.WhaleCommands?.open();break;
+      case "commandIndexReady": window.dispatchEvent(new Event('whale-command-index'));break;
       case "workbenchResult": {
         const pending=workbenchRequests.get(data.requestId);
         if(pending){workbenchRequests.delete(data.requestId);if(pending.button)pending.button.disabled=false;data.ok?pending.resolve(data):pending.reject(Error(data.text));}
@@ -897,7 +916,7 @@
       case "bookStart": album=[]; diary=[];journalPaused=data.journalPaused;readingDaily=data.readingDaily;readingMuted=data.readingMuted;syncBooksTools();break;
       case "album": album.push(data); break;
       case "diary": diary=data.items;reading=data.reading||[]; if(state.activeNav==="books")renderBooks(); break;
-      case "growth": moments=data.moments; facts=data.facts;profileRevisionId=data.profileRevisionId;learningEnabled=data.learningEnabled;if(state.activeNav==="growth")renderGrowth(); break;
+      case "growth": portrait=data.portrait;moments=data.moments; facts=data.facts;profileRevisionId=data.profileRevisionId;learningEnabled=data.learningEnabled;if(state.activeNav==="growth")renderGrowth(); break;
       case "viewportInset":
         document.documentElement.style.setProperty("--host-right",data.right+"px");
         document.documentElement.style.setProperty("--host-bottom",data.bottom+"px");
@@ -915,6 +934,41 @@
       case "speechReceipt": window.WhaleEmbodied?.receipt(data);break;
     }
   });
+  // Keep only ledger identifiers in the palette; resolve them against the current snapshot on execution.
+  window.WhaleWorkbench={
+    get ready(){return hostReady;},
+    request:()=>post('commandIndex'),open:()=>post('commandOpen'),close:cancel=>post('commandClose',cancel?'cancel':'execute'),
+    commands(){
+      const entries=[];const add=(category,label,action,value,detail='')=>entries.push({category,label,action,value,detail});
+      for(const [label,value] of [['对话','chat'],['潮汐手记 · 照片','photos'],['潮汐手记 · 日记与阅读','diary'],['潮汐手记 · 她的书架','shelf'],['成长历程','growth']])add('页面与工作台',label,'view',value);
+      for(const [label,value] of [['角色配置','role'],['模型连接','api'],['记忆星图','sky'],['本机检索与设备','devices']])add('页面与工作台','控制台 · '+label,'desk',value);
+      for(const b of shelfBooks)add('书架与共读',b.title,'book',b.id,[b.author,b.region,b.genre,`已读 ${b.read} / ${b.total} 节`].join(' · '));
+      for(const d of diary)add('手记与照片',d.day+' · '+d.title,'diary',d.diaryId,'日记 · '+d.summary);
+      for(const p of album)add('手记与照片',p.title||'照片手记','photo',p.id,'照片 · '+(p.caption||p.sourceText||''));
+      for(const m of moments)add('成长与偏好',m.title,'growth',m.id,m.kind+' · '+m.date+' · '+m.body);
+      for(const [value,label] of [['auto','自动'],['dawn','晨雾雪岭'],['day','晴海礁湾'],['dusk','暮色蓝调'],['night','星潮灯塔']])add('海岸四时与声息','时段: '+label,'phase',value);
+      for(const [value,label] of [['off','关闭'],['soft','轻柔'],['immersive','沉浸']])add('海岸四时与声息','环境潮音: '+label,'audio',value);
+      add('海岸四时与声息','语音轻读: '+(window.WhaleEmbodied.status.enabled?'关闭':'开启'),'voice','');
+      add('海岸四时与声息','安静模式: '+(companion.quiet?'关闭':'开启'),'quiet','');return entries;
+    },
+    run(command){
+      closeModal();const {action,value}=command;
+      const books=tab=>{booksQuery='';booksSearch.value='';diaryDay='';photoMonth='';bookFilter='全部';shelfFilter='全部书目';state.booksTab=tab;switchNav('books');renderBooks();};
+      if(action==='view'){if(['photos','diary','shelf'].includes(value))books(value);else {if(value==='growth'){state.growthTab='timeline';growthFilter='全部历程';growthBranch='';}switchNav(value);} }
+      else if(action==='desk'){switchNav('desk');post('deskSection',value);}
+      else if(action==='book'){const b=shelfBooks.find(b=>b.id===value);if(b){books('shelf');openReader(b);}}
+      else if(action==='photo'){const p=album.find(p=>p.id===value);if(p){books('photos');showAlbum(p);}}
+      else if(action==='diary'){const d=diary.find(d=>d.diaryId===value);if(d){books('diary');diaryDay=d.day;renderBooks();}}
+      else if(action==='growth'){const m=moments.find(m=>m.id===value);if(m){state.growthTab='timeline';growthFilter=m.kind;growthBranch='';highlightMoment=m.id;switchNav('growth');renderGrowth();requestAnimationFrame(()=>{const target=[...growthContent.querySelectorAll('[data-moment-id]')].find(e=>e.dataset.momentId===value);target?.scrollIntoView({block:'center',behavior:noMotion()?'instant':'smooth'});target?.focus({preventScroll:true});});}}
+      else if(action==='phase'){
+        const coast=document.querySelector('[data-wall="coast"]');if(coast.getAttribute('aria-pressed')!=='true')coast.click();
+        document.querySelector('#coastPhasePicker [data-phase="'+value+'"]').click();
+      }
+      else if(action==='audio')window.WhaleCoastalAudio.choose(value);
+      else if(action==='voice')window.WhaleEmbodied.setEnabled(!window.WhaleEmbodied.status.enabled);
+      else if(action==='quiet'){switchNav('chat');shortcut('quickQuiet','toggle',companion.quiet);}
+    }
+  };
   window.WhaleEmbodied?.init({post:data=>channel.postMessage(data),toast:showToast});
   selectThread("whale");
   post("ready");

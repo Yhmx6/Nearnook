@@ -5,6 +5,10 @@ module.exports=async({phase,click,wait,evaluate,call,evidence,archive})=>{
  const shot=async(name)=>{await new Promise(r=>setTimeout(r,450));const s=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(evidence,'screens',name+'.png'),Buffer.from(s.data,'base64'));};
  const choose=async(selector,label)=>evaluate(`[...document.querySelectorAll(${JSON.stringify(selector+' button')})].find(b=>!b.closest('.wc-loupe-clone')&&b.textContent===${JSON.stringify(label)}).click()`);
  const rows=()=>JSON.parse(fs.readFileSync(path.join(archive,'conversation.json'),'utf8'));
+ if(phase==='v34'){
+  await click('[data-nav="chat"]');await click('#wallpaperOpen');await click('[data-phase="day"]');await click('#wallpaperDialog .close-btn');
+  await wait("WhaleScenery.phase==='day' && document.documentElement.dataset.sceneTone==='day'",'日间书架准备');await new Promise(r=>setTimeout(r,1000));
+ }
  await click('[data-nav="books"]');await click('[data-books-tab="shelf"]');await wait("document.querySelectorAll('.shelf-book').length>=14",'完整书架');
  check(await evaluate("document.querySelectorAll('#view-books .icon-segments > button').length===3"),'三分段书架入口');
  check(await evaluate("document.querySelector('.discovery-banner').textContent.includes('带着读后问题自主找书')"),'自主找书状态来自真实发现记录');
@@ -21,6 +25,9 @@ module.exports=async({phase,click,wait,evaluate,call,evidence,archive})=>{
  check(await evaluate(`new DOMMatrix(getComputedStyle(document.querySelector('${group} .wc-loupe-clone')).transform).a===1.36`),'新书架分段 1.36x 清晰放大');
  await call('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1});
  for(const [name,count] of [['正在共读',1],['已读完',1],['馆藏待读',null],['全部书目',null]]){await choose('#view-books .archive-directory',name);check(await evaluate(`document.querySelectorAll('.shelf-book').length${count===null?'>0':'==='+count}`),name+'状态筛选');}
+ await evaluate("WhaleScenery.choose('day')");await wait("document.documentElement.dataset.sceneTone==='day'",'日间书架时段');
+ const showcase=await require('./GlassTextContrast.cjs').auditText(call,evaluate,x=>x('Page.captureScreenshot',{format:'png'}),true);
+ fs.writeFileSync(path.join(evidence,'shelf-showcase-day-contrast.json'),JSON.stringify(showcase,null,2));check(showcase.runs>0&&!showcase.failures.length,'日间书架截图前文字稳定且达到 AA');
  await shot('12-bookshelf-day');await click('.shelf-book[data-book-id="key-v1"]');
  check(await evaluate("document.querySelectorAll('.reader-chapters button').length===1 && !document.querySelector('.reader-text').textContent.includes('配锁师傅')"),'只展示已解锁章节且无未读正文');
  const before=rows().filter(m=>m.Reading).length;

@@ -1,0 +1,15 @@
+const fs=require('fs'),path=require('path');
+require('./Glass34-Summarize.cjs');
+const ev=process.env.WHALECHAT_TEST_ROOT||path.resolve(__dirname,'../build/v35');
+const read=file=>JSON.parse(fs.readFileSync(path.join(ev,file),'utf8').replace(/^\uFEFF/,''));
+const r=read('results.json');r.milestone='v35';r.command=read('command-checks.json');r.commandRestart=read('command-restart.json');
+r.commandNative=read('command-native.json');
+r.suites['Glass35-CommandPalette.cjs']=r.suites['Glass35-CommandPalette'];
+r.contrast.push(...r.command.contrasts.map(c=>({scene:'palette-'+c.tone,runs:c.runs,minimum:c.minimum,failures:c.failures.length})));
+r.sixteenScenes=Array.from({length:16},(_,i)=>String(i+1).padStart(2,'0')).every(p=>r.screenshots.some(n=>n.startsWith(p+'-')));
+r.v35Passed=r.v34Passed&&r.command.passed&&r.commandRestart.passed&&r.commandNative.passed&&r.suites['Glass35-CommandPalette']===0&&r.sixteenScenes&&r.contrast.every(c=>c.runs>0&&c.minimum>=4.5&&!c.failures);
+r.newChecks=r.command.checks.length+r.commandRestart.checks.length+r.commandNative.checks.length;
+r.passed=r.v35Passed&&r.priorPassed&&Object.values(r.suites).every(n=>n===0)&&r.sweep.passed;
+r.boundaries.push('The portrait has no independent energy score because CharacterState does not contain one.','Memory evidence measures CDP DOM/listener counts and collection of detached palette rows across 20 switches, not a proof of absence of every repository-wide leak.');
+fs.writeFileSync(path.join(ev,'results.json'),JSON.stringify(r,null,2));
+console.log(JSON.stringify({v35Passed:r.v35Passed,priorPassed:r.priorPassed,passed:r.passed,newChecks:r.newChecks,assets:r.assets.length,screens:r.screenshots.length},null,2));

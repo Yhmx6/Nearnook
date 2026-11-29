@@ -90,10 +90,11 @@
     }
   }
   function update(next){Object.assign(model,next);window.WhaleCoastalAudio?.setQuiet(model.quiet);if(blocked()&&active)stop();if(pendingAuto&&!blocked()&&performance.now()>=listeningUntil){const next=pendingAuto;pendingAuto=null;speak(next);}paint();decorate();}
+  function setEnabled(value){enabled=!!value;if(!enabled)stop();paint();}
   function quick(parent){
     const section=document.createElement('section');section.className='quick-section';const title=document.createElement('strong');title.textContent='声息';
     const group=document.createElement('div');group.className='quick-actions';
-    const toggle=document.createElement('button');toggle.type='button';toggle.className='workbench-action bare-control';toggle.dataset.voiceToggle='';toggle.onclick=()=>{enabled=!enabled;if(!enabled)stop();paint();};
+    const toggle=document.createElement('button');toggle.type='button';toggle.className='workbench-action bare-control';toggle.dataset.voiceToggle='';toggle.onclick=()=>setEnabled(!enabled);
     const end=document.createElement('button');end.type='button';end.className='workbench-action bare-control';end.dataset.stopSpeech='';end.textContent='停止朗读';end.onclick=()=>stop();group.append(toggle,end);section.append(title,group);parent.append(section);window.WhaleCoastalAudio.mount(parent);paint();
   }
   function init(api){
@@ -106,6 +107,6 @@
     const changed=()=>{if(blocked())stop();paint();decorate();};new MutationObserver(changed).observe(root,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',changed);
     window.addEventListener('pagehide',()=>stop());document.addEventListener('whale-audio-error',e=>bridge.toast(e.detail));paint();
   }
-  window.WhaleEmbodied={init,update,quick,decorate,receipt,stop,speak,history(list,initial){let candidate;for(const m of list){if(!initial&&!seen.has(m.id)&&m.sender==='bot')candidate=m;seen.add(m.id);}messages=list;if(candidate&&enabled&&!model.quiet&&model.live){pendingAuto=candidate;if(!blocked()&&performance.now()>=listeningUntil){pendingAuto=null;speak(candidate);}}},get status(){return {state:state(),enabled,active:active?.id||null,offset:active?.offset??lastOffset,stopMs:lastStopMs,driver:driver.constructor.name};}};
+  window.WhaleEmbodied={setEnabled,init,update,quick,decorate,receipt,stop,speak,history(list,initial){let candidate;for(const m of list){if(!initial&&!seen.has(m.id)&&m.sender==='bot')candidate=m;seen.add(m.id);}messages=list;if(candidate&&enabled&&!model.quiet&&model.live){pendingAuto=candidate;if(!blocked()&&performance.now()>=listeningUntil){pendingAuto=null;speak(candidate);}}},get status(){return {state:state(),enabled,active:active?.id||null,offset:active?.offset??lastOffset,stopMs:lastStopMs,driver:driver.constructor.name};}};
   if(driver instanceof DeterministicSpeechSynthesizer)window.WhaleEmbodied.testAdvance=n=>driver.advance(n);
 })();
