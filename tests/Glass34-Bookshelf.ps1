@@ -1,5 +1,6 @@
 ﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v34')
 $ErrorActionPreference='Stop';$root=Split-Path $PSScriptRoot -Parent;$ev=$EvidenceDirectory
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 $env:TEMP=Join-Path $ev 't';$env:TMP=$env:TEMP;$env:WHALECHAT_TEST_ROOT=$ev;$env:WHALECHAT_QWEN_ROOT=Join-Path $env:TEMP 'q';$env:WHALECHAT_QWEN_DIR=$env:WHALECHAT_QWEN_ROOT
 [void][IO.Directory]::CreateDirectory($env:TEMP);[void][IO.Directory]::CreateDirectory("$ev/screens")
 Add-Type -AssemblyName PresentationFramework,UIAutomationClient,UIAutomationTypes
@@ -14,7 +15,7 @@ Add-Type -TypeDefinition @'
 using System;using System.Runtime.InteropServices;public static class ShelfWindow{[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int z,bool r);}
 '@
 $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start();$port=$listener.LocalEndpoint.Port;$listener.Stop();$old=$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
-function Launch {$script:app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru;for($i=0;$i -lt 100 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 100};if(!$app.MainWindowHandle){throw '隔离桌面未启动'};[void][ShelfWindow]::MoveWindow($app.MainWindowHandle,20,20,1440,960,$true)}
+function Launch {$script:app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru;for($i=0;$i -lt 100 -and ($app.MainWindowHandle -eq [IntPtr]::Zero);$i++){$app.Refresh();Start-Sleep -Milliseconds 100};if(($app.MainWindowHandle -eq [IntPtr]::Zero)){throw '隔离桌面未启动'};Move-TestWindow $app.MainWindowHandle 1440 960}
 function StopApp {if($app -and !$app.HasExited){[void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){$app.Kill();$app.WaitForExit()}}}
 function Probe($phase){& node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port $phase $archive $ev;if($LASTEXITCODE){throw "Bookshelf failed $phase"}}
 try{

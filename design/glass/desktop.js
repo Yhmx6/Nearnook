@@ -383,7 +383,8 @@
       nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.chapter===String(part.index))));
       content.replaceChildren(el('h3','',`第 ${part.index+1} 节 · ${part.title}`),el('p','entry-prose reader-text',part.text));content.dataset.chapter=part.index;
       if(!part.unlocked){content.append(el('p','workbench-meta','原书预览 · 她还没有读到这里，预览不会改变共读进度。'));return;}
-      content.append(el('blockquote','reading-quote',part.quote),el('p','entry-prose',part.feeling));
+      if(part.quote)content.append(el('blockquote','reading-quote',part.quote));
+      content.append(el('p','entry-prose',part.feeling));
       if(part.comment)content.append(el('p','reading-comment','你的批注 · '+part.comment));
       const actions=el('div','workbench-actions');content.append(actions);
       actionPill(actions,part.comment?'修改批注':'写批注',()=>{if(content.querySelector('form'))return;editorCard(content,'保存批注',part.comment,600,()=>{},async(v,b)=>{await saveWorkbench('saveReadingComment',{pageId:part.pageId,value:v},b);part.comment=v;chapter(part);},()=>chapter(part));},'reader-comment');
@@ -401,11 +402,12 @@
     for(const book of shelfBooks.filter(b=>matchesBook(b)&&(shelfFilter==='全部书目'||shelfFilter==='正在共读'&&b.read>0&&b.read<b.total||shelfFilter==='已读完'&&b.read===b.total||shelfFilter==='馆藏待读'&&b.read===0))){
       const card=el('button','shelf-book');card.type='button';card.dataset.bookId=book.id;card.onclick=()=>openReader(book);
       card.append(el('span','workbench-meta',[book.author,book.region,book.genre].join(' · ')),el('h3','',book.title),el('span','reading-progress',`已读 ${book.read} / ${book.total} 节`));
-      const progress=el('progress','');progress.max=book.total;progress.value=book.read;progress.setAttribute('aria-label',book.title+'阅读进度');card.append(progress,el('p','entry-prose',book.note));rows.append(card);
+      const progress=el('div','shelf-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',book.total);progress.setAttribute('aria-valuenow',book.read);progress.setAttribute('aria-label',book.title+'阅读进度');const fill=el('span','shelf-progress-fill');fill.style.width=(100*book.read/Math.max(1,book.total))+'%';progress.append(fill);card.append(progress,el('p','entry-prose',book.note));rows.append(card);
     }
     if(!rows.querySelector('.shelf-book'))emptyPage(rows,'这个目录暂时没有书。');
   }
   let journalPaused=false,readingDaily=false,readingMuted=false,profileRevisionId="",learningEnabled=true;
+  let pendingBookTarget="";
   let booksQuery="",diaryDay="",growthFilter="全部历程",diaryDraft="",diaryWriting=false;
   let portrait=null,portraitOpen=true,growthBranch="",highlightMoment="",hostReady=false;
   function renderPortrait(sheet){
@@ -479,7 +481,7 @@
   function showAlbum(p){
     openRawImageModal(p.title,p.src);
     const content=modalSheet.querySelector(".sheet-body");
-    content.append(el("p","workbench-meta","入册时间 · "+p.savedAt+" · 题注第 "+p.captionVersion+" 版"),el("p","diary-body entry-prose",p.caption),el("p","workbench-meta",p.reason));
+    content.append(el("p","workbench-meta","入册时间 · "+p.savedAt+" · 题注第 "+p.captionVersion+" 版"),el("p","diary-body entry-prose",p.caption),el("p","workbench-meta photo-note",p.reason));
     if(p.sourceText && p.sourceText.trim()!==p.title.trim())content.append(el("blockquote","entry-prose",p.sourceText));
     if(p.agencyNote){const details=el("details","agency-note");details.append(el("summary","","为什么想留这一页"),el("p","entry-prose",p.agencyNote));content.append(details);}
     const actions=el("div","workbench-actions");content.append(actions);sourceButton(actions,p.source);
@@ -865,6 +867,7 @@
         earlierHeight = 0; renderIndex(); window.WhaleEmbodied?.history(whale.messages,firstSnapshot);firstSnapshot = false; break;
       }
       case "editor": {
+        document.documentElement.dataset.ownedWindows=String(data.ownedWindows);
         hostReady=true;
         companion=data.companion||{};recalling=data.recalling;
         if(!data.busy){thought="";thoughtStatus="";}
@@ -902,6 +905,9 @@
         applyMaterial(data.desktopBackdrop);
         document.querySelector('[data-wall="default"] span:last-child').textContent=data.desktopBackdrop ? "透出桌面" : "默认";
         windowState(data.maximized); break;
+      case "bookDestination":
+        state.booksTab=data.tab||'photos';pendingBookTarget=data.id||'';booksQuery='';booksSearch.value='';diaryDay=state.booksTab==='diary'?pendingBookTarget:'';photoMonth='';bookFilter='全部';
+        originalNav('books');renderBooks();booksSearch.focus();break;
       case "navigate":
         if (state.activeNav !== data.page) originalNav(data.page);
         break;
@@ -915,7 +921,7 @@
       case "bookshelf": shelfBooks=data.books;shelfStatus=data.status;if(state.activeNav==='books'&&state.booksTab==='shelf')renderBooks();break;
       case "bookStart": album=[]; diary=[];journalPaused=data.journalPaused;readingDaily=data.readingDaily;readingMuted=data.readingMuted;syncBooksTools();break;
       case "album": album.push(data); break;
-      case "diary": diary=data.items;reading=data.reading||[]; if(state.activeNav==="books")renderBooks(); break;
+      case "diary": diary=data.items;reading=data.reading||[]; if(state.activeNav==="books"){renderBooks();if(pendingBookTarget&&state.booksTab==='photos'){const p=album.find(p=>p.id===pendingBookTarget);if(p)showAlbum(p);}pendingBookTarget='';} break;
       case "growth": portrait=data.portrait;moments=data.moments; facts=data.facts;profileRevisionId=data.profileRevisionId;learningEnabled=data.learningEnabled;if(state.activeNav==="growth")renderGrowth(); break;
       case "viewportInset":
         document.documentElement.style.setProperty("--host-right",data.right+"px");

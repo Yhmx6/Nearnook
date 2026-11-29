@@ -1,5 +1,6 @@
 ﻿param([string]$Executable='WhaleChat.exe',[string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 $root=Split-Path $PSScriptRoot -Parent
 $exe=(Resolve-Path (Join-Path $root $Executable)).Path
 $assets=Join-Path (Split-Path $exe -Parent) 'design/glass/index.html'

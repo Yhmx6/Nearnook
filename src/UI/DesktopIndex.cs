@@ -20,7 +20,7 @@ namespace WhaleChat
 
         void InitDesktopIndex()
         {
-            Get<Button>("BooksNav").Click+=delegate { if(!OpenGlassDestination("books") && readable) BooksView.Open(View,session,false); };
+            Get<Button>("BooksNav").Click+=delegate { if(!OpenGlassBooks() && readable) BooksView.Open(View,session,false); };
             Get<Button>("GrowthNav").Click+=delegate {
                 if(OpenGlassDestination("growth"))return;
                 if(!readable || awaitingSave!=null) return;
@@ -98,12 +98,12 @@ namespace WhaleChat
             foreach(var leaf in indexedBooks.Album.Where(x=>MatchesIndex(x.Label+" "+x.Row.Journal.Caption,needle)).Take(12)){
                 string id=leaf.Key;
                 AddIndexRow(leaf.Row.Journal.Title,"照片手记 · "+leaf.Row.Journal.Saved.ToLocalTime().ToString("M月d日"),delegate{
-                    if(indexedBooks.Album.Any(x=>x.Key==id) && session.ReadJournal(id)!=null)JournalView.Open(View,session,id);
+                    if(indexedBooks.Album.Any(x=>x.Key==id) && session.ReadJournal(id)!=null && !OpenGlassBooks("photos",id))JournalView.Open(View,session,id);
                 },leaf.Source.PhotoPreviews[leaf.Row.Journal.PhotoIndex]);
             }
             foreach(var entry in indexedBooks.Diary.Where(x=>x.AlbumId==null && MatchesIndex(x.Day+" "+x.Topic+" "+x.Body,needle)).OrderByDescending(x=>x.When).GroupBy(x=>x.Day).Take(12)){
                 var row=entry.First();string day=row.Day;
-                AddIndexRow(row.Heading+" · "+day,row.Body,delegate{if(indexedBooks.Diary.Any(x=>x.Day==day))BooksView.Open(View,session,true,day);});
+                AddIndexRow(row.Heading+" · "+day,row.Body,delegate{if(indexedBooks.Diary.Any(x=>x.Day==day) && !OpenGlassBooks("diary",day))BooksView.Open(View,session,true,day);});
             }
             if(needle.Length>0){
                 foreach(var match in visible.Where(m=>MatchesIndex(m.ScopeOriginalText??m.Text,needle)).Reverse().Take(40)){

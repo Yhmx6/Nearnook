@@ -1,5 +1,6 @@
 ﻿param([switch]$SeaGlass,[switch]$BorealTide,[switch]$LiquidMagnifier,[string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 $root=Split-Path $PSScriptRoot -Parent
 if($LiquidMagnifier){$BorealTide=$true}
 if($BorealTide){$SeaGlass=$true}
@@ -59,17 +60,17 @@ $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
 try{
  $app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru
- for($i=0;$i -lt 60 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 125}
- if(!$app.MainWindowHandle){throw '隔离窗口未启动'}
+ for($i=0;$i -lt 60 -and ($app.MainWindowHandle -eq [IntPtr]::Zero);$i++){$app.Refresh();Start-Sleep -Milliseconds 125}
+ if(($app.MainWindowHandle -eq [IntPtr]::Zero)){throw '隔离窗口未启动'}
  $captureWidth=if($SeaGlass){1440}else{1190};$captureHeight=if($SeaGlass){960}else{818}
- [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,$captureWidth,$captureHeight,$true)
+ Move-TestWindow $app.MainWindowHandle $captureWidth $captureHeight
  & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port $edition $archive $evidence
  if($LASTEXITCODE){throw "WebView 场景验收失败，隔离目录 $archive"}
  if($LiquidMagnifier){
-   [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,600,850,$true)
+   Move-TestWindow $app.MainWindowHandle 600 850
    & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port v30-narrow $archive $evidence
    if($LASTEXITCODE){throw '实际窄窗放大镜验收失败'}
-   [void][Glass26Window]::MoveWindow($app.MainWindowHandle,20,20,$captureWidth,$captureHeight,$true)
+   Move-TestWindow $app.MainWindowHandle $captureWidth $captureHeight
  }
  $uia=[Windows.Automation.AutomationElement];$window=$uia::FromHandle($app.MainWindowHandle)
  $condition=[Windows.Automation.PropertyCondition]::new($uia::AutomationIdProperty,'OverviewMood')

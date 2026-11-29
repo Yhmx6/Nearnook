@@ -5,7 +5,10 @@
 @font-face { font-family:"Whale WenKai"; src:url("fonts/LXGWWenKaiScreen.ttf") format("truetype"); font-display:swap }
 @font-face { font-family:"Whale Lora"; src:url("fonts/Lora-Regular.ttf") format("truetype"); font-display:swap }
 
+@font-face { font-family:"Whale Hand"; src:url("fonts/Caveat.ttf") format("truetype"); font-weight:400 700; font-display:swap; unicode-range:U+0020-007F,U+00A0-00FF,U+2000-206F }
+@font-face { font-family:"Whale Hand"; src:url("fonts/JasonHandwriting1.ttf") format("truetype"); font-weight:400 700; font-display:swap; unicode-range:U+0100-1FFF,U+2070-FFFF,U+10000-10FFFF }
 :root {
+  --wc-font-hand:"Whale Hand","Whale WenKai",cursive;
   --wc-font-ui:"Whale Sarasa",system-ui,-apple-system,sans-serif;
   --wc-font-prose:"Whale WenKai",serif;
   --wc-font-num:"Whale Lora","Whale Sarasa",sans-serif;
@@ -13,13 +16,13 @@
   --wc-r-seg-thumb:999px; --wc-r-bubble-grouped:8px; --wc-r-pill:999px;
   --wc-cerulean:#4E9EE2; --wc-glacier:#7AD7F0; --wc-iris:#8E9AF6;
   --wc-peach:#F5B695; --wc-rose:#F0A6BA;
-  --wc-accent:#4A8FD4; --wc-accent-hover:#3B7EC2; --wc-accent-ink:#245282;
+  --wc-accent:#4A8FD4; --wc-accent-hover:#3B7EC2; --wc-accent-ink:#194472;
   --wc-accent-soft:rgba(59,102,140,.12);
   --wc-accent-surface:linear-gradient(138deg,rgba(158,220,255,.48),rgba(156,192,252,.40) 54%,rgba(182,176,252,.36));
   --wc-focus-ring:0 0 0 3px rgba(59,102,140,.24);
   --wc-amber:#C4884A; --wc-amber-ink:#7A4F22; --wc-amber-soft:rgba(196,136,74,.13); --wc-amber-line:rgba(196,136,74,.62);
   --wc-online:#3A887E; --wc-danger:#B8545A; --wc-danger-soft:rgba(184,84,90,.11);
-  --wc-ink-1:#16263B; --wc-ink-2:#445B73; --wc-ink-3:#6E859E;
+  --wc-ink-1:#0D1E32; --wc-ink-2:#213A54; --wc-ink-3:#213A54;
   --wc-rim-top:rgba(255,255,255,.88); --wc-border:rgba(62,93,124,.14); --wc-border-strong:rgba(59,102,140,.26);
   --wc-stage:radial-gradient(480px 280px at 8% 0%,rgba(246,186,150,.14),transparent 70%),radial-gradient(520px 320px at 95% 100%,rgba(146,193,210,.08),transparent 72%),linear-gradient(145deg,rgba(255,255,255,.24),rgba(232,245,255,.13) 54%,rgba(224,228,255,.18));
   --wc-island:linear-gradient(145deg,rgba(255,255,255,.46),rgba(236,247,255,.28) 54%,rgba(228,234,255,.34));
@@ -58,7 +61,7 @@
   --wc-ambient:0 10px 24px -12px rgba(0,8,20,.42);
   --wc-shadow:var(--wc-shoulder),var(--wc-ambient);
   --wc-shadow:var(--wc-shoulder),var(--wc-ambient);
-  --wc-ink-1:#F2F6FC; --wc-ink-2:#C2D4E8; --wc-ink-3:#869FB8; --wc-accent-ink:#BCE4FF;
+  --wc-ink-1:#F5F9FF; --wc-ink-2:#DCEAFB; --wc-ink-3:#DCEAFB; --wc-accent-ink:#D4EEFF;
   --wc-accent-soft:rgba(46,75,103,.78); --wc-accent-surface:linear-gradient(145deg,rgba(56,108,162,.56),rgba(64,88,158,.48) 58%,rgba(84,78,156,.44));
   --wc-track:rgba(15,35,56,.62); --wc-bead:linear-gradient(165deg,rgba(80,116,149,.76),rgba(39,67,96,.66));
   --wc-control-base:rgba(21,38,59,.64); --wc-border:rgba(193,224,250,.2); --wc-border-strong:rgba(193,224,250,.32);

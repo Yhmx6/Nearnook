@@ -26,7 +26,7 @@ function textSamples(strict=false) {
     }
     if(!point || occluded.length===point)return;
     const size=parseFloat(style.fontSize), large=size>=24 || (size>=18.67 && Number(style.fontWeight)>=700);
-    samples.push({text:caption.slice(0,36),color:style.color,limit:!strict && large?3:4.5,
+    samples.push({text:caption.slice(0,36),color:style.color,limit:typeof strict==='number'?strict:!strict && large?3:4.5,
       x:rect.x,y:rect.y,w:rect.width,h:rect.height,occluded});
   }
   let n;
@@ -79,11 +79,18 @@ async function scoreText(png,samples) {
   return {runs:samples.length,minimum:+minimum.toFixed(2),failures};
 }
 async function auditText(call,evaluate,capture,strict=false) {
+  // CDP pointer replay may leave a selection range. Its system Highlight paint
+  // is a different state/foreground from the normal computed text being audited.
+  await evaluate('window.getSelection()?.removeAllRanges()');
   const samples=await evaluate('('+textSamples.toString()+')('+strict+')');
   await evaluate(`(()=>{const style=document.createElement('style');style.id='wc-audit';
     style.textContent='*,:is(input,textarea)::placeholder{-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}';
     document.head.append(style)})()`);
   try{
+    // Backdrop-filter layers can retain the previous glyph texture for a frame.
+    // Wait for the text-hidden state to paint before sampling the background.
+    await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    await new Promise(resolve=>setTimeout(resolve,100));
     const {data}=await capture(call,evaluate);
     return await evaluate('(()=>{'+pixels.toString()+';return ('+scoreText.toString()+')('+JSON.stringify(data)+','+JSON.stringify(samples)+')})()');
   }finally{await evaluate('document.querySelector("#wc-audit").remove()');}

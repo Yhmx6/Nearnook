@@ -20,10 +20,12 @@ module.exports=async({phase,click,wait,evaluate,call,evidence,archive})=>{
  }
  await wait("!document.querySelector('#view-books .icon-segments').dataset.magnifying",'书架水滴落位');
  const group='#view-books .icon-segments';const p=await evaluate(`(()=>{const r=document.querySelector('[data-books-tab=shelf]').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
- await call('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});
+ await call('Input.dispatchMouseEvent',{type:'mouseMoved',...p,buttons:0});
+ await call('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',buttons:1,clickCount:1});
  await wait(`document.querySelector('${group}').dataset.magnifying==='true'`,'三分段真实按压');
  check(await evaluate(`new DOMMatrix(getComputedStyle(document.querySelector('${group} .wc-loupe-clone')).transform).a===1.36`),'新书架分段 1.36x 清晰放大');
- await call('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1});
+ await call('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',buttons:0,clickCount:1});
+ await wait("document.querySelector('[data-books-tab=shelf]').classList.contains('active') && !![...document.querySelectorAll('#view-books .archive-directory > button')].find(b=>b.textContent==='正在共读')",'书架按压释放后目录就绪');
  for(const [name,count] of [['正在共读',1],['已读完',1],['馆藏待读',null],['全部书目',null]]){await choose('#view-books .archive-directory',name);check(await evaluate(`document.querySelectorAll('.shelf-book').length${count===null?'>0':'==='+count}`),name+'状态筛选');}
  await evaluate("WhaleScenery.choose('day')");await wait("document.documentElement.dataset.sceneTone==='day'",'日间书架时段');
  const showcase=await require('./GlassTextContrast.cjs').auditText(call,evaluate,x=>x('Page.captureScreenshot',{format:'png'}),true);

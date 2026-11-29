@@ -119,10 +119,12 @@ namespace WhaleChat
                 viewer=null;
             }
         }
+        static readonly FontFamily HandFont = new FontFamily(FontFolder, "./#Caveat, ./#清松手寫體1, ./#JasonHandwriting1, ./#LXGW WenKai Screen, Microsoft YaHei UI");
         static readonly FontFamily JournalFont = new FontFamily(FontFolder, "./#Lora, ./#LXGW WenKai Screen, ./#Sarasa UI SC, Microsoft YaHei UI, Segoe UI");
         static readonly object MaterialKey=new object();
         internal static void Attach(Window window,Window owner)
         {
+            TestWindowPlacement.Attach(window,owner);
             new WheelMotion(window);
             window.AddHandler(Selector.SelectionChangedEvent,new SelectionChangedEventHandler(delegate(object sender,SelectionChangedEventArgs args){
                 var tabs=args.OriginalSource as TabControl;
@@ -135,6 +137,7 @@ namespace WhaleChat
             window.Resources.MergedDictionaries.Add(theme);
             window.Resources["UiFont"]=UiFont;
             window.Resources["JournalFont"]=JournalFont;
+            window.Resources["HandFont"]=HandFont;
             window.FontFamily=UiFont;
             window.FontSize=14;
             window.SetResourceReference(Window.ForegroundProperty,"Ink");
@@ -165,7 +168,7 @@ namespace WhaleChat
             foreach(int corner in DefaultCorners)
                 window.Resources["MaterialCorner"+corner]=new CornerRadius(material.Radius<0?corner:material.Radius);
             if(SystemParameters.HighContrast){
-                foreach(string key in new[]{"Ink","SecondaryInk","WarningInk"})
+                foreach(string key in new[]{"Ink","HandInk","SecondaryInk","WarningInk"})
                     window.Resources[key]=SystemColors.WindowTextBrush;
                 window.Resources["AccentInk"]=SystemColors.HotTrackBrush;
                 window.Resources["PrimaryBrush"]=SystemColors.HighlightBrush;window.Resources["PrimaryInk"]=SystemColors.HighlightTextBrush;
@@ -176,7 +179,7 @@ namespace WhaleChat
                 window.Resources["GlassLine"]=SystemColors.WindowTextBrush;
                 return;
             }
-            foreach(string key in new[]{"FocusLine","PrimaryBrush","PrimaryInk","Ink","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine","HintFilm"})
+            foreach(string key in new[]{"FocusLine","PrimaryBrush","PrimaryInk","Ink","HandInk","SecondaryInk","WarningInk","AccentInk","WorkspaceFilm","SelectedFilm","DisclosureRest","FieldFilm","PopupFilm","HoverFilm","PressFilm","CutLine","HintFilm"})
                 if(material.Night && theme.Contains("Night"+key))window.Resources[key]=theme["Night"+key];
                 else window.Resources.Remove(key);
             // A single tint behind the whole editor keeps adjacent sections on the same glass.

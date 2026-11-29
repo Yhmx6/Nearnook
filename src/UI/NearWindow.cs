@@ -53,14 +53,15 @@ namespace WhaleChat
         readonly Func<SessionDecision> readDecision;
         readonly Func<SessionDecision[]> readTrace;
 
-        internal NearWindow(Window owner, CompanionSession session)
-            : this(owner, () => session.Messages, () => session.Card, session.SaveCard)
+        internal Func<string,string,bool> OpenBooks;
+        internal NearWindow(Window owner, CompanionSession session, bool embedded = false)
+            : this(owner, () => session.Messages, () => session.Card, session.SaveCard, embedded)
         {
             readState = session.ReadState;
             reloadProfile=session.ReloadProfile;
             life=session;
-            Get<Button>("OpenAlbum").Click+=delegate{BooksView.Open(owner,session,false);};
-            Get<Button>("OpenDiary").Click+=delegate{BooksView.Open(owner,session,true);};
+            Get<Button>("OpenAlbum").Click+=delegate{if(OpenBooks==null || !OpenBooks("photos",null))BooksView.Open(owner,session,false);};
+            Get<Button>("OpenDiary").Click+=delegate{if(OpenBooks==null || !OpenBooks("diary",null))BooksView.Open(owner,session,true);};
             ConfigureRoleplay(session);
             ConfigureTimeline();
             readDecision=()=>session.LastDecision;readTrace=session.Trace;
@@ -68,12 +69,12 @@ namespace WhaleChat
         readonly DispatcherTimer clock = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         T Get<T>(string name) where T : FrameworkElement { return (T)View.FindName(name); }
 
-        internal NearWindow(Window owner, Func<List<Message>> history, Func<PersonaCard> card, Action<PersonaCard> save)
+        internal NearWindow(Window owner, Func<List<Message>> history, Func<PersonaCard> card, Action<PersonaCard> save, bool embedded = false)
         {
             this.history = history; this.card = card; this.save = save;
             using (var layout = typeof(NearWindow).Assembly.GetManifestResourceStream("WhaleChat.Near.xaml"))
                 View = (Window)XamlReader.Load(layout);
-            View.Owner = owner;
+            if(!embedded)View.Owner = owner;
             NativeTheme.Attach(View,owner);
             var sections=Get<ComboBox>("SectionPicker");
             var tabs=Get<TabControl>("CharacterTabs");

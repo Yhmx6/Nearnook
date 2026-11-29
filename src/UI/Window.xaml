@@ -18,10 +18,14 @@
   <Grid>
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
     <Image Name="DeskWallpaper" Grid.RowSpan="2" Visibility="Collapsed" IsHitTestVisible="False" Margin="-32" Stretch="UniformToFill" Opacity="1"><Image.Effect><BlurEffect Radius="20"/></Image.Effect></Image>
+    <Border Height="36" IsHitTestVisible="False" Margin="{Binding Margin,ElementName=WorkbenchCaption}" Visibility="{Binding Visibility,ElementName=WorkbenchCaption}">
+      <Border.OpacityMask><LinearGradientBrush MappingMode="Absolute" StartPoint="0,0" EndPoint="44,0"><GradientStop Color="#00000000" Offset="0"/><GradientStop Color="#8C000000" Offset="0.41"/><GradientStop Color="Black" Offset="1"/></LinearGradientBrush></Border.OpacityMask>
+      <Border Background="{DynamicResource ConsoleFilm}"><Border.OpacityMask><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="Black" Offset="0"/><GradientStop Color="#E6000000" Offset="0.42"/><GradientStop Color="Transparent" Offset="1"/></LinearGradientBrush></Border.OpacityMask></Border>
+    </Border>
     <DockPanel Name="WorkbenchCaption" Visibility="Collapsed" Height="36" LastChildFill="False">
       <DockPanel.Style><Style TargetType="DockPanel">
-        <Setter Property="Background" Value="{DynamicResource PaneFilm}"/>
-        <Style.Triggers><DataTrigger Binding="{Binding Visibility,ElementName=ConsolePage}" Value="Visible"><Setter Property="Background" Value="{DynamicResource ConsoleFilm}"/></DataTrigger></Style.Triggers>
+        <Setter Property="Background" Value="Transparent"/>
+        <Style.Triggers><DataTrigger Binding="{Binding Visibility,ElementName=ConsolePage}" Value="Visible"><Setter Property="Background" Value="Transparent"/></DataTrigger></Style.Triggers>
       </Style></DockPanel.Style>
       <Button Name="ReturnToGlass" BorderThickness="0" DockPanel.Dock="Left" WindowChrome.IsHitTestVisibleInChrome="True" Margin="8,4" Padding="8,0" Background="Transparent" Content="‹  返回玻璃会话"/>
       <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,3,4,2">

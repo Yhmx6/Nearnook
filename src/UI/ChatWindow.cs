@@ -126,7 +126,7 @@ namespace WhaleChat
             };
             InitDesk();
             InitCompanionSync();
-            Get<Button>("PersonalBooksOpen").Click+=delegate{if(readable)BooksView.Open(View,session,false);};
+            Get<Button>("PersonalBooksOpen").Click+=delegate{if(readable && !OpenGlassBooks())BooksView.Open(View,session,false);};
             Get<Button>("CharacterName").Click += delegate { OpenNear(); if (near != null) near.ShowOverview(); };
             Get<Button>("AttachPhotos").Click += delegate { ChoosePhotos(); };
             Get<Button>("RemovePhotos").Click += delegate { SetPhotos(null); };
@@ -865,7 +865,7 @@ namespace WhaleChat
                 if(message.JournalLink!=null && session.ReadJournal(message.JournalLink)!=null) {
                     string pageId=message.JournalLink;
                     var open=new Button{Content="打开这一页",HorizontalAlignment=HorizontalAlignment.Left,Padding=new Thickness(10,5,10,5)};
-                    open.Click+=delegate{JournalView.Open(View,session,pageId);};group.Children.Add(open);
+                    open.Click+=delegate{if(!OpenGlassBooks("photos",pageId))JournalView.Open(View,session,pageId);};group.Children.Add(open);
                 }
                 rows.Children.Add(group);
             }

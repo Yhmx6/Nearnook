@@ -116,7 +116,8 @@ namespace WhaleChat
             SwitchDesk("RolePage");
             if (embeddedRole) return;
             if (near!=null) near.View.Close();
-            near=new NearWindow(View,session);
+            near=new NearWindow(View,session,GlassWorkbench);
+            near.OpenBooks=OpenGlassBooks;
             near.RoleplayChanged+=RoleChanged;
             var editor=near;
             var layout=(UIElement)editor.View.Content;

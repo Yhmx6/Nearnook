@@ -1,6 +1,7 @@
 ﻿# Windows UI Automation against the installed EXE, with a fresh, isolated conversation.
 param([string]$Executable = 'WhaleChat.exe')
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $root = Split-Path $PSScriptRoot -Parent
 $data = Join-Path ([IO.Path]::GetTempPath()) ('whale-glass-smoke-' + [guid]::NewGuid().ToString('N'))

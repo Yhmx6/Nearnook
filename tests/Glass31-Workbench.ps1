@@ -1,5 +1,6 @@
 ﻿param([string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 $root=Split-Path $PSScriptRoot -Parent
 $SeaGlass=$true;$BorealTide=$true;$LiquidMagnifier=$false
 if(!$EvidenceDirectory){$EvidenceDirectory=Join-Path $root 'build/v31-glass-workbench'}
@@ -66,9 +67,9 @@ $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1"
 function Launch {
  $script:app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru
- for($i=0;$i -lt 100 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 100}
- if(!$app.MainWindowHandle){throw '隔离窗口未启动'}
- [void][WorkbenchWindow]::MoveWindow($app.MainWindowHandle,20,20,1440,960,$true)
+ for($i=0;$i -lt 100 -and ($app.MainWindowHandle -eq [IntPtr]::Zero);$i++){$app.Refresh();Start-Sleep -Milliseconds 100}
+ if(($app.MainWindowHandle -eq [IntPtr]::Zero)){throw '隔离窗口未启动'}
+ Move-TestWindow $app.MainWindowHandle 1440 960
 }
 function Probe($phase) {
  & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port $phase $archive $evidence
@@ -83,7 +84,7 @@ try {
  try{Probe 'v31-save-failure'}finally{$lock.Dispose()}
  Probe 'v31-save-retry'
  Probe 'v31'
- [void][WorkbenchWindow]::MoveWindow($app.MainWindowHandle,20,20,530,850,$true)
+ Move-TestWindow $app.MainWindowHandle 530 850
  Probe 'v31-narrow'
  StopApp;Launch;Probe 'v31-restart'
 }finally{StopApp;$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=$old}

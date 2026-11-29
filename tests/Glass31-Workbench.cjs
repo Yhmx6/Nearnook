@@ -77,7 +77,8 @@ module.exports=async function({phase,click,wait,evaluate,call,evidence,archive})
    await click('[data-nav=chat]');await click('#wallpaperOpen');await click('[data-phase="'+tone+'"]');await click('#wallpaperDialog .close-btn');await wait('WhaleScenery.phase==='+JSON.stringify(tone),'真实海岸时段');
    await new Promise(r=>setTimeout(r,400));
    const hover=await evaluate("(()=>{const r=[...document.querySelectorAll('.msg-row')].find(r=>{const b=r.getBoundingClientRect();return b.top>120&&b.bottom<innerHeight-140});const b=r.querySelector('.msg-bubble').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()");
-   await call('Input.dispatchMouseEvent',{type:'mouseMoved',...hover});
+   await call('Input.dispatchMouseEvent',{type:'mouseReleased',...hover,button:'left',buttons:0,clickCount:1});
+   await call('Input.dispatchMouseEvent',{type:'mouseMoved',...hover,buttons:0});
    await wait("[...document.querySelectorAll('.bubble-tools')].some(e=>getComputedStyle(e).opacity==='1')","工具栏实际展开");await audit('v31-chat-'+tone);
    await click('[data-nav=books]');await click('[data-books-tab=diary]');
    await new Promise(r=>setTimeout(r,500));await audit('v31-'+tone);

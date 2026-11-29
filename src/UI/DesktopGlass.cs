@@ -256,7 +256,7 @@ namespace WhaleChat
             if(section=="devices"){
                 OpenDeskSection("api");
                 var current=(DependencyObject)Get<TextBlock>("QwenStatus");
-                while(current!=null && !(current is Expander))current=VisualTreeHelper.GetParent(current);
+                while(current!=null && !(current is Expander))current=LogicalTreeHelper.GetParent(current) ?? VisualTreeHelper.GetParent(current);
                 var expander=current as Expander;
                 if(expander!=null){expander.IsExpanded=true;expander.BringIntoView();}
                 return;
@@ -270,6 +270,7 @@ namespace WhaleChat
                 case "api":name="ApiToggle";break;
                 default:return;
             }
+            if(DeskOpen && CurrentDeskSection()==section)return;
             var button=Get<Button>(name);
             if(button.IsEnabled)button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             else PostGlass(new {kind="notice",text="当前操作结束后可打开这个分区。"});
@@ -292,6 +293,15 @@ namespace WhaleChat
                     image.Source=bitmap;
                 }
             }catch(Exception e){System.Diagnostics.Trace.WriteLine(e);}
+        }
+        bool GlassWorkbench { get { return glassReady && !companionUi; } }
+        bool OpenGlassBooks(string tab = "photos", string id = null)
+        {
+            if(!GlassWorkbench)return false;
+            if(!readable || awaitingSave!=null)return true;
+            SwitchDesk(null);SetDeskDock(false);glassPage="books";ShowGlass(true);
+            PostGlass(new {kind="bookDestination",tab=tab,id=id});NotifyGlass(true);
+            return true;
         }
         bool OpenGlassDestination(string page)
         {
@@ -426,6 +436,8 @@ namespace WhaleChat
                         }
                         break;
                     case "manage":
+                        if(value=="books" && OpenGlassBooks()){PostGlass(new {kind="notice",text="可直接筛选、批注和整理手记。"});break;}
+                        if(value=="growth" && GlassWorkbench){OpenDeskSection("role");if(near!=null)((TabItem)near.View.FindName("TimelineTab")).IsSelected=true;break;}
                         string control;
                         switch (value) {
                             case "books": control="BooksNav"; break;
@@ -543,7 +555,7 @@ namespace WhaleChat
                         followUp=pendingFollowUp==null?"":FollowUps.Describe(pendingFollowUp),followId=pendingFollowUp==null?"":pendingFollowUp.MessageId,
                         roleplayStatus=role==null?"none":role.Status,roleplayName=role==null?"":role.Definition.Name,token=Roleplay.Token(role),
                         outsideRole=Get<CheckBox>("OutsideRole").IsChecked==true,readingTitle=mark==null?"":SlowReading.Position(mark,history)};
-                    PostGlass(new { kind="editor",companion,recalling,busy=request!=null||syncSubmitting,draft=draft.Text,notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",
+                    PostGlass(new { kind="editor",ownedWindows=View.OwnedWindows.Count,companion,recalling,busy=request!=null||syncSubmitting,draft=draft.Text,notice=Get<DockPanel>("Notice").Visibility==Visibility.Visible?Get<TextBlock>("Issue").Text:"",
                         retry=Get<DockPanel>("Notice").Visibility==Visibility.Visible && Get<Button>("Retry").Visibility==Visibility.Visible,model=settings.Enabled?"在线 · "+settings.Model:"本地模拟对话",
                         photos=(draftPhotos??new string[0]).Select(PhotoUrl).ToArray() });
                 } catch(Exception error) {System.Diagnostics.Trace.WriteLine(error);DisableGlass();}
@@ -636,6 +648,8 @@ namespace WhaleChat
 {
     public sealed partial class ChatWindow
     {
+        bool GlassWorkbench { get { return false; } }
+        bool OpenGlassBooks(string tab = "photos",string id = null){return false;}
         bool OpenGlassDestination(string page){return false;}
     }
 }

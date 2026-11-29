@@ -62,8 +62,8 @@ namespace WhaleChat
                 item.Children.Add(JournalView.Passage(page.Caption ?? page.Reason,16));item.Children.Add(Wrap(page.Reason));
                 if(page.State=="saved") {
                     var open=new Button{Content="打开这一页",HorizontalAlignment=HorizontalAlignment.Left,Padding=new Thickness(10,6,10,6)};string id=page.Id;
-                    open.Click+=delegate{JournalView.Open(View.Owner ?? View,life,id);};item.Children.Add(open);
-                    if(status.Children.Count<2){var shortOpen=new Button{Content="打开《"+page.Title+"》",HorizontalAlignment=HorizontalAlignment.Left,Padding=new Thickness(10,6,10,6)};shortOpen.Click+=delegate{JournalView.Open(View.Owner ?? View,life,id);};status.Children.Add(shortOpen);}
+                    open.Click+=delegate{if(OpenBooks==null || !OpenBooks("photos",id))JournalView.Open(View.Owner ?? View,life,id);};item.Children.Add(open);
+                    if(status.Children.Count<2){var shortOpen=new Button{Content="打开《"+page.Title+"》",HorizontalAlignment=HorizontalAlignment.Left,Padding=new Thickness(10,6,10,6)};shortOpen.Click+=delegate{if(OpenBooks==null || !OpenBooks("photos",id))JournalView.Open(View.Owner ?? View,life,id);};status.Children.Add(shortOpen);}
                 }
                 panel.Children.Add(item);
             }

@@ -83,7 +83,7 @@
               <Border Grid.Column="2" CornerRadius="18" Margin="4,2,8,4" Background="{DynamicResource SheetFilm}" BorderBrush="{DynamicResource GlassLine}" BorderThickness="1">
               <StackPanel Name="LeadThought" Grid.Column="2" Margin="20,12,16,12" VerticalAlignment="Center">
                 <TextBlock Text="此刻的心声" FontSize="12" Foreground="{DynamicResource SecondaryInk}" FontWeight="SemiBold"/>
-                <TextBlock Name="OverviewThought" FontFamily="{DynamicResource JournalFont}" FontSize="16.5" LineHeight="24" Margin="0,4,0,0"/>
+                <TextBlock Name="OverviewThought" FontFamily="{DynamicResource HandFont}" Foreground="{DynamicResource HandInk}" FontSize="18.5" LineHeight="30" Margin="0,4,0,0"/>
               </StackPanel>
               </Border>
             </Grid>
@@ -126,7 +126,7 @@
       <TabItem Header="近况" Name="StatusTab"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20,16">
         <WrapPanel Margin="0,0,0,8"><Button Name="OpenAlbum" Content="翻相册" Padding="14,6" Margin="0,0,8,0"/><Button Name="OpenDiary" Content="翻日记本" Padding="14,6"/></WrapPanel>
         <GroupBox Header="心情指数"><TextBlock Name="Mood" FontSize="28" FontWeight="SemiBold" Foreground="{DynamicResource AccentInk}"/></GroupBox>
-        <GroupBox Header="此刻的心声"><TextBlock Name="Thought" FontFamily="{DynamicResource JournalFont}" FontSize="16"/></GroupBox>
+        <GroupBox Header="此刻的心声"><TextBlock Name="Thought" FontFamily="{DynamicResource HandFont}" Foreground="{DynamicResource HandInk}" FontSize="18.5"/></GroupBox>
         <GroupBox Header="她自己的心愿"><StackPanel><TextBlock Name="Wish"/><TextBlock Name="StatusWishes" Margin="0,6,0,0"/></StackPanel></GroupBox>
         <GroupBox Header="你们约好的事"><TextBlock Name="StatusAppointments"/></GroupBox>
         <GroupBox Header="我们之间"><StackPanel><TextBlock Name="Relation"/><TextBlock Name="RelationSources" Margin="0,6,0,0" Foreground="{DynamicResource SecondaryInk}" TextWrapping="Wrap"/></StackPanel></GroupBox>

@@ -36,7 +36,7 @@ function Measure-NativeLabels($bitmap,$window,$rect,[string]$name,[string]$direc
         if($id -in 'ApiEnabled','ApiVision'){$x+=52*$scale;$width-=52*$scale}
         $textWidth=[Math]::Min(100,$width-6)
         $midY=[int]($y+$box.Height*$scale*.5)
-        $brush=if($id -in 'ThinkingStatus','KeyHint','SkyMeta'){'SecondaryInk'}elseif($id -eq 'ApiApply'){'PrimaryInk'}else{'Ink'}
+        $brush=if($id -in 'ThinkingStatus','KeyHint','SkyMeta'){'SecondaryInk'}elseif($id -eq 'OverviewThought'){'HandInk'}elseif($id -eq 'ApiApply'){'PrimaryInk'}else{'Ink'}
         if($night -and $brushes.ContainsKey('Night'+$brush)){$brush='Night'+$brush}
         $ink=$brushes[$brush]
         # Sample the same gradient in the button's vertical padding, clear of its glyph strokes.

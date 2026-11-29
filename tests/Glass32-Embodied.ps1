@@ -1,5 +1,6 @@
 ﻿param([switch]$NativeOnly,[string]$EvidenceDirectory)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 $root=Split-Path $PSScriptRoot -Parent
 $ev=if($EvidenceDirectory){$EvidenceDirectory}else{Join-Path $root 'build/v32-embodied-presence'}
 $env:TEMP=Join-Path $ev 'temp';$env:TMP=$env:TEMP;$env:WHALECHAT_TEST_ROOT=$ev
@@ -27,9 +28,9 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remo
 $env:WHALECHAT_SPEECH_DRIVER='deterministic'
 function Launch {
  $script:app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',('"'+$archive+'"')) -WindowStyle Hidden -PassThru
- for($i=0;$i -lt 100 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 100}
- if(!$app.MainWindowHandle){throw '隔离窗口未启动'}
- [void][EmbodiedWindow]::MoveWindow($app.MainWindowHandle,20,20,1440,960,$true)
+ for($i=0;$i -lt 100 -and ($app.MainWindowHandle -eq [IntPtr]::Zero);$i++){$app.Refresh();Start-Sleep -Milliseconds 100}
+ if(($app.MainWindowHandle -eq [IntPtr]::Zero)){throw '隔离窗口未启动'}
+ Move-TestWindow $app.MainWindowHandle 1440 960
 }
 function StopApp {if($app -and !$app.HasExited){[void]$app.CloseMainWindow();if(!$app.WaitForExit(6000)){$app.Kill();$app.WaitForExit()}}}
 function Probe($phase){& node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port $phase $archive $ev;if($LASTEXITCODE){throw "Embodied failed $phase"}}

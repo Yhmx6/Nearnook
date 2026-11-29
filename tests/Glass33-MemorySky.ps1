@@ -1,5 +1,6 @@
 ﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v33')
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'TestMonitor.ps1')
 $root=Split-Path $PSScriptRoot -Parent
 $ev=$EvidenceDirectory
 $env:TEMP=Join-Path $ev 't';$env:TMP=$env:TEMP;$env:WHALECHAT_TEST_ROOT=$ev;$env:WHALECHAT_QWEN_ROOT=Join-Path $env:TEMP 'q';$env:WHALECHAT_QWEN_DIR=$env:WHALECHAT_QWEN_ROOT
@@ -23,7 +24,7 @@ for($i=0;$i -lt 24;$i++){
 }
 $store.Save($rows)
 $controller=[WhaleChat.ChatWindow]::new($store,[WhaleChat.LocalDemo]::new());$view=$controller.View
-$view.WindowStartupLocation='Manual';$view.Left=20;$view.Top=20;$view.Width=1100;$view.Height=800;$view.ShowInTaskbar=$false
+$view.ShowActivated=$false;$view.Width=1100;$view.Height=800;$view.ShowInTaskbar=$false
 $metrics=@{}
 try{
  $view.Show();Click ConsoleOpen;Click SkyToggle
@@ -94,8 +95,8 @@ $old=$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;$listener=[Net.Sockets.TcpListen
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=$port --remote-debugging-address=127.0.0.1 --mute-audio"
 try{
  $app=Start-Process (Join-Path $root 'WhaleChat.exe') -ArgumentList @('--data-dir',$archive) -WindowStyle Hidden -PassThru
- for($i=0;$i -lt 100 -and !$app.MainWindowHandle;$i++){$app.Refresh();Start-Sleep -Milliseconds 100}
- [void][SkyPointer]::MoveWindow($app.MainWindowHandle,20,20,1440,960,$true)
+ for($i=0;$i -lt 100 -and ($app.MainWindowHandle -eq [IntPtr]::Zero);$i++){$app.Refresh();Start-Sleep -Milliseconds 100}
+ Move-TestWindow $app.MainWindowHandle 1440 960
  foreach($tone in 'day','night'){
   & node (Join-Path $PSScriptRoot 'Glass25-WebView.cjs') $port "v33-sky-$tone" $archive (Join-Path $ev 'screens');if($LASTEXITCODE){throw '星图实机落位未通过'}
   $window=[Windows.Automation.AutomationElement]::FromHandle($app.MainWindowHandle)
