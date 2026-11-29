@@ -1,4 +1,4 @@
-﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v39',[switch]$Coalescence,[switch]$WideWave,[string]$ExecutablePath="")
+﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v39',[switch]$Coalescence,[switch]$WideWave,[switch]$LiveEffects,[string]$ExecutablePath="")
 $ErrorActionPreference='Stop';$clock=[Diagnostics.Stopwatch]::StartNew()
 $root=Split-Path $PSScriptRoot -Parent
 $env:WHALECHAT_TEST_ROOT=Join-Path $EvidenceDirectory 't';$env:TEMP=$env:WHALECHAT_TEST_ROOT;$env:TMP=$env:TEMP
@@ -32,7 +32,7 @@ try {
  $bounds=Get-TestWindowPhysicalBounds $app.MainWindowHandle
  if($bounds.Left -lt $testMonitor.Left -or $bounds.Right -gt $testMonitor.Right -or $bounds.Top -lt $testMonitor.Top -or $bounds.Bottom -gt $testMonitor.Bottom){throw 'Physical window escaped selected monitor'}
  $bounds|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'window-bounds.json')
- [string[]]$extra=@(if($WideWave){'--wide-wave'}elseif($Coalescence){'--coalescence'})
+ [string[]]$extra=@(if($LiveEffects){'--live-effects'}elseif($WideWave){'--wide-wave'}elseif($Coalescence){'--coalescence'})
  & node (Join-Path $PSScriptRoot 'Glass39-FastCheck.cjs') $port $EvidenceDirectory @extra
  if($LASTEXITCODE){throw 'Glass39 targeted WebView check failed'}
  $bounds=Get-TestWindowPhysicalBounds $app.MainWindowHandle

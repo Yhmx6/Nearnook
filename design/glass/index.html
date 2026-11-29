@@ -5366,6 +5366,7 @@ injectStyles(); return {Surface,createSpring,createGlass,renderLensMap,
       renderIndex();
 
       thread.inFlight = true;
+      window.WhaleEffects?.gravityBubble(draftInput.closest('.composer-wrap'),{pull:1,viscosity:.8,speed:2,amplitude:1.2,mode:'A',text:text||'分享了一张照片'});
       thread.status = thread.person.name + "正在回应…";
       renderSendState();
 
@@ -6125,6 +6126,7 @@ panel.addEventListener('close',()=>panel.querySelector('[role="status"]').textCo
   </script>
   <script src="coastal-audio.js"></script>
   <script src="embodied-presence.js"></script>
+  <script src="gravity-live.js"></script>
   <script src="whale-effects.js"></script>
   <script src="desktop.js"></script>
 <script src="command-palette.js"></script>

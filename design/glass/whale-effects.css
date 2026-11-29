@@ -14,7 +14,7 @@ html:root #appWindow .album-entry button.photo-preview{display:block;width:100%;
 @keyframes wcWaterRipple{from{transform:translate(-50%,-50%) scale(.08);opacity:.9}to{transform:translate(-50%,-50%) scale(2.15);opacity:0}}
 .wc-page-wave{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0}
 .wc-page-wave .wc-water-ripple{animation-duration:1080ms;animation-timing-function:cubic-bezier(.16,.80,.26,1);border-width:3.5px;background:none;box-shadow:none}
-.wc-bubble-rise{animation:wcBuoyantRise 880ms cubic-bezier(.18,.84,.28,1)}
+.wc-bubble-rise{animation:wcBuoyantRise 1320ms cubic-bezier(.18,.84,.28,1)}
 .wc-bubble-halo{position:absolute;inset:-12px;border:2.2px solid rgba(142,214,250,.52);background:none;box-shadow:none;border-radius:inherit;pointer-events:none;animation:wcBubbleHalo 880ms cubic-bezier(.18,.84,.28,1) both}
 @keyframes wcBuoyantRise{0%{translate:0 13px;scale:.945}62%{translate:0 -3px;scale:1.018}100%{translate:0 0;scale:1}}
 @keyframes wcBubbleHalo{from{scale:.96;opacity:.8}to{scale:1.24;opacity:0}}
@@ -26,3 +26,14 @@ html:root #appWindow .album-entry button.photo-preview{display:block;width:100%;
 @media(prefers-reduced-motion:reduce),(forced-colors:active){.wc-ripple-clip,.wc-page-wave,.wc-bubble-halo{display:none!important}.wc-bubble-rise{animation:none!important}}
 html[data-motion=reduced] :is(.wc-ripple-clip,.wc-page-wave,.wc-bubble-halo){display:none!important}
 html[data-motion=reduced] .wc-bubble-rise{animation:none!important}
+.wc-ui-ripple-mask{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none!important;z-index:2147483000;overflow:hidden}
+.wc-refract-lens{position:absolute;pointer-events:none!important;background:none!important;box-shadow:none!important;border:0!important;will-change:backdrop-filter}
+.wc-gravity-overlay{position:fixed;pointer-events:none!important;z-index:40;overflow:visible}
+.wc-gravity-canvas{display:block;width:100%;height:100%;pointer-events:none!important}
+.wc-gravity-label{position:absolute;left:50%;transform:translate(-50%,-50%);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--wc-ink-1);font:500 13px var(--wc-font-ui);text-shadow:var(--wc-text-clarity);pointer-events:none}
+#appWindow .composer-card.wc-composer-coalescing{box-shadow:0 8px 24px -12px rgba(15,45,74,.18)!important}
+#appWindow .composer-card.wc-composer-coalescing::before{opacity:.35}
+#appWindow .composer-card.wc-composer-coalescing>.lg-surface,
+#appWindow .composer-card.wc-composer-coalescing::before{clip-path:inset(10px 0 0 0)}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.wc-ui-ripple-mask,.wc-gravity-overlay{display:none!important}}
+html[data-motion=reduced] :is(.wc-ui-ripple-mask,.wc-gravity-overlay){display:none!important}

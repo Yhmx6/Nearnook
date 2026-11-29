@@ -29,6 +29,7 @@ async function main(){
  try {
  await call('Runtime.enable');await call('Log.enable');
  await wait('window.WhaleWorkbench?.ready','host ready');
+ if(process.argv.includes('--live-effects')){await require('./Glass39-LiveEffects.cjs')({ev,call,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'live-effects-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  if(process.argv.includes('--wide-wave')){await require('./Glass39-WideWave.cjs')({ev,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'wide-wave-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  if(process.argv.includes('--coalescence')){await require('./Glass39-Coalescence.cjs')({ev,call,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'coalescence-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  await ev(`window.v39Csp=[];document.addEventListener('securitypolicyviolation',e=>v39Csp.push(e.violatedDirective));WhaleWorkbench.run({action:'view',value:'photos'});WhaleScenery.choose('day')`);
@@ -44,7 +45,7 @@ async function main(){
  await wheel('.nav-rail');await wait("document.querySelector('#view-growth').classList.contains('active')&&document.querySelector('#view-growth .timeline-item')",'wheel switches growth');
  check(await ev("document.querySelector('#chatHeaderName').textContent.includes('DeepSeek娘')&&document.querySelector('#draftInput').placeholder.includes('DeepSeek娘')"),'DeepSeek娘 header and draft');
  check(await ev("document.querySelector('#view-growth').textContent.includes('她的设定')&&!document.querySelector('#view-growth').textContent.includes('伴侣设定')"),'growth filter and ledger use 她的设定');
- check(await ev("!!document.querySelector('.wc-water-ripple')"),'wheel activation emits ripple');await shot('03-deepseek-growth-and-wheel');
+ await wait("!!document.querySelector('.wc-refract-lens')",'wheel activation emits refractive ripple');check(true,'wheel activation emits ripple');await shot('03-deepseek-growth-and-wheel');
  await pause(140);await wheel('.nav-rail',100);check(await ev("document.querySelector('#view-growth').classList.contains('active')"),'nav last item clamps, never enters console');
  await pause(650);check(await ev("!document.querySelector('.nav-rail').dataset.magnifying"),'wheel hold condenses after release');
  await ev("document.documentElement.dataset.motion='reduced'");await wheel('.nav-rail',-100);await pause(70);check(await ev("document.querySelector('#view-books').classList.contains('active')&&!document.querySelector('.nav-rail').dataset.magnifying"),'reduced motion still switches, no swelling');

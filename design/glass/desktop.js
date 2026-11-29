@@ -817,6 +817,7 @@
     if (busy) { post("cancel"); return; }
     if (submitting || (!draftInput.value.trim() && !whale.attachments.length)) return;
     submitting = true; sentDraft = draftInput.value; updateEditor(); post("send", sentDraft);
+    window.WhaleEffects?.gravityBubble(draftInput.closest('.composer-wrap'),{pull:1,viscosity:.8,speed:2,amplitude:1.2,mode:'A',text:sentDraft.trim()||'分享了一张照片'});
   }
   sendBtn.addEventListener("click", event => { event.stopImmediatePropagation(); submit(); }, true);
   draftInput.addEventListener("keydown", event => {
