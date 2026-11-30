@@ -7,11 +7,17 @@
  const svg=(name,attrs,parent)=>{const n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);parent?.append(n);return n;};
  function prepareMap(){if(mapReady)return mapReady;
    const root=svg('svg',{width:0,height:0,'aria-hidden':'true'});root.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';defs=svg('defs',{id:'wcRippleDefs'},root);document.body.append(root);
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d'),im=ctx.createImageData(256,256);
-   for(let y=0;y<256;y++)for(let x=0;x<256;x++){
-     const dx=x-127.5,dy=y-127.5,r=Math.hypot(dx,dy),u=(r/127.5-.12)/.74;
-     const env=u>0&&u<1?Math.sin(Math.PI*u)**1.55:0,slope=Math.sin(2*Math.PI*2.35*u)*env;
-     const nx=r>.5?dx/r:0,ny=r>.5?dy/r:0,facing=-.58*nx-.81*ny,i=(y*256+x)*4;
+   const S=384,C=(S-1)/2;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=S;const ctx=canvas.getContext('2d'),im=ctx.createImageData(S,S);
+   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+     const dx=x-C,dy=y-C,r=Math.hypot(dx,dy),u=(r/C-.08)/.80;
+     let env=0,slope=0;
+     if(u>0&&u<1){
+       env=Math.sin(Math.PI*u)**1.35*(.55+.45*Math.sin(Math.PI*Math.min(1,u*1.15)));
+       const phase=2*Math.PI*6.2*(u**1.12);
+       slope=Math.sin(phase)*env;
+     }
+     const nx=dx/r,ny=dy/r,facing=-.58*nx-.81*ny,i=(y*S+x)*4;
      im.data[i]=128+Math.round(127*slope*nx);
      im.data[i+1]=128+Math.round(127*slope*ny);
      im.data[i+2]=128+Math.round(127*slope*facing);
@@ -53,15 +59,15 @@
    const tick=now=>{if(disabled()||document.hidden||!host.isConnected||host.parentElement.matches('dialog:not([open])')){release(item);return;}const p=Math.min(1,(now-item.started)/duration);if(p>=1){release(item);return;}
      const ease=1-(1-p)**1.7,r=r0+(r1-r0)*ease,dpr=devicePixelRatio||1,snap=v=>Math.round(v*dpr)/dpr,size=snap(2*r),h=host.getBoundingClientRect();
      Object.assign(item.lens.style,{left:snap(x-r-h.left)+'px',top:snap(y-r-h.top)+'px',width:size+'px',height:size+'px'});
-     const atten=Math.sin(Math.PI*Math.min(1,p*4.5)/2)*(1-p)**1.25,relief=(type==='page'?.22:.18)*atten;
+     const atten=Math.sin(Math.PI*Math.min(1,p*4.5)/2)*(1-p)**1.25,relief=(type==='page' ? 0.105 : 0.088)*atten;
      item.displacement.setAttribute('scale',2*bend*atten/size);
      item.hi.setAttribute('values',reliefMatrix(relief));item.lo.setAttribute('values',reliefMatrix(-relief));
      item.filter.id='wc-rf-'+(++sequence);item.lens.style.backdropFilter='url(#'+item.filter.id+')';item.raf=requestAnimationFrame(tick);
    };item.raf=requestAnimationFrame(tick);return item.lens;
  }
- function buttonRipple(el,x,y){if(!el||disabled())return;const r=el.getBoundingClientRect();return ripple(el,x??r.x+r.width/2,y??r.y+r.height/2,14,Math.max(250,Math.hypot(r.width,r.height)*1.65),1950,19,'button');}
- function pageWave(el=document.body,x,y){if(disabled())return;const r=el.getBoundingClientRect();return ripple(el,x??r.x+r.width/2,y??r.y+r.height/2,24,Math.min(820,Math.max(innerWidth,innerHeight)*.78),2500,25,'page');}
- function bubbleSendRipple(el){if(!el||disabled())return;const r=el.getBoundingClientRect();el.classList.add('wc-bubble-rise');setTimeout(()=>el.classList.remove('wc-bubble-rise'),2200);return ripple(el,r.x+r.width/2,r.y+r.height/2,22,260,2100,20,'bubble');}
+ function buttonRipple(el,x,y){if(!el||disabled())return;const r=el.getBoundingClientRect();return ripple(el,x??r.x+r.width/2,y??r.y+r.height/2,14,Math.max(250,Math.hypot(r.width,r.height)*1.65),1950,4.5,'button');}
+ function pageWave(el=document.body,x,y){if(disabled())return;const r=el.getBoundingClientRect();return ripple(el,x??r.x+r.width/2,y??r.y+r.height/2,24,Math.min(820,Math.max(innerWidth,innerHeight)*.78),2500,6.0,'page');}
+ function bubbleSendRipple(el){if(!el||disabled())return;const r=el.getBoundingClientRect();el.classList.add('wc-bubble-rise');setTimeout(()=>el.classList.remove('wc-bubble-rise'),2200);return ripple(el,r.x+r.width/2,r.y+r.height/2,22,260,2100,4.8,'bubble');}
  function openGallery(){document.querySelector('#wallpaperDialog[open]')?.close();let dialog=document.querySelector('#effectsGalleryDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='effectsGalleryDialog';dialog.setAttribute('aria-label','DeepSeek娘 · 灵动光学与物理动效展板');dialog.innerHTML='<header><strong>DeepSeek娘 · 灵动动效展板</strong><button type="button" aria-label="关闭动效展板">×</button></header>';dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>dialog.querySelector('iframe')?.remove());document.body.append(dialog);}const frame=document.createElement('iframe');frame.title='灵动光学与物理动效展板';frame.src='effects-gallery.html';dialog.append(frame);dialog.showModal();}
  const viewSwitchSelector = [
    '.rail-item', '.compact-tab', '.icon-segments > button', '.archive-directory > button',
