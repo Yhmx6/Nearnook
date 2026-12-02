@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN" data-scene-tone="day">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐极光 · WhaleChat 组件母版</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>潮汐极光 · 念隅 · Nearnook 组件母版</title>
 <link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="liquid-loupe.css"><style>
 * { box-sizing:border-box } html { scroll-padding-top:86px } body { margin:0; color:var(--wc-ink-1); background:#dbeaf8; font:14px/1.55 var(--wc-font-ui) }
 #shellScene { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none }
@@ -138,7 +138,7 @@ label.stack { min-width:0; display:grid; gap:3px; font-size:12px; color:var(--wc
 @media(max-width:650px){.mast-inner { gap:5px 8px } #phase { order:3;width:100% } #importWallpaper { margin-left:auto }}
 </style><link rel="icon" href="data:,"></head>
 <body><div id="shellScene" aria-hidden="true"></div>
-<header class="mast"><div class="mast-inner wrap"><a class="brand" href="#top" aria-label="返回画廊顶部"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--wc-accent)" d="M1 14C6 4 13 5 19 13c5 1 8-3 9-7 3 4 2 8 0 11l4-1c-2 6-7 9-13 8C11 30 2 24 1 17Z"/><circle cx="8" cy="14" r="1.5" fill="white"/></svg>WhaleChat</a>
+<header class="mast"><div class="mast-inner wrap"><a class="brand" href="#top" aria-label="返回画廊顶部"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--wc-accent)" d="M1 14C6 4 13 5 19 13c5 1 8-3 9-7 3 4 2 8 0 11l4-1c-2 6-7 9-13 8C11 30 2 24 1 17Z"/><circle cx="8" cy="14" r="1.5" fill="white"/></svg>念隅 · Nearnook</a>
 <nav aria-label="画廊展区"><a href="#tokens">主题令牌</a><a href="#navigation">导航与控件</a><a href="#stories">对话与手记</a><a href="#console">控制台与浮层</a></nav>
 <div class="wc-segmented" role="group" aria-label="海岸光照" id="phase"><button type="button" aria-pressed="true">晴昼海景</button><button type="button" aria-pressed="false">夜航星海</button><button type="button" aria-pressed="false">晨雾</button><button type="button" aria-pressed="false">晚霞</button></div><button type="button" class="wc-btn wc-btn--secondary" id="importWallpaper" title="选择或拖入本地 MP4 / WebM">导入视频</button><input id="wallpaperFile" type="file" accept="video/mp4,video/webm,.mp4,.webm"></div></header>
 <main class="wrap" id="top"><div id="upper">

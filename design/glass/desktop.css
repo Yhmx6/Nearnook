@@ -18,6 +18,7 @@
 
 .desktop-live .settings-row.desktop-detail { display: grid; gap: 4px; }
 .desktop-live .proto-bar { display: none; }
+.desktop-live #appBrand { display: block; margin: 2px 4px 9px; color: var(--ink-primary); font-size: 15px; font-weight: 600; }
 .desktop-live .stage-root { position:relative; padding:0; gap:0; width:calc(100% - var(--host-right,0px)); height:calc(100% - var(--host-bottom,0px)); }
 .desktop-live .profile-dialog { right:var(--host-right,0px); bottom:var(--host-bottom,0px); }
 .desktop-live #appWindow { max-width: none; border-radius: 0; box-shadow: none; }

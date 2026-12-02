@@ -2,6 +2,9 @@
 bin/
 obj/
 build/
+!/build/
+/build/*
+!/build/Stage2-Freeze.json
 界面版本/
 鐣岄潰鐗堟湰/
 vendor - 副本/
@@ -13,6 +16,11 @@ WhaleChat.dll
 WhaleChat.pdb
 WhaleChat.deps.json
 WhaleChat.runtimeconfig.json
+Nearnook.exe
+Nearnook.dll
+Nearnook.pdb
+Nearnook.deps.json
+Nearnook.runtimeconfig.json
 Microsoft.Web.WebView2.Core.dll
 Microsoft.Web.WebView2.Wpf.dll
 

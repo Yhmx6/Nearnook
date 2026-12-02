@@ -137,7 +137,7 @@ namespace WhaleChat
         {
             readOnlyOverview=true;
             LayoutSections();
-            View.Title = "DeepSeek娘 · 近况";
+            View.Title = "念隅 · DeepSeek娘近况";
             Get<TextBlock>("CharacterTitle").Text = "近况";
             var status = Get<TabItem>("StatusTab");
             foreach (TabItem tab in Get<TabControl>("CharacterTabs").Items)

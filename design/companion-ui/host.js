@@ -199,7 +199,7 @@
   function chrome() {
     const banner = $(".demo-banner");
     banner.className = "host-bar";
-    banner.innerHTML = '<strong>WhaleChat</strong><span></span>';
+    banner.innerHTML = '<strong>念隅 · Nearnook</strong><span></span>';
     for (const action of ["minimize", "maximize", "close"]) {
       const button = document.createElement("button");
       button.dataset.window = action;

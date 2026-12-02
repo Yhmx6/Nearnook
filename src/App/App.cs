@@ -45,7 +45,7 @@ namespace WhaleChat
                                 activate.Set();
                             }
                         } catch (WaitHandleCannotBeOpenedException) {
-                            MessageBox.Show("聊天窗口已经打开，可从任务栏切换。", "DeepSeek娘", MessageBoxButton.OK, MessageBoxImage.Information);
+                            MessageBox.Show("聊天窗口已经打开，可从任务栏切换。", "念隅 · Nearnook", MessageBoxButton.OK, MessageBoxImage.Information);
                         }
                         return 0;
                     }
@@ -83,7 +83,7 @@ namespace WhaleChat
             catch (Exception error)
             {
                 MessageBox.Show("无法打开聊天窗口。\n" + error.GetBaseException().Message,
-                    "DeepSeek娘", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    "念隅 · Nearnook", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return 1;
             }
         }

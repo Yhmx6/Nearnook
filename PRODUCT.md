@@ -1,8 +1,10 @@
-# WhaleChat
+# 念隅 · Nearnook
 
 ## 正式桌面入口
 
-双击根目录的 `WhaleChat.exe` 或原快捷方式，进入 Boreal Sea-Glass 桌面。v39 新增悬停滚轮放大镜、水面涟漪和灵动动效展板，相册来源按钮归入卡片页脚；默认称呼为 DeepSeek娘，成长分类为「她的设定」。重力吸附气泡仅供展板预览，尚未应用到聊天。v38 统一五级圆角、12px外沿与34px工具栏，中文清松2补字版主字体配Charm英文手札，双端同主题；延续 v37 中英手写笔记、双轴海雾羽化、极光流光与页内双端预览；正常窗口仍为 1050×720，自动化只使用副屏。延续 v36 历史回归与冻结清单，保留 v35 的 Ctrl+K 全局速览与只读成长摘要，延续 v34 书架和双端接续、v33 记忆星图、v32 声息与 v31 工作台。正式资源位于 `design/glass/`，以 .NET 8 WPF 与 WebView2 承载。网页通过 `src/UI/DesktopGlass.cs` 连接真实会话和工作台。
+双击根目录的 `Nearnook.exe` 即可与 DeepSeek娘继续聊天。原有的 `WhaleChat.exe` 和快捷方式也能打开同一份个人存档。v39 新增悬停滚轮放大镜、水面涟漪和灵动动效展板，相册来源按钮归入卡片页脚；默认称呼为 DeepSeek娘，成长分类为「她的设定」。对话中使用的液珠融合动效，也可以在展板中逐步预览。v38 统一五级圆角、12px外沿与34px工具栏，中文清松2补字版主字体配Charm英文手札，双端同主题；延续 v37 中英手写笔记、双轴海雾羽化、极光流光与页内双端预览；正常窗口仍为 1050×720，自动化只使用副屏。延续 v36 历史回归与冻结清单，保留 v35 的 Ctrl+K 全局速览与只读成长摘要，延续 v34 书架和双端接续、v33 记忆星图、v32 声息与 v31 工作台。正式资源位于 `design/glass/`，以 .NET 8 WPF 与 WebView2 承载。网页通过 `src/UI/DesktopGlass.cs` 连接真实会话和工作台。
+
+v40 的八张功能截图使用独立模拟会话和项目随附的海岸照片。运行 `Build.cmd` 和 `Build.cmd --fixture-keys` 后，连接副屏并运行 `tests/CaptureNearnookShowcase.ps1` 即可重新拍摄。[查看展示截图](docs/screenshots/)
 
 ## 用户与核心任务
 
@@ -78,7 +80,7 @@ v32 总入口为 `tests/Glass32-Acceptance.ps1`，证据位于 `build/v32-embodi
 
 ## 构建与存档
 
-运行 `Build.cmd` 后可从根目录的 `WhaleChat.exe` 或原快捷方式启动。正式程序使用 .NET 8 Windows Desktop。项目以本地 SDK 和仓库内的 WebView2 组件构建。Windows PowerShell 5.1 的进程内回放使用同源编译的 `build/WhaleChat.PowerShell.dll`，合成密钥测试使用 `Build.cmd --fixture-keys` 生成的独立程序集。
+运行 `Build.cmd` 后，根目录的 `Nearnook.exe` 和 `WhaleChat.exe` 会同步更新。正式程序使用 .NET 8 Windows Desktop。项目以本地 SDK 和仓库内的 WebView2 组件构建。Windows PowerShell 5.1 的进程内回放使用同源编译的 `build/WhaleChat.PowerShell.dll`，合成密钥测试使用 `Build.cmd --fixture-keys` 生成的独立程序集。
 
 会话存档由 `conversation.json` 和同目录的 `media/` 共同组成。备份、搬家或恢复时请复制整个存档目录。旧版内联照片可以直接查看，首次成功保存后写为内容哈希引用。照片手记、暂停许可和澄清仍通过原照片身份关联。
 

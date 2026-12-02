@@ -363,7 +363,7 @@
   }
   const originalSelect = selectThread;
   selectThread = id => { originalSelect(id); updateEditor(); };
-  document.title = "WhaleChat · 会话";
+  document.querySelector(".index-search-wrap").prepend(document.getElementById("appBrand"));
   let reading=[], bookFilter="全部", photoMonth="", album = [], diary = [], moments = [], facts = [];
   const el = (tag, style, text = "") => {
     const node = document.createElement(tag); node.className = style; node.textContent = text; return node;

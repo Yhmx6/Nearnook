@@ -31,6 +31,12 @@ if /i not "%targetDir%"=="%~dp0" (
  copy /b /y "%release%\Setup-Qwen.cmd" "%targetDir%Setup-Qwen.cmd" >nul || exit /b 1
 )
 copy /b /y "%release%\WhaleChat.exe" "%target%" >nul || exit /b 1
+if /i not "%target%"=="%targetDir%Nearnook.exe" (
+ copy /b /y "%release%\WhaleChat.exe" "%targetDir%Nearnook.exe" >nul || exit /b 1
+)
+if /i "%targetDir%"=="%~dp0" if /i not "%target%"=="%~dp0WhaleChat.exe" (
+ copy /b /y "%release%\WhaleChat.exe" "%~dp0WhaleChat.exe" >nul || exit /b 1
+)
 exit /b 0
 :fixture
 "%WHALECHAT_DOTNET%" build tools\PowerShellTests\PowerShellTests.csproj -c Release -p:FixtureKeys=true --nologo

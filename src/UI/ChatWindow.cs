@@ -399,7 +399,7 @@ namespace WhaleChat
         void ExportRecent()
         {
             var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JSON 文件 (*.json)|*.json",
-                FileName = "WhaleChat-recent.json", AddExtension = true, DefaultExt = ".json" };
+                FileName = "Nearnook-recent.json", AddExtension = true, DefaultExt = ".json" };
             if (dialog.ShowDialog(View) != true) return;
             try
             {
