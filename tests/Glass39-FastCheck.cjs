@@ -29,6 +29,10 @@ async function main(){
  try {
  await call('Runtime.enable');await call('Log.enable');
  await wait('window.WhaleWorkbench?.ready','host ready');
+ if(process.argv.includes('--chat-tail')){
+  const proof=await require('./Glass39-ChatTail.cjs')({ev,call,wait,check,shot,errors});
+  fs.writeFileSync(path.join(out,'chat-tail-webview.json'),JSON.stringify({passed:true,...proof,checks,errors,networkWarnings},null,2));return;
+ }
  if(process.argv.includes('--live-effects')){await require('./Glass39-LiveEffects.cjs')({ev,call,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'live-effects-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  if(process.argv.includes('--wide-wave')){await require('./Glass39-WideWave.cjs')({ev,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'wide-wave-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}
  if(process.argv.includes('--coalescence')){await require('./Glass39-Coalescence.cjs')({ev,call,wait,check,shot,out,errors});fs.writeFileSync(path.join(out,'coalescence-webview.json'),JSON.stringify({passed:true,checks,errors,networkWarnings},null,2));return;}

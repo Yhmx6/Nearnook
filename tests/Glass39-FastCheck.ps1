@@ -1,4 +1,4 @@
-﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v39',[switch]$Coalescence,[switch]$WideWave,[switch]$LiveEffects,[string]$ExecutablePath="")
+﻿param([string]$EvidenceDirectory='D:\WhaleChat\build\v39',[switch]$Coalescence,[switch]$WideWave,[switch]$LiveEffects,[string]$ExecutablePath="",[switch]$ChatTail)
 $ErrorActionPreference='Stop';$clock=[Diagnostics.Stopwatch]::StartNew()
 $root=Split-Path $PSScriptRoot -Parent
 $env:WHALECHAT_TEST_ROOT=Join-Path $EvidenceDirectory 't';$env:TEMP=$env:WHALECHAT_TEST_ROOT;$env:TMP=$env:TEMP
@@ -12,6 +12,12 @@ $store=[WhaleChat.ChatStore]::new((Join-Path $archive 'conversation.json'))
 $card=[WhaleChat.CompanionProfiles]::Read($store.CardPath)
 $null=[WhaleChat.CompanionProfiles]::SaveUser($store.CardPath,$card,$card.ProfileRevisionId,'v39-isolated')
 $rows=[Collections.Generic.List[WhaleChat.Message]]::new()
+if($ChatTail){
+ for($i=0;$i -lt 8;$i++){
+  $question=[WhaleChat.Message]::new($true,'今天想去海边。');$question.Scope='companion';$rows.Add($question)
+  $answer=[WhaleChat.Message]::new($false,'好，我们沿海边走。');$answer.Scope='companion';$rows.Add($answer)
+ }
+}
 foreach($pair in @(@('coast-day','晴海礁湾','海风正好。'),@('mountain-dawn','晨雾雪岭','雾慢慢越过远山，也越过我们刚才走来的路。我想把清晨这一小片安静留下来，等下次翻开时，还能听见风吹过山谷的声音。'))){
  $source=[WhaleChat.Message]::new($true,$pair[1]);$source.Scope='companion'
  $base64=[Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root ('design/glass/wallpapers/'+$pair[0]+'.jpg'))))
@@ -32,7 +38,7 @@ try {
  $bounds=Get-TestWindowPhysicalBounds $app.MainWindowHandle
  if($bounds.Left -lt $testMonitor.Left -or $bounds.Right -gt $testMonitor.Right -or $bounds.Top -lt $testMonitor.Top -or $bounds.Bottom -gt $testMonitor.Bottom){throw 'Physical window escaped selected monitor'}
  $bounds|ConvertTo-Json|Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'window-bounds.json')
- [string[]]$extra=@(if($LiveEffects){'--live-effects'}elseif($WideWave){'--wide-wave'}elseif($Coalescence){'--coalescence'})
+ [string[]]$extra=@(if($ChatTail){'--chat-tail'}elseif($LiveEffects){'--live-effects'}elseif($WideWave){'--wide-wave'}elseif($Coalescence){'--coalescence'})
  & node (Join-Path $PSScriptRoot 'Glass39-FastCheck.cjs') $port $EvidenceDirectory @extra
  if($LASTEXITCODE){throw 'Glass39 targeted WebView check failed'}
  $bounds=Get-TestWindowPhysicalBounds $app.MainWindowHandle

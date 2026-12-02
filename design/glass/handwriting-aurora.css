@@ -14,7 +14,8 @@ html:root:is([data-scene-tone=night],[data-scene-tone=dusk]) #appWindow .index-p
 html:root #appWindow .archive-directory{background:linear-gradient(180deg,var(--wc-control-base),transparent)!important}
 #appWindow .composer-dock{background:transparent!important}
 /* Feather the scroll-edge film, never the foreground ink (alpha-masked text cannot satisfy AA). */
-#appWindow :is(#messageList,#booksContent,#growthContent){scroll-padding-block:32px;padding-bottom:48px}
+#appWindow :is(#booksContent,#growthContent){scroll-padding-block:32px;padding-bottom:48px!important}
+#appWindow #messageList{scroll-padding-block:32px calc(var(--composer-inset,118px) + 16px);padding-bottom:calc(var(--composer-inset,118px) + 16px)}
 html:root #appWindow :is(.chat-header,.subview-header,.nav-rail,.index-pane,.archive-directory,.shelf-book,.msg-meta,.living-portrait){text-shadow:var(--wc-text-clarity)}
 html:root #appWindow :is(.workbench-meta,.reading-progress,.growth-kind,.album-stamp,.photo-card-foot,.msg-meta,.index-time,.index-meta,.archive-directory button,.command-trigger,.workbench-action){font-size:13px!important;font-weight:500}
 .command-option small,.command-option>span,.command-palette footer{font-size:13px;font-weight:500}
