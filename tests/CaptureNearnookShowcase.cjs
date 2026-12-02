@@ -305,6 +305,39 @@ async function main() {
     await wait('document.querySelector("#messageList").innerText.includes(' + JSON.stringify(lastReply) + ')', 'synthetic reply');
     for (const [tone, file] of [['day','01-chat-day.png'], ['night','02-chat-night-aurora.png']]) {
       await phase(tone);
+      if (tone === 'day') {
+        await evaluate(`(() => {
+          const toggle = document.getElementById('futurePartnersToggle');
+          if (toggle && toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+          const times = ['17:52', '17:18', '16:40', '昨天', '昨天', '周日', '周六', '11-28'];
+          const fallback = {
+            claude: '我在读。你最想留下的是哪一句？',
+            chatgpt: '我们先挑一件最想试的小事吧。',
+            kimi: '这句话里，哪几个字让你停了一下？',
+            qwen: '我腾出手啦，先替你记下来。',
+            gemini: '好呀！脑海里第一个画面是什么？',
+            grok: '我听着呢，给我个具体例子看看。',
+            glm: '我翻到空白页了，先记哪几个字？',
+            seed: '在听呢，后来怎么样了？'
+          };
+          const cards = [...document.querySelectorAll('#threadRows .index-card[data-thread]')].filter(c => c.dataset.thread !== 'whale');
+          cards.forEach((card, i) => {
+            const id = card.dataset.thread;
+            const excerpt = card.querySelector('.index-excerpt');
+            const time = card.querySelector('.index-time');
+            const sample = (window.threads?.[id]?.messages?.at(-1)?.text) || fallback[id] || '等你回来接着聊。';
+            if (excerpt) excerpt.textContent = sample;
+            if (time && !time.textContent.trim()) time.textContent = times[i] || '11-26';
+          });
+          document.getElementById('indexList')?.scrollTo({ top: 0, behavior: 'instant' });
+          document.getElementById('futurePartnersToggle')?.blur();
+        })()`);
+      } else {
+        await evaluate(`(() => {
+          const toggle = document.getElementById('futurePartnersToggle');
+          if (toggle && toggle.getAttribute('aria-expanded') === 'true') toggle.click();
+        })()`);
+      }
       await evaluate("document.querySelector('#messageList').scrollTo({top:1e7,behavior:'instant'})");
       await settle(evaluate);
       const p = await inspect('chat');
